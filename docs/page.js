@@ -1,7 +1,7 @@
 {
 const root = document.documentElement, $ = (q) => document.querySelector(q), clamp = (v) => Math.max(-1, Math.min(1, v)), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sky = () => { $('#sky').textContent = root.dataset.sky === 'night' ? 'Day' : 'Night'; }; $('#sky').onclick = () => { root.dataset.sky = root.dataset.sky === 'night' ? 'day' : 'night'; sky(); }; sky();
-$('.peek').innerHTML = pair({ stripe: false }); poseAll(document); eyesReady.then(() => { $('.brand').innerHTML = nameWithEyes(innerWidth < 560); poseAll($('.brand')); });
+eyesReady.then(() => { $('.brand').innerHTML = nameWithEyes(innerWidth < 560); poseAll($('.brand')); });
 $('.glow').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="left:${i % 2 ? 46 + (i * 23) % 50 : (i * 31 + 3) % 94}%;top:${i % 2 ? 9 + (i * 13) % 56 : 62 + (i * 7) % 32}%;--t:${5 + i % 5}s;--d:-${(i * 1.7) % 9}s;--x:${(i % 2 ? 1 : -1) * (18 + i * 3)}px;--y:${-14 - (i * 7) % 40}px"></i>`).join('');
 
 const cover = (w, h, ax = .5, ay = .5, zoom = 1) => (W, H) => { const k = Math.max(W / w, H / h) * zoom; return [(W - w * k) * ax, (H - h * k) * ay, w * k, h * k]; };
