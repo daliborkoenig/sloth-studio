@@ -1,6 +1,6 @@
 {
 const root = document.documentElement, $ = (q) => document.querySelector(q), clamp = (v) => Math.max(-1, Math.min(1, v)), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sky = () => { $('#sky').textContent = root.dataset.sky === 'night' ? 'Day' : 'Night'; }; $('#sky').onclick = () => { root.dataset.sky = root.dataset.sky === 'night' ? 'day' : 'night'; sky(); }; sky();
+const toggle = $('#sky'), shown = () => { toggle.setAttribute('aria-checked', root.dataset.sky === 'night'); }; toggle.onclick = () => { if (speed > 1) origin += 432e5; else root.dataset.sky = root.dataset.sky === 'night' ? 'day' : 'night'; shown(); heavens(); }; shown();
 eyesReady.then(() => { $('.brand').innerHTML = nameWithEyes(innerWidth < 560); poseAll($('.brand')); });
 $('.glow').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="left:${i % 2 ? 46 + (i * 23) % 50 : (i * 31 + 3) % 94}%;top:${i % 2 ? 9 + (i * 13) % 56 : 62 + (i * 7) % 32}%;--t:${5 + i % 5}s;--d:-${(i * 1.7) % 9}s;--x:${(i % 2 ? 1 : -1) * (18 + i * 3)}px;--y:${-14 - (i * 7) % 40}px"></i>`).join('');
 
@@ -15,12 +15,57 @@ const DESK = { src: 'toon/desk.webp', size: [1360, 768], head: [480, 290, 130, 1
 const TRIP = { src: 'toon/trip.webp', size: [1360, 768], head: [610, 270, 170, 140], nose: [597, 350, 64], back: [1000, 210, 150, 100], eyes: [{ at: [481, 304], r: 31 }, { at: [685, 270], r: 32 }], mouth: { at: [605, 398], scale: .86, turn: -7 }, fit: cover(1360, 768, .5, .6, 1.01) };
 
 const near = (toon) => { const r = toon.stage.getBoundingClientRect(); return r.bottom > -60 && r.top < innerHeight + 60; };
-const hero = $('.hero'), fly = $('#fly'), sloth = startToon($('#hero'), HERO), chat = startToon($('#chat'), CHAT), desk = startToon($('#desk'), DESK), trip = TRIP && startToon($('#trip'), TRIP), zs = $('.zs');
+const fly = $('#fly'), sloth = startToon($('#hero'), HERO), chat = startToon($('#chat'), CHAT), desk = startToon($('#desk'), DESK), trip = TRIP && startToon($('#trip'), TRIP), zs = $('.zs');
 // the computer screen: a person is found, then turns into a sloth, and back again
 const dots = [[46, 88], [88, 86], [122, 86], [164, 88], [70, 113], [139, 113], [104, 130], [70, 160], [138, 160], [104, 180], [30, 122], [178, 122], [48, 182], [160, 182], [104, 205]], track = $('#track'), line = $('#line'), cut = $('#cutw'), tag = $('#tag text'); $('#dots').innerHTML = dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6"/>`).join('');
 const smooth = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 const screen = (T) => { const t = T % 9, w = t < 6.6 ? smooth((t - 2.6) / 1.5) : 1 - smooth((t - 7.2) / 1.1), on = w > .02 && w < .98; cut.setAttribute('width', 480 * w); line.setAttribute('x', 480 * w - 2.5); line.setAttribute('opacity', on ? 1 : 0); track.setAttribute('transform', `translate(${135 + Math.sin(T * 1.3) * 3} ${42 + Math.cos(T * 1.7) * 3})`); track.setAttribute('opacity', smooth((t - .5) / .5)); tag.textContent = w > .5 ? 'Sloth found' : t < .7 ? 'Looking' : 'Face found'; };
 const talk = $('#talk'), lines = [...talk.children]; screen(calm ? 5 : 0);
+// The sky over the forest, worked out for the visitor's clock. The view looks east-south-east from a rainforest three degrees south of
+// the equator, where every sunrise of the year fits into the open sky on the left. Sun and moon stand where they really are: positions
+// from the mean elements in Meeus, Astronomical Algorithms (ch. 25 and 47), good to about a degree. The moon has its real phase, its lit
+// side faces the sun, and it is larger when it is nearer. Drawn larger than life: both discs are really half a degree wide. The clock is
+// taken as local solar time. When the visitor asks for the night by day (or the day by night), the sky of twelve hours later is shown.
+// For a look at another moment: ?at=2026-06-21T05:30 and ?speed=600 (ten minutes a second).
+const asked = new URLSearchParams(location.search), speed = +asked.get('speed') || 1, began = Date.now(); let origin = asked.get('at') ? new Date(asked.get('at')).getTime() : began;
+const hero = $('.hero'), lit = $('#lit path'), R = Math.PI / 180, LAT = -3 * R, VIEW = 115 * R, TILT = 23.439 * R, known = {};
+const put = (name, value) => { if (known[name] !== value) hero.style.setProperty(name, known[name] = value); }, part = (v) => Math.max(0, Math.min(1, v)), snap = (v, step = .05) => +(Math.round(v / step) * step).toFixed(3);
+// from the ecliptic to right ascension and declination, then to a direction over the forest: [east, north, up]
+const equator = (lon, lat) => [Math.atan2(Math.sin(lon) * Math.cos(TILT) - Math.tan(lat) * Math.sin(TILT), Math.cos(lon)), Math.asin(Math.sin(lat) * Math.cos(TILT) + Math.cos(lat) * Math.sin(TILT) * Math.sin(lon))];
+const above = (turn, dec) => [-Math.cos(dec) * Math.sin(turn), Math.sin(dec) * Math.cos(LAT) - Math.cos(dec) * Math.cos(turn) * Math.sin(LAT), Math.sin(dec) * Math.sin(LAT) + Math.cos(dec) * Math.cos(turn) * Math.cos(LAT)];
+// where a direction is in the painting, in percent of its width and height, and its height over the horizon in degrees. One degree is
+// one percent of the width; the ridge of the far hills, at 31 percent, is the horizon.
+const painted = ([east, north, up]) => { const height = Math.asin(up) / R; return [50 + ((Math.atan2(east, north) - VIEW) / R + 540) % 360 - 180, 31 - height * 1.771, height]; };
+$('.stars').style.boxShadow = Array.from({ length: 700 }, (_, i) => { const turn = (i * 137.508 % 225 - 110) * R, far = 60 + i * 7919 % 1000 / 1000 * 60; return `${(Math.cos(turn) * far).toFixed(1)}em ${(Math.sin(turn) * far).toFixed(1)}em 0 ${i % 17 ? i % 5 ? 0 : .05 : .1}em rgb(255 255 255/${(.35 + i * 31 % 10 / 15).toFixed(2)})`; }).join();
+const heavens = () => { let time = origin + (Date.now() - began) * speed, clock = new Date(time), hour = clock.getHours() + clock.getMinutes() / 60 + clock.getSeconds() / 3600, night = root.dataset.sky === 'night'; const dark = hour < 6 || hour >= 18;
+  // sped up, day and night follow the clock by themselves; otherwise the visitor's choice stands and the sky is the one of twelve hours later
+  if (speed > 1 && dark !== night) { root.dataset.sky = (night = dark) ? 'night' : 'day'; shown(); } else if (dark !== night) { time += 432e5; hour = (hour + 12) % 24; }
+  if (label) label.textContent = new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (speed > 1 ? `, ${speed} times faster` : '');
+  const day = time / 864e5 - 10957.5, mean = (357.528 + .9856003 * day) * R, sunLon = (280.46 + .9856474 * day + 1.915 * Math.sin(mean) + .02 * Math.sin(2 * mean)) * R, anomaly = (134.963 + 13.064993 * day) * R,
+    [sunRa, sunDec] = equator(sunLon, 0), [moonRa, moonDec] = equator((218.316 + 13.176396 * day + 6.289 * Math.sin(anomaly)) * R, 5.128 * R * Math.sin((93.272 + 13.22935 * day) * R)), turn = (hour - 12) * 15 * R,
+    sun = above(turn, sunDec), moon = above(turn + sunRa - moonRa, moonDec), [sx, sy, sunUp] = painted(sun), [mx, my, moonUp] = painted(moon),
+    apart = sun[0] * moon[0] + sun[1] * moon[1] + sun[2] * moon[2], bright = (1 - apart) / 2, [tx, ty] = painted(moon.map((v, i) => v + (sun[i] - apart * v) * .01)),
+    ahead = (body) => body[0] * Math.sin(VIEW) + body[1] * Math.cos(VIEW) > 0, low = part(1 - sunUp / 20), moonLow = part(1 - moonUp / 12);
+  lit.setAttribute('d', `M.5 0A.5 .5 0 0 1 .5 1A${snap(Math.abs(apart) / 2, .005)} .5 0 0 ${apart < 0 ? 1 : 0} .5 0Z`);
+  put('--sx', snap(sx)); put('--sy', snap(sy)); put('--sh', Math.round(48 - 30 * part(1 - sunUp / 10))); put('--sd', snap(Math.max(0, 33 - sy) * .5647, .5));
+  put('--mx', snap(mx)); put('--my', snap(my)); put('--md', snap(Math.max(0, 34 - my) * .5647, .5)); put('--r', `${Math.round(Math.atan2((ty - my) * 1152, (tx - mx) * 2040) / R)}deg`);
+  put('--k', snap(385001 / (385001 - 20905 * Math.cos(anomaly)), .005)); put('--low', snap(moonLow * .7)); put('--lit', snap(.25 + .75 * bright)); put('--es', snap(.05 + .16 * (1 - bright), .01));
+  put('--st', snap(turn * 1.0027 / R, .1)); put('--so', snap(1 - .75 * bright * (moonUp > 0)));
+  const rgb = (r, g, b, a) => `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)}/${snap(part(a), .02).toFixed(2)})`, none = '#0000', east = ahead(sun);
+  if (night) { const shine = moonUp > 0 ? bright : 0, front = ahead(moon) && moonUp < 40;
+    put('--n', 0); put('--hz', none); put('--cool', 0); put('--lx', snap(mx, .5));
+    put('--mc', front ? rgb(190, 211, 232, shine * (.3 + .4 * part(moonUp / 25))) : none); put('--mf', rgb(170, 195, 225, shine * (front ? .08 : .2)));
+  } else {
+    put('--n', snap(.3 * part(1 - sunUp / 10), .02)); put('--hz', east ? rgb(255, 172, 118, .85 * low) : rgb(238, 150, 178, .75 * part(1 - sunUp / 12))); put('--cool', snap(east ? .7 * part((sunUp - 22) / 30) : .7, .02));
+    put('--lx', snap(sx, .5));
+    put('--mc', east ? rgb(255, 250 - 105 * low, 236 - 130 * low, .28 + .52 * low) : none); put('--mf', east ? none : rgb(255, 236 - 70 * low, 214 - 110 * low, .16 + .2 * low)); }
+  // the same light falls on the sloth: from the right or the left of the view and from above, warm when the sun is low, pale under the moon
+  const lamp = night ? moon : sun, up = night ? moonUp : sunUp, warm = part(1 - up / 25), power = root.classList.contains('lite') ? 0 : night ? .55 * bright * (up > 0) : .85 * part(up / 4 + .4),
+    falls = [lamp[0] * Math.cos(VIEW) - lamp[1] * Math.sin(VIEW), -lamp[2], power, 1, night ? .96 : 1 - .28 * warm, night ? 1.1 : 1 - .6 * warm].map((v) => snap(v, .01));
+  if (falls.join() !== sloth.s.light.join()) { sloth.s.light = falls; sloth.draw(); } };
+// with ?at or ?speed a small label shows the moment the sky is drawn for
+const label = (asked.has('at') || speed > 1) && hero.appendChild(Object.assign(document.createElement('p'), { className: 'when-sky' }));
+const tick = () => { heavens(); if (speed > 1) requestAnimationFrame(tick); else setTimeout(tick, 5000); }; tick();
 if (!calm) {
   talk.classList.add('play'); addEventListener('visibilitychange', () => { last = performance.now(); });
   let mouse = null, moved = -1e9, last = 0, f = null; const born = performance.now(), at = new WeakMap();
@@ -30,7 +75,7 @@ if (!calm) {
     [chat, alive(chat, { sleeps: false, looksAt: (n) => Math.sin(n / 2900) > .86 ? [-.2, .7] : [.9, -.35], mood: 'smile' })],
     [desk, alive(desk, { sleeps: false, looksAt: (n) => Math.sin(n / 3300) > .88 ? [-.3, .6] : [.95, -.25] })],
     ...(trip ? [[trip, alive(trip, { sleeps: false, looksAt: (n) => [Math.sin(n / 1900) * .7, .75], mood: 'smile' })]] : [])];
-  const woods = document.querySelectorAll('.hero .wood'), halt = $('#pause'); let paused = false; halt.onclick = () => { paused = !paused; halt.textContent = paused ? 'Play animation' : 'Pause animation'; root.classList.toggle('paused', paused); if (!paused) { last = performance.now(); requestAnimationFrame(step); } };
+  const woods = document.querySelectorAll('.hero .wood,.hero .sky'), halt = $('#pause'); let paused = false; halt.onclick = () => { paused = !paused; halt.textContent = paused ? 'Play animation' : 'Pause animation'; root.classList.toggle('paused', paused); if (!paused) { last = performance.now(); requestAnimationFrame(step); } };
   // without a graphics card (class lite, from toon.js) about 30 pictures a second and a coarser one; a slow computer also gets a coarser picture, then no moving forest; if even that stutters, the animation pauses by itself
   let quality = 1, bad = 0, from = 0, count = 0; const set = (v) => { quality = v; brains.forEach(([t]) => { t.quality = v; }); }; const watch = (now) => { if (now - born < 2500 || document.hidden || now - last > 1500) { from = now; count = 0; return; } count++; if (now - from < 700 || count < 4) return; const gap = (now - from) / count; from = now; count = 0; bad = gap > (quality > .5 ? 40 : 110) ? bad + 1 : 0; if (bad < 2) return; bad = 0; if (quality > .5) { set(quality > .8 ? .7 : .5); } else halt.click(); };
   const step = (now) => { if (paused) return; const lite = root.classList.contains('lite'); if (now - last < (lite ? 28 : 7.5)) return void requestAnimationFrame(step); if (lite && quality > .5) set(.5); watch(now); const dt = Math.min(.05, (now - last) / 1000 || .016), ease = (t) => 1 - Math.exp(-dt / t), rest = now - Math.max(moved, born), T = now / 1000; last = now; let dozing = false;
