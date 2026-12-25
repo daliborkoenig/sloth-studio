@@ -1,0 +1,76 @@
+# The owner of this site reserves all rights to its text and pictures. Text and data mining, the training of
+# AI models and the use of this content as input for AI systems are not permitted (Article 4 of Directive
+# (EU) 2019/790). The same reservation is at /.well-known/tdmrep.json and in each page's tdm-reservation tag.
+#
+# Search engines may read the site; each page says itself whether it may be listed.
+# Crawler names from each company's own documentation and from github.com/ai-robots-txt/ai.robots.txt, read 2026-12-25.
+
+User-agent: *
+Content-Signal: search=yes, ai-train=no, ai-input=no
+Content-Usage: train-ai=n
+Content-Usage: ai-use=n
+Allow: /
+
+User-agent: __usage_ai-training
+Disallow: /
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: Google-CloudVertexBot
+User-agent: Google-Agent
+User-agent: GoogleAgent-Mariner
+User-agent: Google-GeminiNotebook
+User-agent: Google-NotebookLM
+User-agent: Gemini-Deep-Research
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: bedrockbot
+User-agent: Bytespider
+User-agent: TikTokSpider
+User-agent: meta-externalagent
+User-agent: Meta-ExternalAgent
+User-agent: meta-externalfetcher
+User-agent: Meta-ExternalFetcher
+User-agent: FacebookBot
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: MistralAI-Training
+User-agent: MistralAI-Index
+User-agent: MistralAI-User
+User-agent: DeepSeekBot
+User-agent: GrokBot
+User-agent: xAI-Grok
+User-agent: DuckAssistBot
+User-agent: YouBot
+User-agent: ExaBot
+User-agent: TavilyBot
+User-agent: FirecrawlAgent
+User-agent: Crawl4AI
+User-agent: Diffbot
+User-agent: AI2Bot
+User-agent: img2dataset
+User-agent: ImagesiftBot
+User-agent: omgili
+User-agent: omgilibot
+User-agent: Webzio-Extended
+User-agent: PetalBot
+User-agent: PanguBot
+User-agent: Timpibot
+User-agent: QwenBot
+User-agent: TongyiBot
+User-agent: KimiBot
+User-agent: ChatGLM-Spider
+User-agent: YandexAdditional
+User-agent: YandexAdditionalBot
+Disallow: /
