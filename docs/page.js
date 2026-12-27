@@ -15,12 +15,14 @@ const DESK = { src: 'toon/desk.webp', size: [1360, 768], head: [480, 290, 130, 1
 const TRIP = { src: 'toon/trip.webp', size: [1360, 768], head: [610, 270, 170, 140], nose: [597, 350, 64], back: [1000, 210, 150, 100], eyes: [{ at: [481, 304], r: 31 }, { at: [685, 270], r: 32 }], mouth: { at: [605, 398], scale: .86, turn: -7 }, fit: cover(1360, 768, .5, .6, 1.01) };
 
 const near = (toon) => { const r = toon.stage.getBoundingClientRect(); return r.bottom > -60 && r.top < innerHeight + 60; };
-const fly = $('#fly'), sloth = startToon($('#hero'), HERO), chat = startToon($('#chat'), CHAT), desk = startToon($('#desk'), DESK), trip = TRIP && startToon($('#trip'), TRIP), zs = $('.zs');
+// an app whose section waits in <template id="later"> has no stage, so its scene does not start
+const scene = (id, rig) => { const stage = $(id); return stage && startToon(stage, rig); };
+const fly = $('#fly'), sloth = startToon($('#hero'), HERO), chat = scene('#chat', CHAT), desk = scene('#desk', DESK), trip = scene('#trip', TRIP), zs = $('.zs');
 // the computer screen: a person is found, then turns into a sloth, and back again
-const dots = [[46, 88], [88, 86], [122, 86], [164, 88], [70, 113], [139, 113], [104, 130], [70, 160], [138, 160], [104, 180], [30, 122], [178, 122], [48, 182], [160, 182], [104, 205]], track = $('#track'), line = $('#line'), cut = $('#cutw'), tag = $('#tag text'); $('#dots').innerHTML = dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6"/>`).join('');
+const dots = [[46, 88], [88, 86], [122, 86], [164, 88], [70, 113], [139, 113], [104, 130], [70, 160], [138, 160], [104, 180], [30, 122], [178, 122], [48, 182], [160, 182], [104, 205]], track = $('#track'), line = $('#line'), cut = $('#cutw'), tag = $('#tag text'); if (desk) $('#dots').innerHTML = dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6"/>`).join('');
 const smooth = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 const screen = (T) => { const t = T % 9, w = t < 6.6 ? smooth((t - 2.6) / 1.5) : 1 - smooth((t - 7.2) / 1.1), on = w > .02 && w < .98; cut.setAttribute('width', 480 * w); line.setAttribute('x', 480 * w - 2.5); line.setAttribute('opacity', on ? 1 : 0); track.setAttribute('transform', `translate(${135 + Math.sin(T * 1.3) * 3} ${42 + Math.cos(T * 1.7) * 3})`); track.setAttribute('opacity', smooth((t - .5) / .5)); tag.textContent = w > .5 ? 'Sloth found' : t < .7 ? 'Looking' : 'Face found'; };
-const talk = $('#talk'), lines = [...talk.children]; screen(calm ? 5 : 0);
+const talk = $('#talk'), lines = talk ? [...talk.children] : []; if (desk) screen(calm ? 5 : 0);
 // The sky over the forest, worked out for the visitor's clock. The view looks east-south-east from a rainforest three degrees south of
 // the equator, where every sunrise of the year fits into the open sky on the left. Sun and moon stand where they really are: positions
 // from the mean elements in Meeus, Astronomical Algorithms (ch. 25 and 47), good to about a degree. The moon has its real phase, its lit
@@ -67,13 +69,13 @@ const heavens = () => { let time = origin + (Date.now() - began) * speed, clock 
 const label = (asked.has('at') || speed > 1) && hero.appendChild(Object.assign(document.createElement('p'), { className: 'when-sky' }));
 const tick = () => { heavens(); if (speed > 1) requestAnimationFrame(tick); else setTimeout(tick, 5000); }; tick();
 if (!calm) {
-  talk.classList.add('play'); addEventListener('visibilitychange', () => { last = performance.now(); });
+  talk?.classList.add('play'); addEventListener('visibilitychange', () => { last = performance.now(); });
   let mouse = null, moved = -1e9, last = 0, f = null; const born = performance.now(), at = new WeakMap();
   addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY]; moved = performance.now(); }, { passive: true });
   const brains = [
     [sloth, alive(sloth, { looksAt: () => { const [x, y] = sloth.point(770, 320), h = hero.getBoundingClientRect(); const see = mouse && performance.now() - moved < 4800 ? [mouse[0] - h.left, mouse[1] - h.top] : f; return see ? [clamp((see[0] - x) / (h.width * .26)), clamp((see[1] - y) / (h.height * .34))] : [0, 0]; } })],
-    [chat, alive(chat, { sleeps: false, looksAt: (n) => Math.sin(n / 2900) > .86 ? [-.2, .7] : [.9, -.35], mood: 'smile' })],
-    [desk, alive(desk, { sleeps: false, looksAt: (n) => Math.sin(n / 3300) > .88 ? [-.3, .6] : [.95, -.25] })],
+    ...(chat ? [[chat, alive(chat, { sleeps: false, looksAt: (n) => Math.sin(n / 2900) > .86 ? [-.2, .7] : [.9, -.35], mood: 'smile' })]] : []),
+    ...(desk ? [[desk, alive(desk, { sleeps: false, looksAt: (n) => Math.sin(n / 3300) > .88 ? [-.3, .6] : [.95, -.25] })]] : []),
     ...(trip ? [[trip, alive(trip, { sleeps: false, looksAt: (n) => [Math.sin(n / 1900) * .7, .75], mood: 'smile' })]] : [])];
   const woods = document.querySelectorAll('.hero .wood,.hero .sky'), halt = $('#pause'); let paused = false; halt.onclick = () => { paused = !paused; halt.textContent = paused ? 'Play animation' : 'Pause animation'; root.classList.toggle('paused', paused); if (!paused) { last = performance.now(); requestAnimationFrame(step); } };
   // without a graphics card (class lite, from toon.js) about 30 pictures a second and a coarser one; a slow computer also gets a coarser picture, then no moving forest; if even that stutters, the animation pauses by itself
@@ -84,7 +86,7 @@ if (!calm) {
       const far = Math.min(1, Math.hypot(to[0] - f[0], to[1] - f[1]) / 70 + (land ? 0 : .4)); fly.style.transform = `translate(${f[0] - 29 + Math.sin(T * 4.6) * 10 * far}px,${f[1] - 40 + Math.cos(T * 7) * 11 * far}px) rotate(${clamp((to[0] - f[0]) / 160) * 26}deg)`; fly.classList.toggle('sit', land && far < .15);
       if (quality > .8) woods.forEach((w) => { w.style.transform = `translate(${-sloth.s.x * 14}px,${-sloth.s.y * 8}px)`; }); }
     for (const [toon, mind] of brains) if (near(toon)) { const asleep = mind(now, dt, rest); if (toon === sloth) dozing = asleep; }
-    if (near(desk)) screen(T); const [zx, zy] = sloth.point(960, 150); zs.setAttribute('transform', `translate(${zx} ${zy})`); zs.classList.toggle('dream', dozing);
+    if (desk && near(desk)) screen(T); const [zx, zy] = sloth.point(960, 150); zs.setAttribute('transform', `translate(${zx} ${zy})`); zs.classList.toggle('dream', dozing);
     const beat = T % 11; lines.forEach((l, i) => l.classList.toggle('on', beat > .6 + i * 1.7 && beat < 10.2));
     document.querySelectorAll('svg.eyes').forEach((s) => { const r = s.getBoundingClientRect(); if (r.bottom < -80 || r.top > innerHeight + 80) return; const p = at.get(s) ?? { x: 0, y: 0, z: 0 }, reach = Math.max(170, innerWidth * .26), t = (v, c) => mouse && !dozing ? clamp((v - c) / reach) : 0; p.x += (t(mouse?.[0], r.left + r.width / 2) - p.x) * ease(.35); p.y += (t(mouse?.[1], r.top + r.height / 2) - p.y) * ease(.35); p.z += ((rest > 9600 ? 1 : 0) - p.z) * ease(.5); const b = Math.max(0, Math.sin(T * .9) - .993) * 140; at.set(s, p); s.querySelectorAll('.eye').forEach((e) => pose(e, p.x, p.y, LID, Math.max(p.z, Math.min(.8, b)))); });
     requestAnimationFrame(step); };

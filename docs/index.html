@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sloth Studio</title>
-<meta name="description" content="Sloth Studio makes small apps, slowly. Three are on their way: Wandersloth, FortyTwo and Sloth Tracking.">
+<meta name="description" content="Sloth Studio makes small apps, slowly. The first one is on its way: Wandersloth.">
 <meta name="robots" content="noindex">
 <meta name="tdm-reservation" content="1">
 <link rel="icon" href="icon-small.svg" type="image/svg+xml">
@@ -49,17 +49,20 @@ footer{background:var(--foot);color:#F0F5F0;padding:20px var(--g)}.foot{display:
 <section class="hero" id="top">
   <div class="wood"></div><div class="wood n"></div><div class="sky"><div class="orbit"><div class="open"><div class="stars"></div><div class="sun"></div><div class="moon"><i></i></div></div><div class="mist"></div></div></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="lit" clipPathUnits="objectBoundingBox"><path d="M.5 0A.5 .5 0 0 1 .5 1A.5 .5 0 0 1 .5 0Z"/></clipPath></svg><div class="veil"></div><div class="glow" aria-hidden="true"></div>
   <header><a class="brand" href="#top" aria-label="Sloth Studio"><b>sloth studio</b></a><nav><a href="#apps">Apps</a><a href="mailto:privacy@slothstudio.app">Contact</a><button id="sky" type="button" role="switch" aria-checked="false" aria-label="Night"><i><b></b></i></button></nav></header>
-  <div class="say"><h1>Small apps,<br>made slowly.</h1><p>Three are on their way, and nobody is rushing them.</p><a class="cta" href="#apps">See what's coming</a></div>
+  <div class="say"><h1>Small apps,<br>made slowly.</h1><p>The first one is on its way, and nobody is rushing it.</p><a class="cta" href="#apps">See what's coming</a></div>
   <div class="stage" id="hero" aria-hidden="true"><img class="still" src="toon/hero-still.webp" alt=""></div>
   <button id="pause" type="button">Pause animation</button>
   <svg id="fly" viewBox="-50 -50 100 100" aria-hidden="true"><g class="wing wl"><path fill="#F0803C" d="M-2 0C-12 -40 -46 -44 -45 -16C-44 2 -22 8 -2 4Z"/><path fill="#F6A65B" d="M-2 5C-22 8 -36 20 -27 34C-17 42 -4 24 -2 8Z"/><circle cx="-29" cy="-18" r="6" fill="#FFF1D6"/></g><g class="wing wr"><path fill="#F0803C" d="M2 0C12 -40 46 -44 45 -16C44 2 22 8 2 4Z"/><path fill="#F6A65B" d="M2 5C22 8 36 20 27 34C17 42 4 24 2 8Z"/><circle cx="29" cy="-18" r="6" fill="#FFF1D6"/></g><path d="M0 -14V26M0 -14Q-3 -26 -11 -31M0 -14Q3 -26 11 -31" stroke="#3A1B12" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
 </section>
 <main id="apps">
   <section class="app"><div class="pic" style="--at:30% 40%;--zoom:190%"><div class="wood"></div><div class="wood n"></div><div class="stage" id="trip" aria-hidden="true"><img class="still" src="toon/trip-still.webp" alt="" loading="lazy"></div></div><div class="text"><h2 class="mark"><img class="d" src="brand/wandersloth-logo-light.svg?v=ab5a999b" alt="Wandersloth"><img class="n" src="brand/wandersloth-logo-night.svg?v=05b223e7" alt="Wandersloth"></h2><p>Your trips on a map, made from the photos already on your phone. Pick the dates and it works out the places.</p><p>No account, and your photos stay with you.</p><p class="when"><img src="brand/wandersloth-icon.webp" alt="" width="56" height="56">In the making, Android first</p></div></section>
+  <!-- apps that are not ready to be shown: move a section back above this line and its scene runs again -->
+  <template id="later">
   <section class="app"><div class="pic" style="--at:62% 30%;--zoom:210%"><div class="wood"></div><div class="wood n"></div><div class="stage" id="chat" aria-hidden="true"><img class="still" src="toon/chat-still.webp" alt="" loading="lazy"></div><div class="chat" id="talk"><p class="me">Are you awake?</p><p>Always. Are you?</p><p class="me">Define awake.</p><p>Fair point. Take your time.</p></div></div><div class="text"><h2>FortyTwo</h2><p>An AI to talk to that lives on your phone. It answers without internet, even at the top of a tree.</p><p>What you write stays on the phone, because that is where it runs.</p><p class="when">In the making, Android first</p></div></section>
   <section class="app"><div class="pic" style="--at:20% 60%;--zoom:200%"><div class="wood"></div><div class="wood n"></div><div class="stage" id="desk" aria-hidden="true"><img class="still" src="toon/desk-still.webp" alt="" loading="lazy"></div></div><div class="text"><h2>Sloth Tracking</h2><p>Sit down at your computer, switch on the camera, and it finds your face, follows it and turns you into a sloth.</p><p>In the browser, with nothing to install.</p><p class="when">In the making, for the web</p></div></section>
+  </template>
 </main>
 <footer><div class="foot"><span>A studio of one person.</span><a href="mailto:privacy@slothstudio.app">privacy@slothstudio.app</a></div></footer>
-<script src="eyes.js?v=74e01beb" onerror="document.documentElement.classList.remove('js')"></script><script src="toon.js?v=b55eec34" onerror="document.documentElement.classList.remove('js')"></script><script src="page.js?v=b08e8ef7" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="eyes.js?v=74e01beb" onerror="document.documentElement.classList.remove('js')"></script><script src="toon.js?v=b55eec34" onerror="document.documentElement.classList.remove('js')"></script><script src="page.js?v=dd242d16" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
