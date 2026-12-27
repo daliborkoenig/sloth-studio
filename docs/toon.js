@@ -9,9 +9,9 @@ const bellAt = (x, y, [cx, cy, sx, sy = sx]) => Math.exp(-(((x - cx) / sx) ** 2 
 const TOON_VERT = `precision highp float;attribute vec2 a;uniform vec4 box;uniform vec2 px,size;uniform vec3 sun;uniform vec4 at[${GL_BELLS}];uniform vec3 mv[${GL_BELLS}];varying vec2 q;varying float lam;
 void main(){vec2 p=(vec2(a.x+1.,1.-a.y)/2.*px-box.xy)/box.zw*size;q=p;for(int i=0;i<${GL_BELLS};i++){vec2 r=p-at[i].xy,d=r/at[i].zw;q-=exp(-dot(d,d)*.5)*(mv[i].xy+mv[i].z*vec2(-r.y,r.x));}
 vec2 n=vec2(0);for(int i=0;i<3;i+=2){vec2 d=(q-at[i].xy)/(at[i].zw*2.3);n+=d*exp(-dot(d,d)*.5);}lam=dot(n,sun.xy);gl_Position=vec4(a,0,1);}`;
-// The mirrored branch and the bright rim have hard edges, so they stay per pixel.
+// The mirrored branch and the bright rim have hard edges, so they stay per pixel. No colour may be brighter than its own alpha: Firefox turns such pixels green and blue under a CSS filter.
 const TOON_FRAG = `precision highp float;uniform sampler2D pic;uniform vec2 size;uniform float reach;uniform vec3 sun,tone;varying vec2 q;varying float lam;
-void main(){vec2 t=q/size;if(reach>0.&&(t.x<.004||t.x>.996)){float o=t.x<.004?.004-t.x:.992-reach+(t.x-.996);float s=2.*(reach-.004);o=t.x<.004?o:(reach-.004)+(t.x-.996);o=mod(o,s);t.x=.004+(o>s*.5?s-o:o);}if(t.x<0.||t.x>1.||t.y<0.||t.y>1.){gl_FragColor=vec4(0);return;}vec4 c=texture2D(pic,t);if(sun.z>0.&&c.a>0.){float rim=max(0.,c.a-texture2D(pic,t+sun.xy*7./size).a);c.rgb=c.rgb*(1.+sun.z*lam*.85)+tone*c.a*sun.z*(max(lam,0.)*.24+rim*.8);}gl_FragColor=c;}`;
+void main(){vec2 t=q/size;if(reach>0.&&(t.x<.004||t.x>.996)){float o=t.x<.004?.004-t.x:.992-reach+(t.x-.996);float s=2.*(reach-.004);o=t.x<.004?o:(reach-.004)+(t.x-.996);o=mod(o,s);t.x=.004+(o>s*.5?s-o:o);}if(t.x<0.||t.x>1.||t.y<0.||t.y>1.){gl_FragColor=vec4(0);return;}vec4 c=texture2D(pic,t);if(sun.z>0.&&c.a>0.){float rim=max(0.,c.a-texture2D(pic,t+sun.xy*7./size).a);c.rgb=min(c.rgb*(1.+sun.z*lam*.85)+tone*c.a*sun.z*(max(lam,0.)*.24+rim*.8),c.a);}gl_FragColor=c;}`;
 const COLS = 80, ROWS = 48, CORNERS = [], CELLS = []; // two triangles per cell; the corners must stay under 65,536 for the 16-bit index
 for (let y = 0; y <= ROWS; y++) { for (let x = 0; x <= COLS; x++) { CORNERS.push(x / COLS * 2 - 1, y / ROWS * 2 - 1); } }
 // the cells go column by column, so that a strip of the stage can draw just the columns it touches
