@@ -6,19 +6,21 @@ $('.glow').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="left:${i 
 
 const cover = (w, h, ax = .5, ay = .5, zoom = 1) => (W, H) => { const k = Math.max(W / w, H / h) * zoom; return [(W - w * k) * ax, (H - h * k) * ay, w * k, h * k]; };
 const zzz = '<g class="zs"><text class="z">z</text><text class="z" x="14">z</text><text class="z" x="28">z</text></g>';
-const HERO = { src: 'toon/hero.webp', size: [3770, 688], head: [1725, 228, 170, 170], nose: [1715, 273, 70], back: [2080, 148, 150, 90], paws: [{ at: [1555, 448, 60, 70], by: 7 }, { at: [1925, 458, 60, 75], by: 7 }, { at: [2165, 438, 50, 60], by: 6 }],
+// how a scene looks by night: brightness, saturate, hue-rotate (the still pictures in the page repeat this as a CSS filter)
+const NIGHT = [.74, .8, -6];
+const HERO = { src: 'toon/hero.webp', night: NIGHT, size: [3770, 688], head: [1725, 228, 170, 170], nose: [1715, 273, 70], back: [2080, 148, 150, 90], paws: [{ at: [1555, 448, 60, 70], by: 7 }, { at: [1925, 458, 60, 75], by: 7 }, { at: [2165, 438, 50, 60], by: 6 }],
   eyes: [{ at: [1629, 220], r: 26 }, { at: [1794, 209], r: 26 }], mouth: { at: [1716, 306], scale: .73, turn: -3.5 }, extra: zzz,
   // in the middle of every screen, as large as fits under the words, but never so small that the branch ends on the screen: he is 770 wide, from his hair at 16 to his claws at 528 (#hero .still in the page repeats this)
   under: [$('header'), $('.say')], fit: (W, H) => { const words = HERO.under[1], top = words.offsetTop + words.offsetHeight + 14, room = H - top - 28, k = Math.max(W / 3770, Math.min(W * .96 / 770, Math.max(150, room) / 512)); return [W / 2 - 1885 * k, top + Math.max(0, room - 512 * k) * .45 - 16 * k, 3770 * k, 688 * k]; } };
-const CHAT = { src: 'toon/chat.webp', size: [1360, 768], head: [410, 240, 130, 130], nose: [480, 262, 50], back: [740, 470, 130, 70], paws: [{ at: [870, 680, 60, 50], by: 5 }, { at: [1070, 500, 60, 60], by: 5 }], eyes: [{ at: [381, 258], r: 25, turn: -22 }, { at: [513, 196], r: 23, turn: -22 }], mouth: { at: [497, 290], scale: .68, turn: -24 }, fit: cover(1360, 768, 0, .5, 1.02) };
+const CHAT = { src: 'toon/chat.webp', night: NIGHT, size: [1360, 768], head: [410, 240, 130, 130], nose: [480, 262, 50], back: [740, 470, 130, 70], paws: [{ at: [870, 680, 60, 50], by: 5 }, { at: [1070, 500, 60, 60], by: 5 }], eyes: [{ at: [381, 258], r: 25, turn: -22 }, { at: [513, 196], r: 23, turn: -22 }], mouth: { at: [497, 290], scale: .68, turn: -24 }, fit: cover(1360, 768, 0, .5, 1.02) };
 const SCREEN = '<g class="fixed"><g transform="matrix(.9958 -.025 -.0559 .997 753 99)"><clipPath id="scr"><rect width="480" height="340"/></clipPath><g clip-path="url(#scr)"><rect width="480" height="340" fill="#F3EFE2"/><image href="toon/person.webp" x="-66" y="-2" width="616" height="350"/><g id="swap"><clipPath id="wipe"><rect id="cutw" width="0" height="340"/></clipPath><g clip-path="url(#wipe)"><rect width="480" height="340" fill="#E4EFD9"/><image href="toon/portrait.webp" x="-66" y="-2" width="616" height="350"/></g><rect id="line" y="0" width="5" height="340" fill="#2FA56F"/></g><g id="track" fill="none" stroke="#2FA56F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 34V0H34M176 0H210V34M210 206V240H176M34 240H0V206"/><g id="dots" fill="#2FA56F" stroke="none"></g></g><g id="tag"><rect x="14" y="296" width="150" height="32" rx="16" fill="#0F2F27"/><text x="89" y="318" text-anchor="middle" fill="#F5F9F0" font-size="18" font-weight="600" font-family="Schibsted Grotesk, sans-serif"></text></g></g></g></g>';
-const DESK = { src: 'toon/desk.webp', size: [1360, 768], head: [480, 290, 130, 130], nose: [500, 335, 50], back: [330, 500, 90, 110], paws: [{ at: [520, 560, 46, 34], by: 4 }], eyes: [{ at: [425, 304], r: 22 }, { at: [552, 287], r: 21 }], mouth: { at: [500, 368], scale: .575, turn: -8 }, extra: SCREEN, fit: cover(1360, 768, .5, 1, 1) };
-const TRIP = { src: 'toon/trip.webp', size: [1360, 768], head: [610, 270, 170, 140], nose: [597, 350, 64], back: [1000, 210, 150, 100], eyes: [{ at: [481, 304], r: 31 }, { at: [685, 270], r: 32 }], mouth: { at: [605, 398], scale: .86, turn: -7 }, fit: cover(1360, 768, .5, .6, 1.01) };
+const DESK = { src: 'toon/desk.webp', night: NIGHT, size: [1360, 768], head: [480, 290, 130, 130], nose: [500, 335, 50], back: [330, 500, 90, 110], paws: [{ at: [520, 560, 46, 34], by: 4 }], eyes: [{ at: [425, 304], r: 22 }, { at: [552, 287], r: 21 }], mouth: { at: [500, 368], scale: .575, turn: -8 }, extra: SCREEN, fit: cover(1360, 768, .5, 1, 1) };
+const TRIP = { src: 'toon/trip.webp', night: [.8, .85, 0], size: [1360, 768], head: [610, 270, 170, 140], nose: [597, 350, 64], back: [1000, 210, 150, 100], eyes: [{ at: [481, 304], r: 31 }, { at: [685, 270], r: 32 }], mouth: { at: [605, 398], scale: .86, turn: -7 }, fit: cover(1360, 768, .5, .6, 1.01) };
 
 const near = (toon) => { const r = toon.stage.getBoundingClientRect(); return r.bottom > -60 && r.top < innerHeight + 60; };
 // an app whose section waits in <template id="later"> has no stage, so its scene does not start
 const scene = (id, rig) => { const stage = $(id); return stage && startToon(stage, rig); };
-const fly = $('#fly'), sloth = startToon($('#hero'), HERO), chat = scene('#chat', CHAT), desk = scene('#desk', DESK), trip = scene('#trip', TRIP), zs = $('.zs');
+const fly = $('#fly'), sloth = startToon($('#hero'), HERO), chat = scene('#chat', CHAT), desk = scene('#desk', DESK), trip = scene('#trip', TRIP), scenes = [sloth, chat, desk, trip].filter(Boolean), zs = $('.zs');
 // the computer screen: a person is found, then turns into a sloth, and back again
 const dots = [[46, 88], [88, 86], [122, 86], [164, 88], [70, 113], [139, 113], [104, 130], [70, 160], [138, 160], [104, 180], [30, 122], [178, 122], [48, 182], [160, 182], [104, 205]], track = $('#track'), line = $('#line'), cut = $('#cutw'), tag = $('#tag text'); if (desk) $('#dots').innerHTML = dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6"/>`).join('');
 const smooth = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
@@ -40,6 +42,7 @@ const above = (turn, dec) => [-Math.cos(dec) * Math.sin(turn), Math.sin(dec) * M
 // one percent of the width; the ridge of the far hills, at 31 percent, is the horizon.
 const painted = ([east, north, up]) => { const height = Math.asin(up) / R; return [50 + ((Math.atan2(east, north) - VIEW) / R + 540) % 360 - 180, 31 - height * 1.771, height]; };
 $('.stars').style.boxShadow = Array.from({ length: 700 }, (_, i) => { const turn = (i * 137.508 % 225 - 110) * R, far = 60 + i * 7919 % 1000 / 1000 * 60; return `${(Math.cos(turn) * far).toFixed(1)}em ${(Math.sin(turn) * far).toFixed(1)}em 0 ${i % 17 ? i % 5 ? 0 : .05 : .1}em rgb(255 255 255/${(.35 + i * 31 % 10 / 15).toFixed(2)})`; }).join();
+let coloured = false; // whether the scenes have their night colours; every change of the sky comes through heavens
 const heavens = () => { let time = origin + (Date.now() - began) * speed, clock = new Date(time), hour = clock.getHours() + clock.getMinutes() / 60 + clock.getSeconds() / 3600, night = root.dataset.sky === 'night'; const dark = hour < 6 || hour >= 18;
   // sped up, day and night follow the clock by themselves; otherwise the visitor's choice stands and the sky is the one of twelve hours later
   if (speed > 1 && dark !== night) { root.dataset.sky = (night = dark) ? 'night' : 'day'; shown(); } else if (dark !== night) { time += 432e5; hour = (hour + 12) % 24; }
@@ -65,7 +68,8 @@ const heavens = () => { let time = origin + (Date.now() - began) * speed, clock 
   // the same light falls on the sloth: from the right or the left of the view and from above, warm when the sun is low, pale under the moon
   const lamp = night ? moon : sun, up = night ? moonUp : sunUp, warm = part(1 - up / 25), power = root.classList.contains('lite') ? 0 : night ? .55 * bright * (up > 0) : .85 * part(up / 4 + .4),
     falls = [lamp[0] * Math.cos(VIEW) - lamp[1] * Math.sin(VIEW), -lamp[2], power, 1, night ? .96 : 1 - .28 * warm, night ? 1.1 : 1 - .6 * warm].map((v) => snap(v, .01));
-  if (falls.join() !== sloth.s.light.join()) { sloth.s.light = falls; sloth.draw(); } };
+  const relit = falls.join() !== sloth.s.light.join(); sloth.s.light = falls;
+  if (night !== coloured) { coloured = night; scenes.forEach((t) => { t.night = night; }); } else if (relit) sloth.draw(); };
 // with ?at or ?speed a small label shows the moment the sky is drawn for
 const label = (asked.has('at') || speed > 1) && hero.appendChild(Object.assign(document.createElement('p'), { className: 'when-sky' }));
 const tick = () => { heavens(); if (speed > 1) requestAnimationFrame(tick); else setTimeout(tick, 5000); }; tick();
@@ -92,5 +96,5 @@ if (!calm) {
     document.querySelectorAll('svg.eyes').forEach((s) => { const r = s.getBoundingClientRect(); if (r.bottom < -80 || r.top > innerHeight + 80) return; const p = at.get(s) ?? { x: 0, y: 0, z: 0 }, reach = Math.max(170, innerWidth * .26), t = (v, c) => mouse && !dozing ? clamp((v - c) / reach) : 0; p.x += (t(mouse?.[0], r.left + r.width / 2) - p.x) * ease(.35); p.y += (t(mouse?.[1], r.top + r.height / 2) - p.y) * ease(.35); p.z += ((rest > 9600 ? 1 : 0) - p.z) * ease(.5); const b = Math.max(0, Math.sin(T * .9) - .993) * 140; at.set(s, p); s.querySelectorAll('.eye').forEach((e) => pose(e, p.x, p.y, LID, Math.max(p.z, Math.min(.8, b)))); });
     requestAnimationFrame(step); };
   requestAnimationFrame(step);
-} else $('#pause').remove(), [sloth, chat, desk, trip].filter(Boolean).forEach((t) => { Object.assign(t.s, { mouth: [...MOUTHS.smile] }); t.draw(); });
+} else $('#pause').remove(), scenes.forEach((t) => { Object.assign(t.s, { mouth: [...MOUTHS.smile] }); t.draw(); });
 }
