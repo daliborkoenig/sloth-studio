@@ -29,7 +29,7 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:30px;padd
 nav{display:flex;gap:26px;padding:3px 24px;border-radius:99px;background:color-mix(in srgb,var(--page) 88%,transparent)}nav a,nav button{text-decoration:none;font-size:17px;padding:10px 0;background:none;border:0}nav a:hover,nav button:hover{text-decoration:underline;text-underline-offset:4px}
 .say{position:relative;z-index:4;text-align:center;padding:clamp(10px,calc(9svh - 46px),84px) var(--g) 0;pointer-events:none}.say>*{pointer-events:auto}.say p{font-size:clamp(18px,1.6vw,26px);margin:10px 0 16px;text-wrap:balance}
 .cta{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:99px;background:var(--solid);color:var(--on);font-weight:600;text-decoration:none}
-#hero{container-type:size}.stage{position:absolute;inset:0;z-index:2;cursor:pointer}.stage canvas,.stage .over{position:absolute;opacity:0;transition:opacity .5s}.stage.ready canvas,.stage.ready .over{opacity:1}
+#hero{container-type:size}.stage{position:absolute;inset:0;z-index:2}.over{pointer-events:none}.him{stroke-width:0}@media(prefers-reduced-motion:no-preference){:root:not(.paused) .ready .him{pointer-events:all;cursor:pointer}}@media(pointer:coarse){.him{stroke-width:16px}}.stage canvas,.stage .over{position:absolute;opacity:0;transition:opacity .5s}.stage.ready canvas,.stage.ready .over{opacity:1}
 [data-sky=night] :is(.still,.fixed){filter:brightness(.74) saturate(.8) hue-rotate(-6deg)}[data-sky=night] #trip .still{filter:brightness(.8) saturate(.85)}
 #fly{position:absolute;z-index:3;left:0;top:0;width:58px;height:58px;overflow:visible;pointer-events:none}.wing{transform-box:fill-box;animation:flap .24s ease-in-out infinite alternate}.wl{transform-origin:100% 50%}.wr{transform-origin:0 50%}.sit .wing{animation-duration:1.8s}@keyframes flap{to{transform:scaleX(.3)}}
 .z{font:700 34px "Schibsted Grotesk",sans-serif;fill:#0F2F27;opacity:0}[data-sky=night] .z{fill:#BDBDBD}.dream .z{animation:zed 4.2s ease-out infinite}.dream .z:nth-of-type(2){animation-delay:1.4s}.dream .z:nth-of-type(3){animation-delay:2.8s}@keyframes zed{0%{opacity:0;transform:translate(0,14px) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(38px,-84px) scale(1.15)}}
@@ -68,6 +68,6 @@ footer{background:var(--foot);color:#F0F5F0;padding:20px var(--g)}.foot{display:
   </template>
 </main>
 <footer><div class="foot"><span>A studio of one person.</span><a href="mailto:privacy@slothstudio.app">privacy@slothstudio.app</a></div></footer>
-<script src="eyes.js?v=74e01beb" onerror="noScripts()"></script><script src="toon.js?v=c3be6980" onerror="noScripts()"></script><script src="page.js?v=a011343a" onerror="noScripts()"></script>
+<script src="eyes.js?v=74e01beb" onerror="noScripts()"></script><script src="toon.js?v=761c1490" onerror="noScripts()"></script><script src="page.js?v=67ae8570" onerror="noScripts()"></script>
 </body>
 </html>
