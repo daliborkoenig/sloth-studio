@@ -5,6 +5,9 @@ import { defineConfig } from 'vitest/config'
 
 const at = (file: string) => path.join(import.meta.dirname, file)
 
+// every picture stays a file of its own, in the build and in the finished HTML
+const assetsInlineLimit = 0
+
 type Render = typeof import('./src/scripts/render.tsx')
 
 /** Writes the finished home page into index.html: in the build once, in development on every load. */
@@ -25,19 +28,14 @@ const finishedHome = (): Plugin => ({
       const { module } = await runnerImport<Render>(at('src/scripts/render.tsx'), {
         configFile: false,
         root: at('src'),
+        build: { assetsInlineLimit },
       })
       return module.withHome(html)
     },
   },
-  // load the page again for a component that only the finished HTML uses, which the browser does not know, and for the
-  // scripts that draw: they run once and would go on with the old code
-  hotUpdate({ file, modules, server }) {
-    const inBrowser = server.environments.client.moduleGraph.getModulesByFile(file)?.size ?? 0
-    if (
-      this.environment.name === 'ssr' &&
-      modules.length > 0 &&
-      (inBrowser === 0 || file.endsWith('.js'))
-    ) {
+  // Everything the page is made of is in the finished HTML too, and the scripts that draw run once: load it again.
+  hotUpdate({ modules, server }) {
+    if (this.environment.name === 'ssr' && modules.length > 0) {
       server.environments.client.hot.send({ type: 'full-reload' })
     }
   },
@@ -50,7 +48,7 @@ export default defineConfig({
   build: {
     outDir: at('dist'),
     emptyOutDir: true,
-    assetsInlineLimit: 0,
+    assetsInlineLimit,
     rolldownOptions: {
       input: [at('src/index.html'), at('src/404.html'), at('src/wandersloth/privacy/index.html')],
     },

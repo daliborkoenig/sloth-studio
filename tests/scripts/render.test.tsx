@@ -30,10 +30,10 @@ describe('the finished HTML of the home page', () => {
   })
 
   it('waits with the still pictures further down until they come near', () => {
-    expect(html.match(/<img class="still"[^>]*loading="lazy"/g)).toHaveLength(3)
+    expect(html.match(/<img (?=[^>]*class="still")(?=[^>]*loading="lazy")/g)).toHaveLength(3)
   })
 
-  it('starts by day and not paused, which the browser then corrects', () => {
+  it('starts by day and not paused', () => {
     expect(html).toContain('aria-checked="false"')
     expect(html).toContain('>Pause animation</button>')
   })

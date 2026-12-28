@@ -12,14 +12,17 @@ const code = read('src/{components,scripts}/*.{js,ts,tsx}')
 
 describe('the design tokens', () => {
   // the browser says nothing about a name that does not exist: the line is simply without effect
-  it.each([...sheets, ...code])('$file uses only names that exist', ({ text }) => {
-    const own = names(text, /(--[\w-]+)['"]?:/g)
-    const set = code.flatMap((c) =>
-      names(c.text, /['"](--[\w-]+)['"]/g).concat(names(c.text, /(--[a-z]):/g)),
-    )
-    const known = new Set([...defined, ...own, ...set])
-    expect(names(text, /var\((--[\w-]+)/g).filter((name) => !known.has(name))).toEqual([])
-  })
+  it.each([{ file: 'tokens.css', text: tokens }, ...sheets, ...code])(
+    '$file uses only names that exist',
+    ({ text }) => {
+      const own = names(text, /(--[\w-]+)['"]?:/g)
+      const set = code.flatMap((c) =>
+        names(c.text, /['"](--[\w-]+)['"]/g).concat(names(c.text, /(--[a-z]):/g)),
+      )
+      const known = new Set([...defined, ...own, ...set])
+      expect(names(text, /var\((--[\w-]+)/g).filter((name) => !known.has(name))).toEqual([])
+    },
+  )
 
   it('keeps the base values to itself', () => {
     expect([...sheets, ...code].filter(({ text }) => text.includes('--base-'))).toEqual([])
@@ -27,6 +30,6 @@ describe('the design tokens', () => {
 
   it('has no name that nothing uses', () => {
     const all = [tokens, ...sheets.map((s) => s.text), ...code.map((c) => c.text)].join('\n')
-    expect([...defined].filter((name) => !all.includes(`var(${name})`))).toEqual([])
+    expect([...defined].filter((name) => !new RegExp(`var\\(${name}[,)]`).test(all))).toEqual([])
   })
 })

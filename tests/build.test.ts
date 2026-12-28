@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { build } from 'vite'
@@ -7,6 +7,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const out = mkdtempSync(path.join(tmpdir(), 'sloth-studio-'))
 const pages = ['index.html', '404.html', 'wandersloth/privacy/index.html']
 const read = (file: string) => readFileSync(path.join(out, file), 'utf8')
+const addresses = (text: string, pattern: RegExp) =>
+  [...text.matchAll(pattern)].map((m) => m[1] ?? '')
+const isThere = (address: string) => existsSync(path.join(out, address.replace(/[?#].*/, '')))
 
 // What this guards goes online without anyone looking at it first.
 describe('the built site', () => {
@@ -26,10 +29,15 @@ describe('the built site', () => {
     expect(read('index.html')).not.toContain('<!--home-->')
   })
 
-  it.each(pages)('has every file that %s names', (page) => {
-    const named = [...read(page).matchAll(/(?:src|href)="(\/[^"#]+\.\w+)"/g)].map((m) => m[1] ?? '')
-    expect(named.length).toBeGreaterThan(1)
-    expect(named.filter((file) => !existsSync(path.join(out, file)))).toEqual([])
+  // Vite leaves an address it cannot find as it is, and goes on
+  it('names no file that is not there', () => {
+    const sheets = readdirSync(path.join(out, 'assets')).filter((file) => file.endsWith('.css'))
+    const named = [
+      ...pages.flatMap((page) => addresses(read(page), /\s(?:src|href)="([^"]+)"/g)),
+      ...sheets.flatMap((sheet) => addresses(read(`assets/${sheet}`), /url\(["']?([^"')]+)/g)),
+    ].filter((address) => !/^(?:#|mailto:|https:|data:)/.test(address))
+    expect(named.length).toBeGreaterThan(20)
+    expect(named.filter((address) => !address.startsWith('/') || !isThere(address))).toEqual([])
   })
 
   it.each(['robots.txt', '.well-known/tdmrep.json', 'icon.svg', 'fonts/OFL.txt'])(
