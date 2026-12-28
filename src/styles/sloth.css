@@ -13,7 +13,7 @@
   stroke-width: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.paused) .ready .him {
+  :root:not(.paused, .calm) .ready .him {
     pointer-events: all;
     cursor: pointer;
   }

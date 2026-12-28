@@ -172,18 +172,18 @@ nav #sky::after {
   opacity: 0;
   transition: opacity 0.4s 0.2s;
 }
-#sky[aria-checked='true'] {
+[data-sky='night'] #sky {
   background:
     radial-gradient(circle at 22% 34%, #fff 1px, #0000 1.6px),
     radial-gradient(circle at 40% 68%, #fff 1px, #0000 1.6px),
     radial-gradient(circle at 12% 72%, #fff 0.8px, #0000 1.4px), #14304a;
 }
-#sky[aria-checked='true'] i {
+[data-sky='night'] #sky i {
   transform: translateX(28px);
   background: #38506a;
   box-shadow: none;
 }
-#sky[aria-checked='true'] b {
+[data-sky='night'] #sky b {
   opacity: 1;
 }
 .glow i {

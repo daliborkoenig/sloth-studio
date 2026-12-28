@@ -34,7 +34,15 @@
           still(document)
         }
       }
-      addEventListener('error', (e) => e.target instanceof HTMLScriptElement && noScripts(), true)
+      addEventListener(
+        'error',
+        // only the site's own script: one that a browser extension adds may fail
+        ({ target }) =>
+          target instanceof HTMLScriptElement &&
+          target.src.startsWith(location.origin) &&
+          noScripts(),
+        true,
+      )
       {
         // The sky is chosen before the first paint, and only its own painting is fetched: what the address
         // asks for, else what the visitor chose with the switch, else what the system says.

@@ -14,8 +14,8 @@ const opening = () => {
   return `<clipPath id="${id}"><circle r="${OPEN + 2.5}"/></clipPath><circle r="${OPEN - 0.5}" fill="var(--eye-white)"/><g clip-path="url(#${id})"><circle class="pu" r="${PUPIL}" fill="var(--eye-pupil)"/></g><g clip-path="url(#${id})"><g class="up"><rect x="-40" y="-120" width="80" height="120"/></g><g class="lo"><rect x="-40" y="0" width="80" height="80"/></g></g><path class="arc" d="M-25 -5Q0 21 25 -5" fill="none" stroke="var(--eye-white)" stroke-width="8" stroke-linecap="round" display="none"/><circle r="${OPEN}" fill="none" stroke="var(--eye-mask)" stroke-width="3"/>`
 }
 const DISC = 'M-50 0A50 50 0 1 1 50 0A50 50 0 1 1 -50 0Z'
-const oneEye = (x, side, shape, small) =>
-  `<g class="eye" data-side="${side}" fill="var(--eye-mask)" transform="translate(${x} 0) scale(${side} 1)"><path d="${shape}"/>${small ? `<path d="M-31.5 -5H31.5A32 32 0 0 1 -31.5 -5Z" fill="var(--eye-white)"/>` : opening()}</g>`
+const oneEye = (small) =>
+  `<g class="eye" fill="var(--eye-mask)"><path d="${DISC}"/>${small ? `<path d="M-31.5 -5H31.5A32 32 0 0 1 -31.5 -5Z" fill="var(--eye-white)"/>` : opening()}</g>`
 const TEXT = 'sloth studio',
   font = () => {
     ruler ??= document.createElement('canvas').getContext('2d')
@@ -38,7 +38,7 @@ export const nameWithEyes = (small = false) => {
       const x = wide(TEXT.slice(0, i + 1)) - wide(c) + push
       if (c !== 'o') return c === ' ' ? '' : letter(c, x)
       push += 2 * extra
-      return `<g transform="translate(${(x - o.actualBoundingBoxLeft + r).toFixed(1)} ${mid}) scale(${(r / 50).toFixed(3)})">${oneEye(0, 1, DISC, small)}</g>`
+      return `<g transform="translate(${(x - o.actualBoundingBoxLeft + r).toFixed(1)} ${mid}) scale(${(r / 50).toFixed(3)})">${oneEye(small)}</g>`
     })
     .join('')
   return `<svg class="eyes" viewBox="0 ${-l - 8} ${(wide(TEXT) + push).toFixed(0)} ${(l + 16).toFixed(0)}" role="img" aria-label="Sloth Studio">${parts}</svg>`
@@ -49,7 +49,7 @@ export const pose = (eye, x, y, lid, sleep) => {
   if (!pu) return
   const rest = -OPEN + 2 * OPEN * LID,
     line = 7
-  pu.setAttribute('cx', (+eye.dataset.side * x * REACH).toFixed(2))
+  pu.setAttribute('cx', (x * REACH).toFixed(2))
   pu.setAttribute('cy', (rest + PUPIL * 0.92 + y * 6).toFixed(2))
   const shut = sleep > 0.82
   eye.querySelector('.arc').setAttribute('display', shut ? 'inline' : 'none')

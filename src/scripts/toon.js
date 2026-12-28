@@ -85,12 +85,12 @@ export const startToon = (stage, rig) => {
   over.setAttribute('class', 'over')
   stage.append(canvas, over)
   let gl = null
-  const C = { dark: '#1D0D07', line: '#2B130B', shine: '#FFFDF8', lid: '#3A1B12', ...rig.colours }
+  const C = { dark: '#1D0D07', line: '#2B130B', shine: '#FFFDF8' }
   over.innerHTML =
     rig.eyes
       .map(
         (e, i) =>
-          `<g class="e" data-i="${i}"><g class="ball"><circle r="37" fill="${C.dark}"/><circle r="32" fill="#6E3C1D"/><path d="M-28 8A29 29 0 0 0 28 8A33 33 0 0 1 -28 8Z" fill="#A9652F"/><g class="pupil2"><circle r="23" fill="${C.dark}"/><circle cx="-9" cy="-10" r="10.5" fill="${C.shine}"/><circle cx="9" cy="10" r="4.5" fill="${C.shine}" opacity=".9"/></g></g><path class="shut" fill="none" stroke="${C.lash ?? '#F3DCC0'}" stroke-width="7" stroke-linecap="round"/></g>`,
+          `<g class="e" data-i="${i}"><g class="ball"><circle r="37" fill="${C.dark}"/><circle r="32" fill="#6E3C1D"/><path d="M-28 8A29 29 0 0 0 28 8A33 33 0 0 1 -28 8Z" fill="#A9652F"/><g class="pupil2"><circle r="23" fill="${C.dark}"/><circle cx="-9" cy="-10" r="10.5" fill="${C.shine}"/><circle cx="9" cy="10" r="4.5" fill="${C.shine}" opacity=".9"/></g></g><path class="shut" fill="none" stroke="#F3DCC0" stroke-width="7" stroke-linecap="round"/></g>`,
       )
       .join('') +
     `<g class="mouth"><clipPath id="m${id}"><path class="open"/></clipPath><path class="open" fill="#4A1512"/><g clip-path="url(#m${id})"><ellipse class="tongue" rx="44" ry="30" fill="#E58A7B"/></g><path class="stem" d="M0 -26V0" fill="none" stroke="${C.line}" stroke-width="9.5" stroke-linecap="round"/><path class="bow" fill="none" stroke="${C.line}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></g>` +
@@ -141,11 +141,11 @@ export const startToon = (stage, rig) => {
     ;(rig.paws ?? []).forEach((p, i) => L.push([p.at, [s.sway[i] * p.by, 0, 0]]))
     return L.slice(0, GL_BELLS).map(([a, m]) => [a, soft ? [0, 0, 0] : m])
   }
-  const bend = (x, y) => {
+  const bend = (x, y, moved = moves()) => {
     let dx = 0,
       dy = 0,
       r = 0
-    for (const [a, m] of moves()) {
+    for (const [a, m] of moved) {
       const b = bellAt(x, y, a),
         rx = x - a[0],
         ry = y - a[1]
@@ -182,8 +182,9 @@ export const startToon = (stage, rig) => {
   }
   const draw = (faceOnly) => {
     const k = box[2] / rig.size[0],
+      moved = moves(),
       put = (el, x, y, scale, turn = 0) => {
-        const [bx, by, r] = bend(x, y)
+        const [bx, by, r] = bend(x, y, moved)
         el.setAttribute(
           'transform',
           `translate(${(box[0] + bx * k).toFixed(2)} ${(box[1] + by * k).toFixed(2)}) rotate(${(r + turn).toFixed(2)}) scale(${(scale * k).toFixed(4)})`,
@@ -217,7 +218,7 @@ export const startToon = (stage, rig) => {
       'points',
       outline
         .map(([x, y]) => {
-          const [bx, by] = bend(x, y)
+          const [bx, by] = bend(x, y, moved)
           return `${(box[0] + bx * k).toFixed(1)} ${(box[1] + by * k).toFixed(1)}`
         })
         .join(),
@@ -234,7 +235,7 @@ export const startToon = (stage, rig) => {
     gl.uniformMatrix3fv(u.night, false, tint)
     const at = new Float32Array(GL_BELLS * 4).fill(1),
       mv = new Float32Array(GL_BELLS * 3)
-    moves().forEach(([a, m], i) => {
+    moved.forEach(([a, m], i) => {
       at.set([a[0], a[1], a[2], a[3] ?? a[2]], i * 4)
       mv.set(m, i * 3)
     })
@@ -250,9 +251,16 @@ export const startToon = (stage, rig) => {
       still(stage)
       stage.classList.add('flat')
     },
+    // the graphics card has let go of the drawing: his face alone would be left
+    lost = () => {
+      u = null
+      stage.classList.remove('ready')
+      flat()
+    },
     start = async (pic) => {
       if (stopped) return
       const how = { premultipliedAlpha: true, alpha: true, antialias: false }
+      canvas.addEventListener('webglcontextlost', lost)
       gl = canvas.getContext('webgl', { ...how, failIfMajorPerformanceCaveat: true })
       if (!gl) {
         gl = canvas.getContext('webgl', how)
@@ -318,8 +326,8 @@ export const startToon = (stage, rig) => {
       .then(start)
       .catch(flat)
   const comes = new IntersectionObserver(
-    ([e], seen) => {
-      if (e.isIntersecting) {
+    (crossings, seen) => {
+      if (crossings.some((e) => e.isIntersecting)) {
         seen.disconnect()
         load()
       }
@@ -383,7 +391,7 @@ export const alive = (toon, { looksAt, sleeps = true, mood = 'calm' }) => {
       quiet = Math.min(rest, now - b.since),
       laughing = now - b.laugh < 1700
     if (quiet < 300) b.slept = false
-    if (sleeps && quiet > 7000 && quiet < 7100 && now - b.yawn > 9000) b.yawn = now
+    if (sleeps && quiet > 7000 && quiet < 9600 && now - b.yawn > quiet) b.yawn = now // once in every rest
     const yawning = now - b.yawn < 2300
     if (sleeps && quiet > 9600) b.slept = true
     b.sleep += ((b.slept ? 1 : 0) - b.sleep) * ease(b.slept ? 0.8 : 0.25)

@@ -13,15 +13,13 @@ import dayPicture from '../assets/toon/day.webp'
 const POSES = {
   bent: { x: 0.9, y: 0.7, tilt: 0.085, breath: 1, sway: [2.4, -2.4, 2.4] },
   left: { x: -0.9, y: -0.7, tilt: -0.085, breath: -1, sway: [-2.4, 2.4, -2.4] },
-  laugh: { mouth: [...MOUTHS.laugh], open: 0 },
+  laugh: { mouth: [...MOUTHS.laugh], open: 0, happy: 1 },
   yawn: { mouth: [...MOUTHS.yawn], open: 0 },
 }
-const askedPose = () => POSES[new URLSearchParams(location.search).get('pose')]
-// Whether nothing moves: asked for by the visitor's system, or by ?pose=. Answered once for each load: the scenes start moving
-// or not at that moment, and the pause button must be there exactly as long as they do.
-let calm
-export const isCalm = () =>
-  (calm ??= matchMedia('(prefers-reduced-motion: reduce)').matches || askedPose() !== undefined)
+const askedPose = () => {
+  const name = new URLSearchParams(location.search).get('pose')
+  return Object.hasOwn(POSES, name) ? POSES[name] : undefined
+}
 
 // Starts everything on the page that moves. What it returns: what the two buttons do, and a way to end it all.
 export const start = () => {
@@ -30,7 +28,8 @@ export const start = () => {
   const root = document.documentElement,
     $ = (q) => document.querySelector(q),
     clamp = (v) => Math.max(-1, Math.min(1, v)),
-    calm = isCalm()
+    // nothing moves: asked for by the visitor's system, or by ?pose=
+    calm = matchMedia('(prefers-reduced-motion: reduce)').matches || askedPose() !== undefined
   // the switch and the pause button read the page's state from <html> (data-sky, class paused)
   // Day or night comes from the visitor's system until the switch says otherwise. The browser keeps that choice (the head of
   // each page reads it) until the switch is moved back to what the system says.
@@ -57,11 +56,16 @@ export const start = () => {
     heavens()
   }
   let togglePause = () => {}
-  eyesReady().then(() => {
-    if (signal.aborted) return
-    $('.brand').innerHTML = nameWithEyes(innerWidth < 560)
-    poseAll($('.brand'))
-  })
+  // decided once: the style sheets stand still with the scenes, and the pause button is there exactly as long as they move
+  root.classList.toggle('calm', calm)
+  eyesReady().then(
+    () => {
+      if (signal.aborted) return
+      $('.brand').innerHTML = nameWithEyes(innerWidth < 560)
+      poseAll($('.brand'))
+    },
+    () => {},
+  ) // without its font the name stays as plain words
   $('.glow').innerHTML = Array.from(
     { length: 16 },
     (_, i) =>
@@ -233,9 +237,10 @@ export const start = () => {
   // taken as local solar time. When the visitor asks for the night by day (or the day by night), the sky of twelve hours later is shown.
   // For a look at another moment: ?at=2026-06-21T05:30 and ?speed=600 (ten minutes a second).
   const asked = new URLSearchParams(location.search),
-    speed = +asked.get('speed') || 1,
+    // a day in a second is as fast as it can still be seen
+    speed = Math.min(Math.max(0, asked.get('speed')) || 1, 86400),
     began = Date.now()
-  let origin = asked.get('at') ? new Date(asked.get('at')).getTime() : began
+  let origin = Date.parse(asked.get('at')) || began // a moment that cannot be read is now
   const hero = $('.hero'),
     lit = $('#lit path'),
     R = Math.PI / 180,
@@ -274,6 +279,21 @@ export const start = () => {
     return `${(Math.cos(turn) * far).toFixed(1)}em ${(Math.sin(turn) * far).toFixed(1)}em 0 ${i % 17 ? (i % 5 ? 0 : 0.05) : 0.1}em rgb(255 255 255/${(0.35 + ((i * 31) % 10) / 15).toFixed(2)})`
   }).join()
   let coloured = false // whether the scenes have their night colours; every change of the sky comes through heavens
+  // Until a painting has arrived, the forest of before stays. The style sheets hear of it only then: Chromium keeps a background
+  // that failed once as failed. A painting that did not come is asked for again after five seconds, with the next look at the sky.
+  const onItsWay = new Set()
+  const fetchPainting = (needed, waits, picture) => {
+    if (onItsWay.has(needed) || root.classList.contains(needed)) return
+    onItsWay.add(needed)
+    root.classList.add(waits)
+    const pic = new Image()
+    pic.onload = () => {
+      root.classList.add(needed)
+      root.classList.remove(waits)
+    }
+    pic.onerror = () => setTimeout(() => onItsWay.delete(needed), 5000)
+    pic.src = picture
+  }
   const heavens = () => {
     let time = origin + (Date.now() - began) * speed,
       clock = new Date(time),
@@ -360,20 +380,9 @@ export const start = () => {
       put('--mc', east ? rgb(255, 250 - 105 * low, 236 - 130 * low, 0.28 + 0.52 * low) : none)
       put('--mf', east ? none : rgb(255, 236 - 70 * low, 214 - 110 * low, 0.16 + 0.2 * low))
     }
-    // the night painting is fetched when some of it first shows, and then stays, so that it can fade out; until it has arrived, the day forest stays
-    if ((night || dim > 0) && !root.classList.contains('dusk')) {
-      root.classList.add('dusk', 'waits')
-      const pic = new Image()
-      pic.onload = () => root.classList.remove('waits')
-      pic.src = nightPicture
-    }
-    // the same the other way round, for a page that was opened by night: until the day painting has arrived, the night forest stays
-    if (!night && !root.classList.contains('dawn')) {
-      root.classList.add('dawn', 'waits-day')
-      const pic = new Image()
-      pic.onload = () => root.classList.remove('waits-day')
-      pic.src = dayPicture
-    }
+    // each painting is fetched when some of it first shows, and then stays, so that it can fade out
+    if (night || dim > 0) fetchPainting('dusk', 'waits', nightPicture)
+    if (!night) fetchPainting('dawn', 'waits-day', dayPicture)
     // the same light falls on the sloth: from the right or the left of the view and from above, warm when the sun is low, pale under the moon
     const lamp = night ? moon : sun,
       up = night ? moonUp : sunUp,
@@ -605,7 +614,7 @@ export const start = () => {
     ended.abort()
     scenes.forEach((t) => t.stop())
     if (label) label.remove()
-    root.classList.remove('paused')
+    root.classList.remove('paused', 'calm')
   }
   return { toggleSky, togglePause: () => togglePause(), stop }
 }

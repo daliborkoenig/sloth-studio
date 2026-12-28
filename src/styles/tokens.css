@@ -1,6 +1,7 @@
 /*
  * The design tokens, in two levels. BASE values say what there is and carry no meaning; only this file uses
- * them. ROLES say what a value is for; the style sheets use these. `npm run lint` refuses raw values elsewhere.
+ * them. ROLES say what a value is for; the style sheets use these. `npm run lint` refuses raw colours, fonts,
+ * margins, paddings, gaps, radii and shadows elsewhere.
  * A new value: take a role that fits, else add a role on a base value, else add a base value.
  */
 @font-face {

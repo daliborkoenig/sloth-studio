@@ -151,6 +151,9 @@ nav button:hover {
 .paused * {
   animation-play-state: paused !important;
 }
+.calm * {
+  animation: none !important;
+}
 @media (max-width: 900px) {
   .hero .wood {
     background-position: 14% center;
@@ -173,5 +176,11 @@ nav button:hover {
 @media (max-width: 480px) {
   nav a[href='#apps'] {
     display: none;
+  }
+}
+/* where the menu no longer fits beside the name; em follows the size a reader has set for text: a window under 352px with the usual 16px, wider ones with larger text */
+@media (max-width: 22em) {
+  header {
+    flex-wrap: wrap;
   }
 }
