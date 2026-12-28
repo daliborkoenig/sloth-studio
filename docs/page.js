@@ -58,13 +58,15 @@ const heavens = () => { let time = origin + (Date.now() - began) * speed, clock 
   put('--k', snap(385001 / (385001 - 20905 * Math.cos(anomaly)), .005)); put('--low', snap(moonLow * .7)); put('--lit', snap(.25 + .75 * bright)); put('--es', snap(.05 + .16 * (1 - bright), .01));
   put('--st', snap(turn * 1.0027 / R, .1)); put('--so', snap(1 - .75 * bright * (moonUp > 0)));
   const rgb = (r, g, b, a) => `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)}/${snap(part(a), .02).toFixed(2)})`, none = '#0000', east = ahead(sun);
-  if (night) { const shine = moonUp > 0 ? bright : 0, front = ahead(moon) && moonUp < 40;
+  let dim = 0; if (night) { const shine = moonUp > 0 ? bright : 0, front = ahead(moon) && moonUp < 40;
     put('--n', 0); put('--hz', none); put('--cool', 0); put('--lx', snap(mx, .5));
     put('--mc', front ? rgb(190, 211, 232, shine * (.3 + .4 * part(moonUp / 25))) : none); put('--mf', rgb(170, 195, 225, shine * (front ? .08 : .2)));
   } else {
-    put('--n', snap(.3 * part(1 - sunUp / 10), .02)); put('--hz', east ? rgb(255, 172, 118, .85 * low) : rgb(238, 150, 178, .75 * part(1 - sunUp / 12))); put('--cool', snap(east ? .7 * part((sunUp - 22) / 30) : .7, .02));
+    dim = snap(.3 * part(1 - sunUp / 10), .02); put('--n', dim); put('--hz', east ? rgb(255, 172, 118, .85 * low) : rgb(238, 150, 178, .75 * part(1 - sunUp / 12))); put('--cool', snap(east ? .7 * part((sunUp - 22) / 30) : .7, .02));
     put('--lx', snap(sx, .5));
     put('--mc', east ? rgb(255, 250 - 105 * low, 236 - 130 * low, .28 + .52 * low) : none); put('--mf', east ? none : rgb(255, 236 - 70 * low, 214 - 110 * low, .16 + .2 * low)); }
+  // the night painting is fetched when some of it first shows, and then stays, so that it can fade out; until it has arrived, the day forest stays
+  if ((night || dim > 0) && !root.classList.contains('dusk')) { root.classList.add('dusk', 'waits'); const pic = new Image(); pic.onload = () => root.classList.remove('waits'); pic.src = 'toon/night.webp'; }
   // the same light falls on the sloth: from the right or the left of the view and from above, warm when the sun is low, pale under the moon
   const lamp = night ? moon : sun, up = night ? moonUp : sunUp, warm = part(1 - up / 25), power = night ? .55 * bright * (up > 0) : .85 * part(up / 4 + .4),
     falls = [lamp[0] * Math.cos(VIEW) - lamp[1] * Math.sin(VIEW), -lamp[2], power, 1, night ? .96 : 1 - .28 * warm, night ? 1.1 : 1 - .6 * warm].map((v) => snap(v, .01));
