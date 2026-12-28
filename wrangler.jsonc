@@ -1,0 +1,9 @@
+{
+  // Only for `npm run preview` on this computer. The live site is published to GitHub Pages (pages.yml).
+  "name": "sloth-studio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}

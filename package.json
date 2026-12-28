@@ -1,0 +1,120 @@
+{
+  "name": "sloth-studio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0 . && stylelint \"src/**/*.css\"",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "secrets:scan": "gitleaks git --redact --no-banner .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,tsx}": [
+      "eslint --fix --max-warnings=0 --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.css": [
+      "stylelint",
+      "prettier --write"
+    ],
+    "*.{json,jsonc,md,yml,yaml,html}": "prettier --write"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
+    "@types/eslint-plugin-jsx-a11y": "^6.10.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "jiti": "^2.7.0",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.3.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "printWidth": 100
+  },
+  "stylelint": {
+    "plugins": [
+      "stylelint-declaration-strict-value"
+    ],
+    "rules": {
+      "scale-unlimited/declaration-strict-value": [
+        [
+          "/color$/",
+          "fill",
+          "stroke",
+          "/^background/",
+          "font",
+          "font-size",
+          "font-weight",
+          "font-family",
+          "/radius$/",
+          "/shadow$/",
+          "/^margin/",
+          "/^padding/",
+          "/gap$/"
+        ],
+        {
+          "expandShorthand": true,
+          "ignoreValues": [
+            "0",
+            "none",
+            "auto",
+            "inherit",
+            "normal",
+            "transparent",
+            "currentColor",
+            "/%$/",
+            "/\\dem$/",
+            "/^url/",
+            "/^center/"
+          ],
+          "disableFix": true,
+          "message": "Use a role from src/styles/tokens.css for \"${property}\", not \"${value}\".",
+          "ignoreFunctions": false
+        }
+      ]
+    },
+    "overrides": [
+      {
+        "files": [
+          "src/styles/tokens.css",
+          "src/styles/sky.css",
+          "src/styles/sloth.css"
+        ],
+        "rules": {
+          "scale-unlimited/declaration-strict-value": null
+        }
+      }
+    ]
+  }
+}

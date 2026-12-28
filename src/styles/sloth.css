@@ -1,0 +1,124 @@
+#hero {
+  container-type: size;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.over {
+  pointer-events: none;
+}
+.him {
+  stroke-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.paused, .calm) .ready .him {
+    pointer-events: all;
+    cursor: pointer;
+  }
+}
+@media (pointer: coarse) {
+  .him {
+    stroke-width: 16px;
+  }
+}
+.stage canvas,
+.stage .over {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.stage.ready canvas,
+.stage.ready .over {
+  opacity: 1;
+}
+[data-sky='night'] :is(.still, .fixed) {
+  filter: brightness(0.74) saturate(0.8) hue-rotate(-6deg);
+}
+[data-sky='night'] #trip .still {
+  filter: brightness(0.8) saturate(0.85);
+}
+#fly {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 58px;
+  height: 58px;
+  overflow: visible;
+  pointer-events: none;
+}
+.wing {
+  transform-box: fill-box;
+  animation: flap 0.24s ease-in-out infinite alternate;
+}
+.wl {
+  transform-origin: 100% 50%;
+}
+.wr {
+  transform-origin: 0 50%;
+}
+.sit .wing {
+  animation-duration: 1.8s;
+}
+@keyframes flap {
+  to {
+    transform: scaleX(0.3);
+  }
+}
+.z {
+  font: 700 34px var(--font-family);
+  fill: var(--color-dark);
+  opacity: 0;
+}
+[data-sky='night'] .z {
+  fill: #bdbdbd;
+}
+.dream .z {
+  animation: zed 4.2s ease-out infinite;
+}
+.dream .z:nth-of-type(2) {
+  animation-delay: 1.4s;
+}
+.dream .z:nth-of-type(3) {
+  animation-delay: 2.8s;
+}
+@keyframes zed {
+  0% {
+    opacity: 0;
+    transform: translate(0, 14px) scale(0.6);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(38px, -84px) scale(1.15);
+  }
+}
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#chat .still {
+  object-position: 0 50%;
+}
+#desk .still {
+  object-position: 50% 100%;
+}
+#hero .still {
+  --s: clamp(100cqw, (75cqh - 170px) * 7.363, 470cqw);
+  inset: calc(max(100cqh - 28px - var(--s) * 0.1358, 25cqh + 142px) - var(--s) * 0.0042) auto auto
+    calc(50% - var(--s) / 2);
+  width: var(--s);
+  height: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  #fly {
+    display: none;
+  }
+}

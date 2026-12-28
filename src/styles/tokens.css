@@ -1,0 +1,114 @@
+/*
+ * The design tokens, in two levels. BASE values say what there is and carry no meaning; only this file uses
+ * them. ROLES say what a value is for; the style sheets use these. `npm run lint` refuses raw colours, fonts,
+ * margins, paddings, gaps, radii and shadows elsewhere.
+ * A new value: take a role that fits, else add a role on a base value, else add a base value.
+ */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url(../assets/fonts/schibsted-grotesk.woff2) format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* ---------- base ---------- */
+:root {
+  --base-white: #fff;
+  --base-green-0: #fdfef9;
+  --base-green-25: #f5f9f0;
+  --base-green-50: #f3f7ee;
+  --base-green-75: #edf5ec;
+  --base-green-100: #e4eedd;
+  --base-green-200: #d5e6d8;
+  --base-green-300: #a9c7b8;
+  --base-green-350: #a5cbb9;
+  --base-green-600: #36564a;
+  --base-green-700: #12332e;
+  --base-green-800: #0f2f27;
+  --base-green-825: #0d2a23;
+  --base-green-850: #0c2a2c;
+  --base-green-900: #0b2320;
+  --base-green-950: #071a17;
+}
+
+/* ---------- roles ---------- */
+/* light-dark(by day, by night): color-scheme decides which one counts, for the whole page at once */
+:root {
+  color-scheme: light;
+
+  --color-page: light-dark(var(--base-green-50), var(--base-green-900));
+  --color-picture: light-dark(var(--base-green-200), var(--base-green-850));
+  --color-box: light-dark(var(--base-green-100), var(--base-green-700));
+  --color-footer: light-dark(var(--base-green-825), var(--base-green-950));
+  /* see-through ground for words that stand on the picture */
+  --color-glass: color-mix(in srgb, var(--color-page) 88%, transparent);
+  --color-text: light-dark(var(--base-green-800), var(--base-green-75));
+  --color-text-soft: light-dark(var(--base-green-600), var(--base-green-300));
+  --color-action: light-dark(var(--base-green-800), var(--base-green-75));
+  --color-on-action: light-dark(var(--base-green-25), var(--base-green-800));
+  --color-line: color-mix(in srgb, var(--color-text) 20%, transparent);
+  /* the same by day and by night */
+  --color-dark: var(--base-green-800);
+  --color-light: var(--base-green-25);
+  --color-bright: var(--base-white);
+
+  /* only for the eyes in the name */
+  --eye-mask: light-dark(var(--base-green-800), var(--base-green-350));
+  --eye-white: light-dark(var(--base-green-0), var(--base-white));
+  --eye-pupil: var(--base-green-800);
+
+  /* text: rem, so that it follows the size a reader has set in the browser */
+  --font-family: 'Schibsted Grotesk', 'Segoe UI', sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-heavy: 600;
+  --text-small: 1rem;
+  --text-body: 1.125rem;
+  --text-lead: clamp(1.125rem, 1.6vw, 1.625rem);
+  --text-heading-small: 1.25rem;
+  --text-heading: 1.5rem;
+  /* the studio's name in the header, until its letters are drawn */
+  --text-name: clamp(1.75rem, 2.9vw, 2.5rem);
+  --text-title: clamp(2rem, 3.8vw, 3.375rem);
+  /* the title of a page of text, such as a policy */
+  --text-page-title: clamp(2rem, 6vw, 3rem);
+  --text-display: clamp(2.75rem, min(5vw, 8.6svh), 5.75rem);
+
+  /* distances: the number is the share of 8px, so 200 is 16px, and a step can be added between two others */
+  --space-050: 0.25rem;
+  --space-100: 0.5rem;
+  --space-150: 0.75rem;
+  --space-200: 1rem;
+  --space-250: 1.25rem;
+  --space-300: 1.5rem;
+  --space-400: 2rem;
+  --space-600: 3rem;
+  --space-1000: 5rem;
+  /* between the sections of a page, and beside its content */
+  --space-section: clamp(4rem, 8vw, 7.5rem);
+  /* between a picture and the words beside it */
+  --space-columns: clamp(1.75rem, 5vw, 5.25rem);
+  --space-gutter: max(5vw, 1.25rem, calc((100vw - 1720px) / 2));
+
+  /* heights of what is pressed; 44px is the least a finger needs */
+  --size-control: 2.75rem;
+  --size-control-large: 3.5rem;
+
+  --radius-small: 0.5rem;
+  --radius-medium: 1rem;
+  --radius-large: 1.5rem;
+  --radius-full: 999px;
+
+  /* under an app's icon, so that a light one stands out from a light page */
+  --shadow-icon:
+    0 0 0 1px color-mix(in srgb, var(--color-dark) 15%, transparent),
+    0 3px 10px color-mix(in srgb, var(--color-dark) 12%, transparent);
+
+  /* how long day and night take to change places */
+  --duration-sky: 1.1s;
+}
+:root[data-sky='night'] {
+  color-scheme: dark;
+}
+:root[data-sky='day'] {
+  color-scheme: light;
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Sloth Studio</title>
+    <meta
+      name="description"
+      content="Sloth Studio makes small apps, slowly. The first one is on its way: Wandersloth."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="tdm-reservation" content="1" />
+    <link rel="icon" href="/icon-small.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="./assets/fonts/schibsted-grotesk.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script>
+      // A still picture waits as text in its <noscript> until the living scene cannot be.
+      const still = (within) =>
+        within.querySelectorAll('.stage noscript').forEach((n) => {
+          n.outerHTML = n.textContent
+        })
+      // Without its scripts the page is the one for visitors who have scripts switched off.
+      const noScripts = () => {
+        document.documentElement.classList.remove('js')
+        if (document.readyState === 'loading') {
+          addEventListener('DOMContentLoaded', () => still(document))
+        } else {
+          still(document)
+        }
+      }
+      addEventListener(
+        'error',
+        // only the site's own script: one that a browser extension adds may fail
+        ({ target }) =>
+          target instanceof HTMLScriptElement &&
+          target.src.startsWith(location.origin) &&
+          noScripts(),
+        true,
+      )
+      {
+        // The sky is chosen before the first paint, and only its own painting is fetched: what the address
+        // asks for, else what the visitor chose with the switch, else what the system says.
+        const root = document.documentElement
+        let saved = null
+        try {
+          saved = localStorage.getItem('sky')
+        } catch {
+          // storage is switched off
+        }
+        root.dataset.sky =
+          new URLSearchParams(location.search).get('sky') ??
+          saved ??
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day')
+        root.classList.add('js', root.dataset.sky === 'night' ? 'dusk' : 'dawn')
+      }
+    </script>
+    <link rel="stylesheet" href="./styles/home.css" />
+  </head>
+  <body>
+    <a class="skip" href="#apps">Skip to the apps</a>
+    <!--home-->
+    <script type="module" src="./scripts/main.tsx"></script>
+  </body>
+</html>

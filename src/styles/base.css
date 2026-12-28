@@ -1,0 +1,77 @@
+/* what every page shares */
+@import './tokens.css';
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  font-weight: var(--font-weight-heavy);
+  margin: 0;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+svg {
+  display: block;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  border-radius: var(--radius-small);
+}
+
+/* the first thing the keyboard reaches: over the header, away from the page's menu */
+.skip {
+  position: absolute;
+  z-index: 9;
+  left: var(--space-200);
+  top: -100px;
+  padding: var(--space-150) var(--space-250);
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+  color: var(--color-page);
+}
+.skip:focus {
+  top: var(--space-150);
+}
+/* a round ground that keeps words readable on the picture */
+.pill {
+  border-radius: var(--radius-full);
+  background: var(--color-glass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

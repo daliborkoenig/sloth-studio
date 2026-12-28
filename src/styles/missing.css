@@ -1,0 +1,9 @@
+/* the 404 page, over policy.css */
+@import './policy.css';
+
+main img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-400);
+}

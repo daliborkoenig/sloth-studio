@@ -1,0 +1,13 @@
+# Local-only files must never be committed, even with `git add -f`.
+if git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(\.claude/|\.vscode/|\.env)'; then
+  echo "pre-commit: the files above are local only and must not be committed." >&2
+  exit 1
+fi
+
+command -v gitleaks >/dev/null 2>&1 || {
+  echo "pre-commit: gitleaks is not installed (brew install gitleaks)." >&2
+  exit 1
+}
+gitleaks git --staged --redact --no-banner .
+
+npx lint-staged

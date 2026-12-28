@@ -1,0 +1,186 @@
+.hero {
+  position: relative;
+  /* grows with the text of a reader who has set it very large; the space below the words is the sloth's */
+  min-height: clamp(660px, 100svh, 1120px);
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the height he needs at least */
+  padding-bottom: 13rem;
+  background: var(--color-picture);
+  overflow: hidden;
+  isolation: isolate;
+}
+.wood {
+  position: absolute;
+  inset: -3%;
+  z-index: 0;
+  background: center/cover;
+  transition: opacity var(--duration-sky);
+}
+.hero .veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- a drawing: the mist behind the words */
+  background: radial-gradient(
+    ellipse 56% 46% at 50% 24%,
+    color-mix(in srgb, var(--color-picture) 88%, transparent) 35%,
+    transparent
+  );
+}
+/* each painting is fetched when it is first shown: .dawn (or no scripts) asks for the day, .dusk for the night */
+:is(.dawn, html:not(.js)) .wood:not(.n) {
+  background-image: url(../assets/toon/day.webp);
+}
+.wood.n {
+  opacity: 0;
+}
+.dusk .wood.n {
+  background-image: url(../assets/toon/night.webp);
+}
+[data-sky='night']:not(.waits) .wood.n {
+  opacity: 1;
+}
+[data-sky='night']:not(.waits) .wood:not(.n) {
+  visibility: hidden;
+  transition: visibility 0s var(--duration-sky);
+}
+.hero .wood,
+.hero .sky,
+#fly {
+  will-change: transform;
+}
+/* opened by night and switched to day: until the day painting has arrived, the night forest stays, without the day sky;
+   and the other way round */
+[data-sky='day'].waits-day .wood.n {
+  opacity: 1;
+}
+[data-sky='night'].waits .sky,
+[data-sky='day'].waits-day .sky {
+  opacity: 0;
+}
+header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-400);
+  padding: var(--space-300) var(--space-gutter);
+}
+.brand {
+  text-decoration: none;
+  margin-right: auto;
+  width: clamp(168px, 17vw, 236px);
+  min-height: 26px;
+}
+.brand svg {
+  width: 100%;
+  height: auto;
+}
+.brand b {
+  font-weight: var(--font-weight-heavy);
+  font-size: var(--text-name);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+html:not(.js) :is(#fly, #sky, #pause) {
+  display: none;
+}
+nav {
+  display: flex;
+  gap: var(--space-300);
+  padding: var(--space-050) var(--space-300);
+}
+nav a,
+nav button {
+  text-decoration: none;
+  font-size: var(--text-small);
+  padding: var(--space-150) 0;
+  background: none;
+  border: 0;
+}
+nav a:hover,
+nav button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.say {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- tuned to the height of the sloth, with its smaller form below */
+  padding: clamp(10px, calc(9svh - 46px), 84px) var(--space-gutter) 0;
+  pointer-events: none;
+}
+.say > * {
+  pointer-events: auto;
+}
+.say h1 {
+  font-size: var(--text-display);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.say p {
+  font-size: var(--text-lead);
+  margin: var(--space-100) 0 var(--space-200);
+  text-wrap: balance;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-large);
+  padding: 0 var(--space-400);
+  border-radius: var(--radius-full);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: var(--font-weight-heavy);
+  text-decoration: none;
+}
+/* what stands in the lower corners of the first scene: the pause button, the moment asked for with ?at= */
+.corner {
+  position: absolute;
+  z-index: 4;
+  bottom: var(--space-200);
+  padding: var(--space-100) var(--space-200);
+  font-size: var(--text-small);
+}
+#pause {
+  right: var(--space-gutter);
+  min-height: var(--size-control);
+  padding-block: 0;
+  border: 0;
+}
+.paused * {
+  animation-play-state: paused !important;
+}
+.calm * {
+  animation: none !important;
+}
+@media (max-width: 900px) {
+  .hero .wood {
+    background-position: 14% center;
+  }
+  .hero {
+    min-height: clamp(700px, 100svh, 980px);
+  }
+  .say {
+    /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- as above */
+    padding-top: clamp(6px, 3svh, 34px);
+  }
+  header {
+    gap: var(--space-200);
+  }
+  nav {
+    gap: var(--space-200);
+    padding: var(--space-050) var(--space-200);
+  }
+}
+@media (max-width: 480px) {
+  nav a[href='#apps'] {
+    display: none;
+  }
+}
+/* where the menu no longer fits beside the name; em follows the size a reader has set for text: a window under 352px with the usual 16px, wider ones with larger text */
+@media (max-width: 22em) {
+  header {
+    flex-wrap: wrap;
+  }
+}
