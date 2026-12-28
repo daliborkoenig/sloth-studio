@@ -35,9 +35,10 @@ const startToon = (stage, rig) => {
   // every painted part of the face with its day colour; what is on the computer screen (.fixed) has pictures in it and keeps the CSS filter
   const paints = ['fill', 'stroke'].flatMap((name) => [...over.querySelectorAll(`[${name}^="#"]:not(.fixed *)`)].map((el) => [el, name, el.getAttribute(name)]));
   // without a graphics card the browser fakes one on the processor, and every drawing blocks the page: there the body rests (soft). It is drawn once,
-  // and again only when size, sky or light change, always at full fineness; the face sits still on it and lives
+  // and again only when size, sky or light change, always at full fineness; the face sits still on it and lives.
+  // the shapes stay in the list without a movement: the light needs their places
   let soft = false;
-  const moves = () => { if (soft) return []; const L = [[rig.head, [s.x * 15, s.y * 9 + s.breath * 2.5, s.tilt]], [rig.nose, [s.x * 10, s.y * 6, 0]]]; if (rig.back) L.push([rig.back, [0, -s.breath * 4.5, 0]]); (rig.paws ?? []).forEach((p, i) => L.push([p.at, [s.sway[i] * p.by, 0, 0]])); return L.slice(0, GL_BELLS); };
+  const moves = () => { const L = [[rig.head, [s.x * 15, s.y * 9 + s.breath * 2.5, s.tilt]], [rig.nose, [s.x * 10, s.y * 6, 0]]]; if (rig.back) L.push([rig.back, [0, -s.breath * 4.5, 0]]); (rig.paws ?? []).forEach((p, i) => L.push([p.at, [s.sway[i] * p.by, 0, 0]])); return L.slice(0, GL_BELLS).map(([a, m]) => [a, soft ? [0, 0, 0] : m]); };
   const bend = (x, y) => { let dx = 0, dy = 0, r = 0; for (const [a, m] of moves()) { const b = bellAt(x, y, a), rx = x - a[0], ry = y - a[1]; dx += b * (m[0] - m[2] * ry); dy += b * (m[1] + m[2] * rx); r += b * m[2]; } return [x + dx, y + dy, r * 57.3]; };
   // only the part of the stage that has something in it is drawn, and never finer than the painting itself
   const place = () => { const W = stage.clientWidth, H = stage.clientHeight; box = rig.fit(W, H); const k = box[2] / rig.size[0], cut = (v, max) => Math.max(0, Math.min(max, v)), l = cut(Math.floor(box[0] - 8), W), r = cut(Math.ceil(box[0] + box[2] + 8), W), t = cut(Math.floor(box[1] - 8), H), b = cut(Math.ceil(box[1] + box[3] + 8), H);
