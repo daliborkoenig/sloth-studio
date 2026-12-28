@@ -93,7 +93,7 @@ if (!calm) {
       const far = Math.min(1, Math.hypot(to[0] - f[0], to[1] - f[1]) / 70 + (land ? 0 : .4)); fly.style.transform = `translate(${f[0] - 29 + Math.sin(T * 4.6) * 10 * far}px,${f[1] - 40 + Math.cos(T * 7) * 11 * far}px) rotate(${clamp((to[0] - f[0]) / 160) * 26}deg)`; fly.classList.toggle('sit', land && far < .15);
       if (quality > .8) woods.forEach((w) => { w.style.transform = `translate(${-sloth.s.x * 14}px,${-sloth.s.y * 8}px)`; }); }
     for (const [toon, mind] of brains) if (near(toon)) { const asleep = mind(now, dt, rest); if (toon === sloth) dozing = asleep; }
-    if (desk && near(desk)) screen(T); const [zx, zy] = sloth.point(2150, 84); zs.setAttribute('transform', `translate(${zx} ${zy})`); zs.classList.toggle('dream', dozing);
+    if (desk && near(desk)) screen(T); const [zx, zy, zk] = sloth.point(1510, 150); zs.setAttribute('transform', `translate(${zx} ${zy}) scale(${zk * 1.2})`); zs.classList.toggle('dream', dozing);
     const beat = T % 11; lines.forEach((l, i) => l.classList.toggle('on', beat > .6 + i * 1.7 && beat < 10.2));
     document.querySelectorAll('svg.eyes').forEach((s) => { const r = s.getBoundingClientRect(); if (r.bottom < -80 || r.top > innerHeight + 80) return; const p = at.get(s) ?? { x: 0, y: 0, z: 0 }, reach = Math.max(170, innerWidth * .26), t = (v, c) => mouse && !dozing ? clamp((v - c) / reach) : 0; p.x += (t(mouse?.[0], r.left + r.width / 2) - p.x) * ease(.35); p.y += (t(mouse?.[1], r.top + r.height / 2) - p.y) * ease(.35); p.z += ((rest > 9600 ? 1 : 0) - p.z) * ease(.5); const b = Math.max(0, Math.sin(T * .9) - .993) * 140; at.set(s, p); s.querySelectorAll('.eye').forEach((e) => pose(e, p.x, p.y, LID, Math.max(p.z, Math.min(.8, b)))); });
     requestAnimationFrame(step); };
