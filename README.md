@@ -17,7 +17,7 @@ npm run dev
 ```
 
 `npm run dev` opens the site with live reload. `npm run build` writes the finished site to `dist/`, and
-`npm run preview` serves `dist/` with Cloudflare's local server, 404 page included.
+`npm run preview` serves `dist/` on this computer, 404 page included.
 
 ## Check it
 
@@ -49,10 +49,11 @@ GitHub Pages.
 
 They are design tokens in `src/styles/tokens.css`, in two levels. Base values say what there is; roles such as
 `--color-text`, `--space-200` or `--radius-large` say what a value is for, and the style sheets use only the roles.
-`npm run lint` refuses a raw colour, text size, distance or radius anywhere else. Only the drawings (`sky.css` and
+`npm run lint` refuses a raw colour, font, margin, padding, gap, radius or shadow anywhere else. Only the drawings (`sky.css` and
 `sloth.css`) keep their own numbers; a single exception elsewhere says why, in the line above it.
 
 ## Look at a certain moment
 
 Add to the address: `?sky=night`, `?at=2026-06-21T05:30`, `?speed=600` (ten minutes a
-second), or `?pose=bent`, `left`, `laugh` or `yawn` for the sloth in one fixed pose.
+second), or `?pose=bent`, `left`, `laugh` or `yawn` for the sloth in one fixed pose (`bent`
+and `left` need a graphics card).

@@ -1,5 +1,5 @@
 {
-  // Only for `npm run preview`: the built site, served as Cloudflare will serve it.
+  // Only for `npm run preview` on this computer. The live site is published to GitHub Pages (pages.yml).
   "name": "sloth-studio",
   "compatibility_date": "2026-12-01",
   "assets": {
