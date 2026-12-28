@@ -66,7 +66,7 @@ const heavens = () => { let time = origin + (Date.now() - began) * speed, clock 
     put('--lx', snap(sx, .5));
     put('--mc', east ? rgb(255, 250 - 105 * low, 236 - 130 * low, .28 + .52 * low) : none); put('--mf', east ? none : rgb(255, 236 - 70 * low, 214 - 110 * low, .16 + .2 * low)); }
   // the same light falls on the sloth: from the right or the left of the view and from above, warm when the sun is low, pale under the moon
-  const lamp = night ? moon : sun, up = night ? moonUp : sunUp, warm = part(1 - up / 25), power = root.classList.contains('lite') ? 0 : night ? .55 * bright * (up > 0) : .85 * part(up / 4 + .4),
+  const lamp = night ? moon : sun, up = night ? moonUp : sunUp, warm = part(1 - up / 25), power = night ? .55 * bright * (up > 0) : .85 * part(up / 4 + .4),
     falls = [lamp[0] * Math.cos(VIEW) - lamp[1] * Math.sin(VIEW), -lamp[2], power, 1, night ? .96 : 1 - .28 * warm, night ? 1.1 : 1 - .6 * warm].map((v) => snap(v, .01));
   const relit = falls.join() !== sloth.s.light.join(); sloth.s.light = falls;
   if (night !== coloured) { coloured = night; scenes.forEach((t) => { t.night = night; }); } else if (relit) sloth.draw(); };
@@ -83,9 +83,9 @@ if (!calm) {
     ...(desk ? [[desk, alive(desk, { sleeps: false, looksAt: (n) => Math.sin(n / 3300) > .88 ? [-.3, .6] : [.95, -.25] })]] : []),
     ...(trip ? [[trip, alive(trip, { sleeps: false, looksAt: (n) => [Math.sin(n / 1900) * .7, .75], mood: 'smile' })]] : [])];
   const woods = document.querySelectorAll('.hero .wood,.hero .sky'), halt = $('#pause'); let paused = false; halt.onclick = () => { paused = !paused; halt.textContent = paused ? 'Play animation' : 'Pause animation'; root.classList.toggle('paused', paused); if (!paused) { last = performance.now(); requestAnimationFrame(step); } };
-  // without a graphics card (class lite, from toon.js) about 30 pictures a second and a coarser one; a slow computer also gets a coarser picture, then no moving forest; if even that stutters, the animation pauses by itself
+  // a slow computer gets a coarser picture (a resting body stays sharp) and no moving forest; if even that stutters, the animation pauses by itself
   let quality = 1, bad = 0, from = 0, count = 0; const set = (v) => { quality = v; brains.forEach(([t]) => { t.quality = v; }); }; const watch = (now) => { if (now - born < 2500 || document.hidden || now - last > 1500) { from = now; count = 0; return; } count++; if (now - from < 700 || count < 4) return; const gap = (now - from) / count; from = now; count = 0; bad = gap > (quality > .5 ? 40 : 110) ? bad + 1 : 0; if (bad < 2) return; bad = 0; if (quality > .5) { set(quality > .8 ? .7 : .5); } else halt.click(); };
-  const step = (now) => { if (paused) return; const lite = root.classList.contains('lite'); if (now - last < (lite ? 28 : 7.5)) return void requestAnimationFrame(step); if (lite && quality > .5) set(.5); watch(now); const dt = Math.min(.05, (now - last) / 1000 || .016), ease = (t) => 1 - Math.exp(-dt / t), rest = now - Math.max(moved, born), T = now / 1000; last = now; let dozing = false;
+  const step = (now) => { if (paused) return; if (now - last < 7.5) return void requestAnimationFrame(step); watch(now); const dt = Math.min(.05, (now - last) / 1000 || .016), ease = (t) => 1 - Math.exp(-dt / t), rest = now - Math.max(moved, born), T = now / 1000; last = now; let dozing = false;
     const h = hero.getBoundingClientRect(); if (h.bottom > 0) { const [nx, ny] = sloth.point(1712, 234), land = rest > 4800, [hx, hy, k] = sloth.point(...HERO.head);
       const to = land ? [nx, ny] : mouse ? [mouse[0] - h.left, mouse[1] - h.top] : [hx - h.width * .2 + Math.sin(T * .6) * h.width * .1, hy - 120 * k + Math.sin(T * 1.1) * 40]; f ??= [h.width * .1, h.height * .55]; f = f.map((v, i) => v + (to[i] - v) * ease(land ? .7 : .26));
       const far = Math.min(1, Math.hypot(to[0] - f[0], to[1] - f[1]) / 70 + (land ? 0 : .4)); fly.style.transform = `translate(${f[0] - 29 + Math.sin(T * 4.6) * 10 * far}px,${f[1] - 40 + Math.cos(T * 7) * 11 * far}px) rotate(${clamp((to[0] - f[0]) / 160) * 26}deg)`; fly.classList.toggle('sit', land && far < .15);
