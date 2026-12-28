@@ -1,0 +1,9 @@
+{
+  // Only for `npm run preview`: the built site, served as Cloudflare will serve it.
+  "name": "sloth-studio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}

@@ -1,0 +1,83 @@
+/* a page of text, over base.css; it has no switch and follows the one on the start page, else the system */
+@import './base.css';
+
+:root {
+  color-scheme: light dark;
+}
+body {
+  line-height: 1.6;
+}
+header,
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 var(--space-250);
+}
+header {
+  padding-top: var(--space-300);
+}
+header a {
+  font-weight: var(--font-weight-heavy);
+  font-size: var(--text-heading);
+  text-decoration: none;
+}
+main {
+  padding-bottom: var(--space-1000);
+}
+h1 {
+  font-size: var(--text-page-title);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: var(--space-600) 0 var(--space-100);
+}
+h2 {
+  font-size: var(--text-heading);
+  line-height: 1.2;
+  margin: var(--space-600) 0 var(--space-150);
+}
+h3 {
+  font-size: var(--text-heading-small);
+  margin: var(--space-400) 0 var(--space-100);
+}
+p,
+ul,
+table,
+blockquote {
+  margin: 0 0 var(--space-200);
+}
+ul {
+  padding-left: 1.2em;
+}
+li {
+  margin-bottom: var(--space-100);
+}
+a {
+  overflow-wrap: anywhere;
+}
+h1 + p {
+  color: var(--color-text-soft);
+}
+blockquote {
+  padding: var(--space-200) var(--space-250);
+  border-radius: var(--radius-medium);
+  background: var(--color-box);
+}
+blockquote p:last-child {
+  margin: 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-150) var(--space-150) var(--space-150) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+code {
+  font: inherit;
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}

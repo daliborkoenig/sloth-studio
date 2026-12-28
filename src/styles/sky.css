@@ -1,0 +1,223 @@
+.sky {
+  position: absolute;
+  inset: -3%;
+  z-index: 0;
+  transition: opacity var(--duration-sky);
+  container-type: size;
+  pointer-events: none;
+}
+.orbit {
+  --w: max(100cqw, 177.083cqh);
+  position: absolute;
+  width: var(--w);
+  aspect-ratio: 2040/1152;
+  left: calc((100cqw - var(--w)) * var(--ax, 0.5));
+  top: calc((100cqh - var(--w) * 0.5647) * 0.5);
+  font-size: calc(var(--w) / 100);
+}
+.orbit .open,
+.mist {
+  position: absolute;
+  inset: 0;
+}
+.orbit .open {
+  -webkit-mask: url(../assets/toon/night-sky.webp) 0 0/100% 100% no-repeat;
+  mask: url(../assets/toon/night-sky.webp) 0 0/100% 100% no-repeat;
+  background:
+    linear-gradient(#0000 45%, var(--hz, #0000)) 0 0/100% 32% no-repeat,
+    radial-gradient(circle at 0 0, rgb(206 228 226 / var(--cool, 0)), #0000 46%);
+}
+[data-sky='night'] .orbit .open {
+  background: radial-gradient(circle at 12.5% 15%, #0b121d 0 5%, #0000 15%);
+}
+.mist {
+  -webkit-mask: url(../assets/toon/mist.webp) 0 0/100% 100% no-repeat;
+  mask: url(../assets/toon/mist.webp) 0 0/100% 100% no-repeat;
+  background:
+    radial-gradient(ellipse 55% 90% at calc(var(--lx, 10) * 1%) 34%, var(--mc, #0000), #0000),
+    linear-gradient(var(--mf, #0000), var(--mf, #0000));
+}
+.sun,
+.moon {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: opacity var(--duration-sky);
+}
+.sun {
+  --drop: var(--sd, 0);
+  left: calc(var(--sx, 20) * 1%);
+  top: calc(var(--sy, 12) * 1%);
+  width: 46em;
+  background: radial-gradient(
+    circle,
+    hsl(var(--sh, 48) 100% 94%) 0 4.6%,
+    hsl(var(--sh, 48) 100% 84%/0.85) 5.6%,
+    hsl(var(--sh, 48) 100% 74%/0.34) 13%,
+    hsl(var(--sh, 48) 100% 70%/0.12) 30%,
+    #0000 50%
+  );
+}
+[data-sky='night'] .sun {
+  opacity: 0;
+}
+[data-sky='day'] .hero .sun,
+[data-sky='night'] .hero .moon {
+  animation: rise 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes rise {
+  from {
+    translate: -50% calc(-50% + var(--drop) * 1em);
+  }
+}
+.stars {
+  position: absolute;
+  left: 115%;
+  top: 25.7%;
+  width: 0.13em;
+  height: 0.13em;
+  min-width: 1.5px;
+  min-height: 1.5px;
+  border-radius: 50%;
+  rotate: calc(var(--st, 0) * 1deg);
+  opacity: 0;
+  transition: opacity var(--duration-sky);
+}
+[data-sky='night'] .stars {
+  opacity: var(--so, 1);
+}
+[data-sky='night'] .say :is(h1, p) {
+  text-shadow:
+    0 0 0.28em #071a17,
+    0 0 0.6em #071a17;
+}
+.when-sky {
+  left: var(--space-gutter);
+}
+.hero .wood.n {
+  opacity: var(--n, 0);
+}
+.moon {
+  --drop: var(--md, 0);
+  left: calc(var(--mx, 30) * 1%);
+  top: calc(var(--my, 16) * 1%);
+  width: 4.6em;
+  min-width: 46px;
+  rotate: var(--r, 0deg);
+  scale: var(--k, 1);
+  background: rgb(143 166 184 / var(--es, 0.06));
+  opacity: 0;
+}
+.moon::before {
+  content: '';
+  position: absolute;
+  inset: -170%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3f0da4d 0 17%, #e9e6cf24 30%, #0000 60%);
+  opacity: var(--lit, 1);
+}
+.moon i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  clip-path: url(#lit);
+  filter: sepia(var(--low, 0));
+  background:
+    radial-gradient(circle at 33% 31%, #a9a99466 0 9%, #0000 18%),
+    radial-gradient(circle at 55% 24%, #a9a99459 0 6%, #0000 14%),
+    radial-gradient(circle at 63% 48%, #a9a9945c 0 11%, #0000 21%),
+    radial-gradient(circle at 37% 60%, #a9a9944d 0 8%, #0000 17%),
+    radial-gradient(circle at 54% 76%, #a9a99447 0 5%, #0000 12%),
+    radial-gradient(circle, #fffbea, #edead3 60%, #cfcfb9);
+}
+[data-sky='night'] .hero .moon {
+  opacity: 0.96;
+}
+nav #sky {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 58px;
+  height: 30px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #9fd0dc, #f6d9a0);
+  transition: background 0.6s;
+}
+nav #sky::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+#sky i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f7b93e;
+  box-shadow: 0 0 0 3px #f7b93e4d;
+  transition:
+    transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1),
+    background 0.5s,
+    box-shadow 0.5s;
+}
+#sky b {
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  background: #fffbea;
+  clip-path: url(#lit);
+  rotate: var(--r, 0deg);
+  opacity: 0;
+  transition: opacity 0.4s 0.2s;
+}
+#sky[aria-checked='true'] {
+  background:
+    radial-gradient(circle at 22% 34%, #fff 1px, #0000 1.6px),
+    radial-gradient(circle at 40% 68%, #fff 1px, #0000 1.6px),
+    radial-gradient(circle at 12% 72%, #fff 0.8px, #0000 1.4px), #14304a;
+}
+#sky[aria-checked='true'] i {
+  transform: translateX(28px);
+  background: #38506a;
+  box-shadow: none;
+}
+#sky[aria-checked='true'] b {
+  opacity: 1;
+}
+.glow i {
+  position: absolute;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f4f7a1;
+  box-shadow: 0 0 14px 5px #e8f07a88;
+  opacity: 0;
+}
+[data-sky='night'] .glow i {
+  animation: glow var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  40%,
+  60% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(var(--x), var(--y));
+  }
+}
+@media (max-width: 900px) {
+  .glow i:nth-child(even) {
+    display: none;
+  }
+  .orbit {
+    --ax: 0.14;
+  }
+}
