@@ -60,6 +60,12 @@
         root.classList.add('js', root.dataset.sky === 'night' ? 'dusk' : 'dawn')
       }
     </script>
+    <style>
+      /* What only lives with the scripts. Here, so that it holds without the style sheet too. */
+      html:not(.js) :is(#fly, #sky, #pause, .glow) {
+        display: none;
+      }
+    </style>
     <link rel="stylesheet" href="./styles/home.css" />
   </head>
   <body>

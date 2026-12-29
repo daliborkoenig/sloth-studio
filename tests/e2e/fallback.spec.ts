@@ -35,7 +35,7 @@ test('when the style sheet does not arrive he does not move, and the page keeps 
   await open(page)
   await still(page, 'hero')
   await still(page, 'trip')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await plain(page)
   await page.clock.runFor(1000)
   await expect(page.locator('canvas')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(20_000)

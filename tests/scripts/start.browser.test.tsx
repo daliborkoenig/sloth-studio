@@ -53,19 +53,37 @@ it('leaves nothing running when a later scene fails to start, and shows the stil
     observe.call(this, target)
   })
   const told = vi.spyOn(window, 'reportError').mockReturnValue()
-  const drawn = vi.spyOn(WebGLRenderingContext.prototype, 'drawElements')
-  open()
+  const asked = vi.spyOn(window, 'fetch')
+  open('?sky=night')
   for (const id of ['hero', 'trip']) {
     await expect.poll(() => stage(id).querySelectorAll('img')).toHaveLength(1)
     expect(stage(id).children).toHaveLength(1)
   }
   expect(told).toHaveBeenCalled()
-  // long enough for a painting to arrive
-  await fetch('/')
   live(5000)
   await expect.poll(() => vi.getTimerCount()).toBe(0)
-  expect(drawn).not.toHaveBeenCalled()
+  // no scene has gone on to its painting, and no firefly glows
+  expect(asked).not.toHaveBeenCalled()
+  const endless = document
+    .getAnimations()
+    .filter((a) => a.effect?.getTiming().iterations === Infinity)
+  expect(endless).toEqual([])
   expect(stage().classList).not.toContain('ready')
+})
+
+it('leaves every line of the chat to be read when the start fails after it', async () => {
+  const ask = window.matchMedia.bind(window)
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
+    if (query.includes('color-scheme')) {
+      throw new Error('The sky fails')
+    }
+    return ask(query)
+  })
+  const told = vi.spyOn(window, 'reportError').mockReturnValue()
+  open('?sky=day', { show: 'chat' })
+  await expect.poll(() => told.mock.calls.length).toBeGreaterThan(0)
+  const line = page.getByText('Fair point. Take your time.').element()
+  expect(getComputedStyle(line).opacity).toBe('1')
 })
 
 describe('the buttons', () => {

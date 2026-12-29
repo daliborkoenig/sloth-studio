@@ -50,7 +50,7 @@ export const startApps = (signal: AbortSignal, calm: boolean) => {
   const parts: Part[] = [...scenes]
   // it hides its lines first, to show them one after the other
   if (talk && !calm) {
-    parts.push(createChat(talk))
+    parts.push(createChat(talk, signal))
   }
   if (screen) {
     parts.push({
