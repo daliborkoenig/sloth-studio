@@ -76,20 +76,27 @@ const createEye = (eye: Element) => {
 /** Draws the name once its font is there; without it the name stays as plain words. */
 export const createLogo = (brand: Element, signal: AbortSignal) => {
   let eyes: ReturnType<typeof createEye>[] = []
-  document.fonts.load(`${String(WEIGHT)} 40px ${FONT}`, NAME).then(
-    () => {
-      if (signal.aborted) {
-        return
-      }
-      const small = innerWidth < 560
-      brand.innerHTML = nameWithEyes(small)
-      eyes = small ? [] : [...brand.querySelectorAll('.eye')].map(createEye)
-      for (const turn of eyes) {
-        turn(0, 0, 0)
-      }
-    },
-    () => {},
-  )
+  const narrow = matchMedia('(max-width: 559px)')
+  const draw = () => {
+    brand.innerHTML = nameWithEyes(narrow.matches)
+    eyes = narrow.matches ? [] : [...brand.querySelectorAll('.eye')].map(createEye)
+    for (const turn of eyes) {
+      turn(0, 0, 0)
+    }
+  }
+  document.fonts
+    .load(`${String(WEIGHT)} 40px ${FONT}`, NAME)
+    .then(
+      () => {
+        if (!signal.aborted) {
+          draw()
+          // a phone that is turned
+          narrow.addEventListener('change', draw, { signal })
+        }
+      },
+      () => {},
+    )
+    .catch(reportError)
   return {
     /** The eyes follow the pointer, unless the sloth sleeps. */
     follow: (pointer: Pointer, isAsleep: () => boolean): Part => {
