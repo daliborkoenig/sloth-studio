@@ -35,7 +35,7 @@ const ONLY_SKY = `
 
 for (const [what, sky, time] of [
   ['the low sun', 'day', '2026-04-21T06:36Z'],
-  ['the moon and the stars', 'night', '2026-08-03T22:30Z'],
+  ['the moon', 'night', '2026-08-03T22:30Z'],
 ] as const) {
   test(`where they were: ${what}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })

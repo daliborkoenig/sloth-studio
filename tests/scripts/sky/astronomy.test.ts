@@ -31,6 +31,11 @@ describe('the sun over a forest three degrees south of the equator', () => {
     expect(morning.x).toBeCloseTo(25, 0)
     expect(evening.ahead).toBe(false)
   })
+
+  it('leaves the view over the north in June, an hour before noon', () => {
+    const ahead = [11, 11.2, 12].map((hour) => at('2026-06-21T12:00Z', hour).sun.ahead)
+    expect(ahead).toEqual([true, false, false])
+  })
 })
 
 describe('the moon', () => {
@@ -67,10 +72,16 @@ describe('the moon', () => {
     },
   )
 
-  it('passes beside the sun at a new moon without an eclipse', () => {
-    const { lit, sun, moon } = at('2026-05-16T20:01Z', 12)
-    expect(lit).toBeLessThan(0.01)
-    expect(Math.abs(moon.height - sun.height)).toBeGreaterThan(3)
+  // NASA JPL Horizons, from the ground at 3 degrees south, without the bending of the air: azimuth and height
+  it.each([
+    ['2026-01-06T00:05Z', 23.99, 60.59, 48.43],
+    ['2026-08-09T03:40Z', 3.574, 60.43, 11.17],
+    ['2027-10-03T10:40Z', 10.848, 115.53, 29.96],
+  ])('stands where NASA says: %s', (day, hour, azimuth, height) => {
+    const { moon } = at(day, hour)
+    // the middle of the picture, at 50 percent, looks to 115 degrees
+    expect(Math.abs(moon.x - (azimuth - 65))).toBeLessThan(0.13)
+    expect(Math.abs(moon.height - height)).toBeLessThan(0.13)
   })
 
   it('is drawn larger when it is nearer', () => {

@@ -73,14 +73,13 @@
 }
 .stars {
   position: absolute;
-  left: 115%;
-  top: 25.7%;
+  left: 0;
+  top: 0;
   width: 0.13em;
   height: 0.13em;
   min-width: 1.5px;
   min-height: 1.5px;
   border-radius: 50%;
-  rotate: calc(var(--st, 0) * 1deg);
   opacity: 0;
   transition: opacity var(--duration-sky);
 }

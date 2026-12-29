@@ -1,3 +1,4 @@
+import path from 'node:path'
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
@@ -5,13 +6,13 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import { configs as tseslint } from 'typescript-eslint'
 
-// What can be worked out without a page: these modules are tested without a browser.
-const pure = [
-  'src/scripts/{markup,numbers}.ts',
-  'src/scripts/page/quality.ts',
-  'src/scripts/sky/astronomy.ts',
-  'src/scripts/sloth/{bend,colours,moods,mouth,poses,shaders,types}.ts',
-]
+// What can be worked out without a page: these modules can be tested without a browser.
+const pure = {
+  '.': ['markup', 'numbers'],
+  page: ['quality'],
+  sky: ['astronomy', 'looks', 'star-places', 'stars'],
+  sloth: ['bend', 'colours', 'moods', 'mouth', 'poses', 'shaders', 'types'],
+}
 
 export default defineConfig([
   // dist/ is generated; dot-folders hold tool state and local work.
@@ -29,7 +30,9 @@ export default defineConfig([
     },
   },
   {
-    files: pure,
+    files: Object.entries(pure).flatMap(([folder, names]) =>
+      names.map((name) => path.posix.join('src/scripts', folder, `${name}.ts`)),
+    ),
     languageOptions: {
       globals: Object.fromEntries(Object.keys(globals.browser).map((name) => [name, 'off'])),
     },
@@ -40,7 +43,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: String.raw`^(?!\.{1,2}/(?:markup|numbers|bend|colours|mouth|poses|types)\.ts$)`,
+              regex: String.raw`^(?!\.{1,2}/(?:\w+/)?(?:${Object.values(pure).flat().join('|')})\.ts$)`,
               message: 'This module works without a page and imports only others that do.',
             },
           ],

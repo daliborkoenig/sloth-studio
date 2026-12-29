@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Response } from '@playwright/test'
-import { differ, EVENING, fetched, night, NOON, open, scene, until } from './site.ts'
+import { differ, EVENING, fetched, night, NOON, open, read, scene, until } from './site.ts'
 
 for (const [sky, time, here, notHere, most] of [
   ['day', NOON, 'day.webp', 'night.webp', 600],
@@ -21,6 +21,7 @@ for (const [sky, time, here, notHere, most] of [
     expect(files).toEqual(expect.arrayContaining(['hero.webp', here]))
     expect(files).not.toContain(notHere)
     expect(files.filter((name) => /still|trip/.test(name))).toEqual([])
+    expect(files.includes('star-places.js')).toBe(sky === 'night')
     expect(asked.filter((origin) => origin !== baseURL && origin !== 'null')).toEqual([])
     // text travels packed
     const sizes = await Promise.all(
@@ -83,6 +84,41 @@ for (const [from, painting] of [
   })
 }
 
+test('stars that do not come leave the sky without them, and are asked for again', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const files = fetched(page)
+  let answer: 'fails' | 'arrives' = 'fails'
+  await page.route(/star-places/, (route) =>
+    answer === 'fails' ? route.abort() : route.continue(),
+  )
+  await open(page, '/?sky=night', EVENING)
+  await scene(page, 'hero')
+  await expect.poll(() => files).toContain('star-places.js')
+  // only the stars: how many bright dots there are in the open sky
+  const stars = async () => {
+    const picture = await page.screenshot({
+      clip: { x: 0, y: 0, width: 900, height: 300 },
+      style: `#top *, #top { visibility: hidden !important; background: none !important }
+        #top, body { background: #000 !important }
+        #top [style*="box-shadow"] { visibility: visible !important; opacity: 1 !important }`,
+    })
+    return (await read(page, picture)).filter(([red]) => red > 90).length
+  }
+  expect(await stars()).toBe(0)
+  // the page itself is as alive as ever
+  await expect(night(page)).toBeVisible()
+  answer = 'arrives'
+  await until(
+    page,
+    async () => {
+      expect(await stars()).toBeGreaterThan(10)
+    },
+    1000,
+  )
+})
+
 test('back to day the night painting fades out and is not taken away', async ({ page }) => {
   await open(page)
   await scene(page, 'hero')
@@ -90,7 +126,7 @@ test('back to day the night painting fades out and is not taken away', async ({ 
   // until the night has come all the way
   const nights = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('div')]
+      [...document.querySelectorAll('*')]
         .map((e) => getComputedStyle(e))
         .filter((style) => style.backgroundImage.includes('/night-'))
         .map((style) => style.opacity),
@@ -98,13 +134,11 @@ test('back to day the night painting fades out and is not taken away', async ({ 
   await expect.poll(nights).toEqual(['1', '1'])
   const fading = await page.evaluate(() => {
     document.querySelector<HTMLElement>('[role=switch]')?.click()
-    return [...document.querySelectorAll('div')].filter(
-      (e) =>
-        getComputedStyle(e).backgroundImage.includes('/night-') &&
-        e
-          .getAnimations()
-          .some((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity'),
-    ).length
+    return document
+      .getAnimations()
+      .filter((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity')
+      .map(({ effect }) => effect instanceof KeyframeEffect && effect.target)
+      .filter((e) => e && getComputedStyle(e).backgroundImage.includes('/night-')).length
   })
   expect(fading).toBe(2) // in the first scene and in the one further down
 })
