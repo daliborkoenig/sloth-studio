@@ -19,6 +19,9 @@ npm run dev
 `npm run dev` opens the site with live reload. `npm run build` writes the finished site to `dist/`, and
 `npm run preview` serves `dist/` on this computer, 404 page included.
 
+`npm run storybook` shows the design tokens and the components, each alone, at `http://localhost:6006/`. The
+toolbar switches between day and night. It is a workshop for this computer only: nothing of it reaches `dist/`.
+
 ## Check it
 
 | Command                | What it does                                              |
@@ -32,7 +35,7 @@ npm run dev
 | `npm run secrets:scan` | Looks for keys and passwords in the whole history         |
 
 Nothing leaves this computer unchecked. Every commit is scanned for secrets, linted and formatted. Every push runs the
-types, the unit tests and all browser tests, which takes a little over a minute. GitHub repeats only the quick checks
+types, the unit tests and all browser tests, which takes about a minute and a half. GitHub repeats only the quick checks
 on a pull request, and the build. What reaches `main` is built and published to GitHub Pages.
 
 ### Browser tests
@@ -67,17 +70,19 @@ night, and the page never pauses itself.
 
 ## Where things are
 
-| Folder            | What is in it                                                                                                     |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/*.html`      | The pages; `src/wandersloth/privacy/` is Wandersloth's policy                                                     |
-| `src/components/` | The home page in React                                                                                            |
-| `src/scripts/`    | The sloth, the sky, the eyes in the name, and what starts them                                                    |
-| `src/styles/`     | The style sheets; `home.css` and `policy.css` put them together                                                   |
-| `src/assets/`     | Paintings, brand files, the font                                                                                  |
-| `public/`         | Files that keep their address, such as `robots.txt`                                                               |
-| `tests/`          | The unit tests, in the same folders as `src/`: `src/styles/tokens.css` is tested in `tests/styles/tokens.test.ts` |
-| `tests/e2e/`      | The tests of the finished site                                                                                    |
-| `tests/speed/`    | The speed measurement                                                                                             |
+| Folder            | What is in it                                                                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `src/*.html`      | The pages; `src/wandersloth/privacy/` is Wandersloth's policy                                                          |
+| `src/components/` | The home page in React                                                                                                 |
+| `src/scripts/`    | The sloth, the sky, the eyes in the name, and what starts them                                                         |
+| `src/styles/`     | The style sheets; `home.css` and `policy.css` put them together                                                        |
+| `src/assets/`     | Paintings, brand files, the font                                                                                       |
+| `stories/`        | What Storybook shows: the components and the design tokens, and what these files share                                 |
+| `.storybook/`     | Storybook's settings, such as the switch for day and night                                                             |
+| `public/`         | Files that keep their address, such as `robots.txt`                                                                    |
+| `tests/`          | Unit tests and browser tests, in the same folders as `src/`: `src/styles/tokens.css` has `tests/styles/tokens.test.ts` |
+| `tests/e2e/`      | The tests of the finished site                                                                                         |
+| `tests/speed/`    | The speed measurement                                                                                                  |
 
 ## Colours, sizes and distances
 

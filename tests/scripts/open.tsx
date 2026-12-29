@@ -3,19 +3,14 @@ import { hydrateRoot } from 'react-dom/client'
 import { afterEach, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { Hero } from '../../src/components/Hero.tsx'
-import frame from '../../src/index.html?raw'
 import { withHome } from '../../src/scripts/render.tsx'
 import '../../src/styles/home.css'
+import { between } from './head.ts'
 
-const between = (start: string, end: string) => frame.split(start)[1]?.split(end)[0] ?? ''
-
-// the script in the head of the page, which the scenes use
-const head = document.createElement('script')
-head.textContent = between('<script>', '</script>')
 // fades take real time, which the stopped clock does not have
 const still = document.createElement('style')
 still.textContent = '* { transition: none !important }'
-document.head.append(head, still)
+document.head.append(still)
 
 let end = () => {}
 afterEach(async () => {

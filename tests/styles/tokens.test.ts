@@ -9,10 +9,12 @@ const tokens = readFileSync('src/styles/tokens.css', 'utf8')
 const defined = new Set(names(tokens, /^\s*(--[\w-]+):/gm))
 const sheets = read('src/styles/*.css').filter(({ file }) => !file.endsWith('tokens.css'))
 const code = read('src/{components,scripts}/**/*.{js,ts,tsx}')
+// they use the names too, but a name that only they use is not needed
+const stories = read('stories/**/*.tsx')
 
 describe('the design tokens', () => {
   // the browser says nothing about a name that does not exist: the line is simply without effect
-  it.each([{ file: 'tokens.css', text: tokens }, ...sheets, ...code])(
+  it.each([{ file: 'tokens.css', text: tokens }, ...sheets, ...code, ...stories])(
     '$file uses only names that exist',
     ({ text }) => {
       const own = names(text, /(--[\w-]+)['"]?:/g)
@@ -25,7 +27,9 @@ describe('the design tokens', () => {
   )
 
   it('keeps the base values to itself', () => {
-    expect([...sheets, ...code].filter(({ text }) => text.includes('--base-'))).toEqual([])
+    expect([...sheets, ...code, ...stories].filter(({ text }) => text.includes('--base-'))).toEqual(
+      [],
+    )
   })
 
   it('has no name that nothing uses', () => {

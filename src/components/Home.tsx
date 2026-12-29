@@ -9,7 +9,7 @@ import { Footer } from './Footer.tsx'
 import { Hero } from './Hero.tsx'
 
 // Low priority, as the browser gives pictures further down anyway: without it React asks for them first.
-const Wandersloth = () => (
+export const Wandersloth = () => (
   <AppSection
     id="trip"
     still={tripStill}
@@ -36,7 +36,7 @@ const Wandersloth = () => (
   </AppSection>
 )
 
-const FortyTwo = () => (
+export const FortyTwo = () => (
   <AppSection
     id="chat"
     still={chatStill}
@@ -61,7 +61,7 @@ const FortyTwo = () => (
   </AppSection>
 )
 
-const SlothTracking = () => (
+export const SlothTracking = () => (
   <AppSection
     id="desk"
     still={deskStill}

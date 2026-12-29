@@ -15,8 +15,8 @@ const pure = {
 }
 
 export default defineConfig([
-  // dist/ is generated; dot-folders hold tool state and local work.
-  globalIgnores(['.*/', 'dist/']),
+  // dist/ is generated; dot-folders hold tool state and local work, but for Storybook's settings.
+  globalIgnores(['.*/', '!.storybook/', 'dist/']),
   js.configs.recommended,
   { files: ['src/**'], languageOptions: { globals: globals.browser } },
   {
@@ -51,6 +51,6 @@ export default defineConfig([
       ],
     },
   },
-  { files: ['src/**/*.{ts,tsx}'], extends: [reactHooks.configs.flat.recommended] },
+  { files: ['{src,stories}/**/*.{ts,tsx}'], extends: [reactHooks.configs.flat.recommended] },
   { files: ['**/*.tsx'], extends: [jsxA11y.flatConfigs.recommended] },
 ])

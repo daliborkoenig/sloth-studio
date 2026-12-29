@@ -3,7 +3,7 @@ import { useRootState } from './useRootState.ts'
 // The name with the living eyes is drawn over this by the page's script, so React does not own it.
 const NAME = { __html: '<b>sloth studio</b>' }
 
-const SkySwitch = ({ onToggle }: { onToggle: () => void }) => {
+export const SkySwitch = ({ onToggle }: { onToggle: () => void }) => {
   const night = useRootState((root) => root.dataset.sky === 'night')
   return (
     <button
