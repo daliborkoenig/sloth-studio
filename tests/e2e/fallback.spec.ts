@@ -28,6 +28,19 @@ test('when the scripts do not arrive the page is the one without scripts', async
   await plain(page)
 })
 
+test('when the style sheet does not arrive he does not move, and the page keeps its size', async ({
+  page,
+}) => {
+  await page.route(/\.css$/, (route) => route.abort())
+  await open(page)
+  await still(page, 'hero')
+  await still(page, 'trip')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.clock.runFor(1000)
+  await expect(page.locator('canvas')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(20_000)
+})
+
 test('when one painting does not arrive, the still sloth stands in, in that scene alone', async ({
   page,
 }) => {

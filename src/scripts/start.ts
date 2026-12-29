@@ -20,6 +20,11 @@ const EYES: Point = [1710, 248]
 const connect = (signal: AbortSignal) => {
   const root = document.documentElement
   const hero = find(document, '#top', HTMLElement)
+  const heroStage = find(hero, '#hero', HTMLElement)
+  // without it a scene and its stage push each other larger without end
+  if (getComputedStyle(heroStage).position === 'static') {
+    throw new Error('The style sheet has not arrived')
+  }
   const fly = find(hero, '#fly', SVGElement)
   const held = POSES.get(new URLSearchParams(location.search).get('pose') ?? '')
   // Nothing moves: asked for by the visitor's system, or by ?pose=. Decided once: the style sheets stand still with the
@@ -33,7 +38,7 @@ const connect = (signal: AbortSignal) => {
   find(hero, '.glow', HTMLElement).innerHTML = fireflies()
 
   const pointer = watchPointer(signal)
-  const sloth = startScene(find(hero, '#hero', HTMLElement), HERO, signal, {
+  const sloth = startScene(heroStage, HERO, signal, {
     above: [find(hero, 'header', HTMLElement), find(hero, '.say', HTMLElement)],
     sleeps: true,
     // at the pointer, and when that rests at the butterfly
