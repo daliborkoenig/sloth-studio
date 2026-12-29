@@ -1,2 +1,5 @@
+export CI=1 # a forgotten .only is an error
 npm run typecheck
 npm test
+npm run test:browser
+npm run test:e2e
