@@ -27,7 +27,6 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({ launchOptions: withoutScreen }),
-            viewport: { width: 1366, height: 768 },
             screenshotFailures: false,
             instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
           },

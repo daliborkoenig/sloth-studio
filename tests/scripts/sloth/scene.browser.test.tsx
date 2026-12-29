@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { TRIP } from '../../../src/scripts/sloth/rigs.ts'
 import { startScene } from '../../../src/scripts/sloth/scene.ts'
-import { live, look, open, scene, stage } from '../open.tsx'
+import { live, look, open, scene, slow, stage } from '../open.tsx'
 
 const colours = async (id: string, [r, g, b]: readonly [number, number, number]) =>
   (await look(stage(id), (x, y, z) => Math.abs(x - r) + Math.abs(y - g) + Math.abs(z - b) < 12))
@@ -208,14 +208,6 @@ it('a scene that is ended while its painting loads never opens the graphics card
   expect(asked).not.toHaveBeenCalled()
   expect(box.children).toHaveLength(0)
 })
-
-/** Makes the computer so slow that it draws one picture in so many milliseconds. */
-const slow = (milliseconds: number) => {
-  const next = window.requestAnimationFrame
-  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((draw) =>
-    window.setTimeout(() => next(draw), milliseconds - 10),
-  )
-}
 
 describe('without a graphics card', () => {
   it.each([

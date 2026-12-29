@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
-import { afterEach, vi } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { Hero } from '../../src/components/Hero.tsx'
 import { withHome } from '../../src/scripts/render.tsx'
@@ -13,12 +13,14 @@ still.textContent = '* { transition: none !important }'
 document.head.append(still)
 
 let end = () => {}
-afterEach(async () => {
+beforeEach(async () => {
+  await page.viewport(1366, 768)
+})
+afterEach(() => {
   end()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
-  await page.viewport(1366, 768)
 })
 
 export const stage = (id = 'hero') => {
@@ -32,6 +34,14 @@ export const stage = (id = 'hero') => {
 /** Lets the page live on, sixty pictures a second. */
 export const live = (milliseconds: number) => {
   vi.advanceTimersByTime(milliseconds)
+}
+
+/** Makes the computer so slow that it draws one picture in so many milliseconds. */
+export const slow = (milliseconds: number) => {
+  const next = window.requestAnimationFrame.bind(window)
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((draw) =>
+    window.setTimeout(() => next(draw), milliseconds - 10),
+  )
 }
 
 /** Brings a scene into view and waits for its sloth, who must be drawn (`ready`) or a still picture (`flat`). */
@@ -56,6 +66,7 @@ export const open = (
   address = '?sky=day',
   { time = '2026-06-21T12:00', show = '' }: { time?: string; show?: string } = {},
 ) => {
+  end()
   vi.useFakeTimers({ now: new Date(time) })
   history.replaceState(null, '', address)
   const root = document.documentElement
