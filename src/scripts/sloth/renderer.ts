@@ -1,7 +1,7 @@
 import type { View } from './bend.ts'
 import type { Matrix } from './colours.ts'
 import { BELLS, BEND, COLOUR, grid } from './shaders.ts'
-import type { Box, Light, Rig } from './types.ts'
+import type { Box, Light, Point, Rig } from './types.ts'
 
 /** What the browser calls a graphics card that is only the processor. */
 const NO_CARD = /swiftshader|llvmpipe|basic render/i
@@ -81,13 +81,12 @@ export type Renderer = {
   readonly draw: (view: View, part: Box, light: Light, colours: Matrix) => void
 }
 
-/** Draws one painting on a canvas with WebGL. `undefined`: this browser or its graphics card cannot, or it is too late. */
-export const createRenderer = async (
+const prepare = async (
   canvas: HTMLCanvasElement,
-  { picture, size }: Rig,
+  painting: ImageBitmap,
+  size: Point,
   signal: AbortSignal,
 ): Promise<Renderer | undefined> => {
-  const painting = await fetchPainting(picture, signal)
   const connected = signal.aborted ? undefined : connect(canvas)
   if (!connected) {
     return undefined
@@ -133,5 +132,23 @@ export const createRenderer = async (
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0)
     },
+  }
+}
+
+/**
+ * Draws one painting on a canvas with WebGL. `undefined`: this browser or its graphics card cannot, or it is too late.
+ * It rejects when the painting does not come, also because `signal` has ended the wait for it.
+ */
+export const createRenderer = async (
+  canvas: HTMLCanvasElement,
+  { picture, size }: Rig,
+  signal: AbortSignal,
+) => {
+  const painting = await fetchPainting(picture, signal)
+  try {
+    return await prepare(canvas, painting, size, signal)
+  } finally {
+    // the graphics card has a copy; unpacked, the painting takes megabytes
+    painting.close()
   }
 }
