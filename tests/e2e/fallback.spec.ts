@@ -28,7 +28,18 @@ test('when the scripts do not arrive the page is the one without scripts', async
   await plain(page)
 })
 
+test('when one painting does not arrive, the still sloth stands in, in that scene alone', async ({
+  page,
+}) => {
+  await page.route(/\/trip-(?!still)[^/]*\.webp$/, (route) => route.abort())
+  await open(page)
+  await scene(page, 'trip', 'flat')
+  await still(page, 'trip')
+  await expect((await scene(page, 'hero')).locator('img')).toHaveCount(0)
+})
+
 test('a script of somebody else may fail: he lives', async ({ page }) => {
+  await page.route('https://extension.invalid/**', (route) => route.abort())
   await open(page)
   await page.evaluate(
     () =>

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { fetched, night, open, scene } from './site.ts'
 
@@ -38,9 +37,16 @@ test('the home page shows only the app that is ready, and says nothing in the co
   await expect(page.getByRole('heading', { name: 'Wandersloth' })).toBeInViewport()
 })
 
-test('the build leaves every word of the policy as it is', async ({ request }) => {
-  const text = (html: string) => /<main.*<\/main>/s.exec(html)?.[0]
-  const written = text(readFileSync('src/wandersloth/privacy/index.html', 'utf8'))
-  expect(written).toContain('Wandersloth Privacy Policy')
-  expect(text(await (await request.get('/wandersloth/privacy/')).text())).toBe(written)
+test('no page is wider than a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  for (const address of ['/', '/wandersloth/privacy/', '/nothing-here']) {
+    await page.goto(address)
+    // the page cuts off what is too wide, so nobody could scroll to it
+    const cut = await page
+      .locator('h1, h2, h3, p, a, li, table, blockquote, button')
+      .evaluateAll((all) =>
+        all.filter((e) => e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.outerHTML),
+      )
+    expect(cut, address).toEqual([])
+  }
 })

@@ -28,15 +28,26 @@ for (const id of ['hero', 'trip']) {
   })
 }
 
-// If he were not bent, the pictures above would all show the same and prove nothing.
-test('he is really bent for the pictures', async ({ page }) => {
-  await withCard(page)
-  await open(page, '/?sky=day&pose=bent')
-  const bent = await (await scene(page, 'hero')).screenshot({ animations: 'disabled' })
-  await page.goto('/?sky=day&pose=left')
-  const left = await (await scene(page, 'hero')).screenshot({ animations: 'disabled' })
-  expect(await differ(page, bent, left)).toBeGreaterThan(5000)
-})
+// Only the sky, at moments when sun and moon stand in its open part. The forest and he have tests of their own.
+const ONLY_SKY = `
+  :is(header, h1, p, #top a, #pause, #hero, #fly) { visibility: hidden !important }
+  #top > :is(:first-child, :nth-child(2)) { visibility: hidden !important }`
+
+for (const [what, sky, time] of [
+  ['the low sun', 'day', '2026-04-21T06:36Z'],
+  ['the moon and the stars', 'night', '2026-08-03T22:30Z'],
+] as const) {
+  test(`where they were: ${what}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page, `/?sky=${sky}`, time)
+    await scene(page, 'hero')
+    await page.addStyleTag({ content: ONLY_SKY })
+    await expect(page.locator('#top')).toHaveScreenshot(`sky-${sky}.png`, {
+      maxDiffPixels: 50,
+      threshold: 0.03,
+    })
+  })
+}
 
 for (const id of ['hero', 'trip']) {
   test(`${id}: the night colours come with the switch and go with it`, async ({ page }) => {

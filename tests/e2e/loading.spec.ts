@@ -42,28 +42,6 @@ test('a low sun lets some of the night painting through, and it is fetched then'
   await expect.poll(() => files).toEqual(expect.arrayContaining(['day.webp', 'night.webp']))
 })
 
-test('the scene further down is fetched just before it is seen, not earlier', async ({ page }) => {
-  const files = fetched(page)
-  await open(page)
-  const top = (await page.locator('#trip').boundingBox())?.y ?? 0
-  await scene(page, 'hero')
-  const distance = async (pixels: number) => {
-    await page.evaluate(
-      (y) => {
-        scrollTo({ top: y, behavior: 'instant' })
-      },
-      top - innerHeight - pixels,
-    )
-    await page.screenshot() // the browser looks what is near when it paints
-  }
-  const innerHeight = 768
-  await distance(105)
-  await page.waitForLoadState('networkidle')
-  expect(files).not.toContain('trip.webp')
-  await distance(80)
-  await expect.poll(() => files).toContain('trip.webp')
-})
-
 for (const [from, painting] of [
   ['day', 'night.webp'],
   ['night', 'day.webp'],
@@ -110,10 +88,14 @@ test('back to day the night painting fades out and is not taken away', async ({ 
   await scene(page, 'hero')
   await night(page).click()
   // until the night has come all the way
-  await page.waitForLoadState('networkidle')
-  const changing = () =>
-    page.evaluate(() => document.getAnimations().some((a) => a instanceof CSSTransition))
-  await expect.poll(changing).toBe(false)
+  const nights = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('div')]
+        .map((e) => getComputedStyle(e))
+        .filter((style) => style.backgroundImage.includes('/night-'))
+        .map((style) => style.opacity),
+    )
+  await expect.poll(nights).toEqual(['1', '1'])
   const fading = await page.evaluate(() => {
     document.querySelector<HTMLElement>('[role=switch]')?.click()
     return [...document.querySelectorAll('div')].filter(

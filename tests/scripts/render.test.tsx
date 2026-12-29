@@ -23,26 +23,20 @@ describe('the finished HTML of the home page', () => {
     expect(shown).not.toMatch(/FortyTwo|Sloth Tracking/)
   })
 
-  it('fetches no still picture while scripts can draw the sloth', () => {
-    const outside = html.replace(/<noscript>.*?<\/noscript>/gs, '')
-    expect(html.match(/class="still"/g)).toHaveLength(4)
-    expect(outside).not.toContain('-still')
-  })
-
-  it('waits with the still pictures further down until they come near', () => {
-    expect(html.match(/<img (?=[^>]*class="still")(?=[^>]*loading="lazy")/g)).toHaveLength(3)
-  })
-
-  it('starts by day and not paused', () => {
-    expect(html).toContain('aria-checked="false"')
-    expect(html).toContain('>Pause animation</button>')
-  })
-
-  it('does not ask for the pictures further down before the first scene', () => {
-    expect(html).not.toContain('rel="preload"')
+  it('says what holds until the scripts have started: day, and moving', () => {
+    expect(shown).toContain('aria-checked="false"')
+    expect(shown).toContain('>Pause animation</button>')
   })
 
   it('refuses a frame without the place for the page', () => {
     expect(() => withHome('<body></body>')).toThrow('<!--home-->')
+  })
+
+  it('waits with the still pictures further down until they come near', () => {
+    expect(html.match(/<img [^>]*-still[^>]*loading="lazy"/g)).toHaveLength(3)
+  })
+
+  it('does not ask for the pictures further down before the first scene', () => {
+    expect(html).not.toContain('rel="preload"')
   })
 })

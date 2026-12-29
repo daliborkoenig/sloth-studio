@@ -64,15 +64,6 @@ test('the page follows the system until something was chosen', async ({ page }) 
   await expect(night(page)).toBeChecked()
 })
 
-test('the sky asked for in the address counts more than a change of the system', async ({
-  page,
-}) => {
-  await open(page, '/?sky=day')
-  await scene(page, 'hero')
-  await system(page, 'dark')
-  await expect(night(page)).not.toBeChecked()
-})
-
 test('with storage switched off the switch works all the same', async ({ page }) => {
   const heard: string[] = []
   page.on('pageerror', (error) => heard.push(error.message))

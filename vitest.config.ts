@@ -1,5 +1,6 @@
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
+import { withoutScreen } from './playwright.config.ts'
 import site from './vite.config.ts'
 
 // Not in vite.config.ts: what drives the browsers would load with every start of the site.
@@ -25,7 +26,7 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright(),
+            provider: playwright({ launchOptions: withoutScreen }),
             viewport: { width: 1366, height: 768 },
             screenshotFailures: false,
             instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],

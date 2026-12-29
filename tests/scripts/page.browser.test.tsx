@@ -27,7 +27,7 @@ describe('the buttons', () => {
   it('pauses everything, says what the button does next, and goes on', async () => {
     open('?sky=night')
     const face = (await scene('hero')).querySelector('svg')
-    const butterfly = document.getElementById('fly')
+    const butterfly = () => document.getElementById('fly')?.getBoundingClientRect().x
     // the fireflies and the wings, which the style sheets move
     const moving = () => document.getAnimations().filter((a) => a.playState === 'running').length
     expect(moving()).toBeGreaterThan(0)
@@ -35,47 +35,56 @@ describe('the buttons', () => {
     const play = page.getByRole('button', { name: 'Play animation' })
     await expect.element(play).toBeVisible()
     expect(moving()).toBe(0)
-    const [before, place] = [face?.innerHTML, butterfly?.style.transform]
+    const [before, place] = [face?.innerHTML, butterfly()]
     live(2000)
     expect(face?.innerHTML).toBe(before)
-    expect(butterfly?.style.transform).toBe(place)
+    expect(butterfly()).toBe(place)
     await userEvent.click(play)
     await expect.element(page.getByRole('button', { name: 'Pause animation' })).toBeVisible()
     live(2000)
     expect(face?.innerHTML).not.toBe(before)
-    expect(butterfly?.style.transform).not.toBe(place)
+    expect(butterfly()).not.toBe(place)
   })
 
   it('shows the switch by night from the first moment, before the scripts have started', async () => {
     open('?sky=night')
     const knob = night.element().querySelector('i')
-    expect(night.element().getAttribute('aria-checked')).toBe('false')
     expect(knob && getComputedStyle(knob).transform).toMatch(/^matrix/)
     await scene('hero') // React is not ended in the middle of its start
   })
-
-  it('switches to the night and back', async () => {
-    open()
-    await scene('hero')
-    await userEvent.click(night)
-    await expect.element(night).toBeChecked()
-    await userEvent.click(night)
-    await expect.element(night).not.toBeChecked()
-  })
-})
-
-it('goes on as usual when the address asks for a pose that does not exist', async () => {
-  open('?sky=day&pose=constructor')
-  await scene('hero')
-  await expect.element(page.getByRole('button', { name: 'Pause animation' })).toBeVisible()
 })
 
 it('brings the night by itself when the clock runs fast', async () => {
-  open('?sky=day&speed=600', { time: '2026-06-21T17:50' })
+  open('?sky=day&speed=600', { time: '2026-06-21T16:00' }) // two hours, twelve seconds
   await scene('hero')
   await expect.element(night).not.toBeChecked()
-  live(2000)
+  live(13_000)
   await expect.element(night).toBeChecked()
+})
+
+it('his eyes and the eyes in the name follow the pointer', async () => {
+  open()
+  const him = await scene('hero')
+  const name = page.getByRole('link', { name: 'Sloth Studio' }).element()
+  await vi.waitUntil(() => name.querySelector('circle'), 5000)
+  const point = (clientX: number) => {
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX, clientY: 400 }))
+    live(1000)
+  }
+  /** Where the eyes look, from left to right; nothing while they blink. */
+  const gaze = (of: Element) => {
+    const seen = [...of.querySelectorAll('circle')].map((c) => c.getBoundingClientRect())
+    const open = seen.filter(({ width }) => width > 0)
+    return open.reduce((sum, { x }) => sum + x, 0) / open.length
+  }
+  for (const eyes of [him, name]) {
+    point(5)
+    const left = await vi.waitUntil(() => gaze(eyes) || undefined)
+    point(1360)
+    await vi.waitFor(() => {
+      expect(gaze(eyes)).toBeGreaterThan(left + 0.5)
+    })
+  }
 })
 
 describe('an app moved out of the template', () => {

@@ -8,7 +8,7 @@ const names = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map
 const tokens = readFileSync('src/styles/tokens.css', 'utf8')
 const defined = new Set(names(tokens, /^\s*(--[\w-]+):/gm))
 const sheets = read('src/styles/*.css').filter(({ file }) => !file.endsWith('tokens.css'))
-const code = read('src/{components,scripts}/*.{js,ts,tsx}')
+const code = read('src/{components,scripts}/**/*.{js,ts,tsx}')
 
 describe('the design tokens', () => {
   // the browser says nothing about a name that does not exist: the line is simply without effect

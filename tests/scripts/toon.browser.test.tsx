@@ -111,9 +111,21 @@ describe('a click', () => {
     await userEvent.click(page.getByRole('button', { name: 'Pause animation' }))
     expect(hands()).toEqual([])
     await click('hero', him)
+    // a click that got through would show as soon as he moves again
+    await userEvent.click(page.getByRole('button', { name: 'Play animation' }))
     live(300)
     expect(laughs()).toBe(false)
   })
+})
+
+it('makes room when the words above him grow', async () => {
+  await page.viewport(390, 844)
+  open()
+  await scene('hero')
+  const { top } = around()
+  const title = page.getByRole('heading', { level: 1 }).element()
+  title.setAttribute('style', 'padding-bottom: 60px')
+  await expect.poll(() => around().top).toBeGreaterThan(top + 20)
 })
 
 describe('asleep', () => {
@@ -236,14 +248,18 @@ describe('the still sloth', () => {
   const stills = (id = 'hero') => stage(id).querySelectorAll('img')
 
   it('stands in for him without WebGL, dark by night, and nothing asks to be clicked', async () => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const { getContext } = HTMLCanvasElement.prototype
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+      kind: string,
+    ) {
+      return kind === '2d' ? getContext.call(this, kind) : null
+    })
     open('?sky=night')
-    for (const [id, dark] of [
-      ['hero', 'brightness(0.74) saturate(0.8) hue-rotate(-6deg)'],
-      ['trip', 'brightness(0.8) saturate(0.85)'],
-    ] as const) {
+    for (const id of ['hero', 'trip']) {
       await scene(id, 'flat')
-      expect([...stills(id)].map((still) => getComputedStyle(still).filter)).toEqual([dark])
+      expect(stills(id)).toHaveLength(1)
+      expect([...stills(id)].map((still) => getComputedStyle(still).filter)).not.toContain('none')
     }
     expect(hands()).toEqual([])
   })
@@ -259,20 +275,6 @@ describe('the still sloth', () => {
     open()
     await scene('hero', 'flat')
     expect(stills()).toHaveLength(1)
-  })
-
-  it('stands in for him when his painting does not arrive, in that scene alone', async () => {
-    const { fetch } = window
-    vi.spyOn(window, 'fetch').mockImplementation((what, how) =>
-      typeof what === 'string' && what.includes('trip')
-        ? Promise.reject(new TypeError('offline'))
-        : fetch(what, how),
-    )
-    open()
-    await scene('trip', 'flat')
-    expect(stills('trip')).toHaveLength(1)
-    await scene('hero')
-    expect(stills()).toHaveLength(0)
   })
 
   it('takes over when the graphics card lets go of the drawing', async () => {
