@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import heroStill from '../assets/toon/hero-still.webp'
-import { start } from '../scripts/page.js'
+import { start } from '../scripts/start.ts'
 import { Header } from './Header.tsx'
 import { SlothScene } from './SlothScene.tsx'
 import { useRootState } from './useRootState.ts'

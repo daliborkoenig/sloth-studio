@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/unbound-method -- the browser's own methods are kept and called on their objects */
 import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { live, look, open, scene, stage } from './open.tsx'
+import { TRIP } from '../../../src/scripts/sloth/rigs.ts'
+import { startScene } from '../../../src/scripts/sloth/scene.ts'
+import { live, look, open, scene, stage } from '../open.tsx'
 
 const colours = async (id: string, [r, g, b]: readonly [number, number, number]) =>
   (await look(stage(id), (x, y, z) => Math.abs(x - r) + Math.abs(y - g) + Math.abs(z - b) < 12))
@@ -118,6 +120,15 @@ describe('a click', () => {
   })
 })
 
+it('is drawn anew in a window of another height', async () => {
+  open()
+  const canvas = (await scene('hero')).querySelector('canvas')
+  const before = canvas?.clientHeight ?? 0
+  await page.viewport(1366, 1000)
+  await expect.poll(() => canvas?.clientHeight).not.toBe(before)
+  expect(canvas?.height).toBe(canvas?.clientHeight)
+})
+
 it('makes room when the words above him grow', async () => {
   await page.viewport(390, 844)
   open()
@@ -172,6 +183,32 @@ describe('asleep', () => {
   })
 })
 
+it('a scene that is ended while its painting loads never opens the graphics card', async () => {
+  const painting = await fetch(TRIP.picture)
+  let arrive: ((answer: Response) => void) | undefined
+  vi.spyOn(window, 'fetch').mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        arrive = resolve
+      }),
+  )
+  const unpacked = vi.spyOn(window, 'createImageBitmap')
+  const asked = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+  const box = document.createElement('div')
+  box.style.height = '300px'
+  document.body.replaceChildren(box)
+  const ended = new AbortController()
+  startScene(box, TRIP, ended.signal, { looksAt: () => [0, 0] })
+  await vi.waitUntil(() => arrive)
+  ended.abort()
+  arrive?.(painting)
+  await vi.waitUntil(() => unpacked.mock.results[0])
+  await unpacked.mock.results[0]?.value
+  await Promise.resolve()
+  expect(asked).not.toHaveBeenCalled()
+  expect(box.children).toHaveLength(0)
+})
+
 /** Makes the computer so slow that it draws one picture in so many milliseconds. */
 const slow = (milliseconds: number) => {
   const next = window.requestAnimationFrame
@@ -191,9 +228,19 @@ describe('without a graphics card', () => {
     open()
     await scene('hero')
     const [count, face] = [drawn.mock.calls.length, stage().querySelector('svg')?.innerHTML]
-    live(1000)
+    live(6000) // longer than from one look at the sky to the next
     expect(drawn).toHaveBeenCalledTimes(count)
     expect(stage().querySelector('svg')?.innerHTML).not.toBe(face)
+  })
+
+  it('his face stays where his resting body is', async () => {
+    card('llvmpipe, or similar')
+    open()
+    await scene('hero')
+    const him = around()
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 1360, clientY: 760 }))
+    live(2000)
+    expect(around()).toEqual(him)
   })
 
   it('his body is drawn again when the light changes', async () => {
@@ -231,6 +278,50 @@ describe('with a graphics card', () => {
     live(1000)
     expect(drawn.mock.calls.length).toBeGreaterThan(count + 30)
   })
+
+  it('nothing is drawn for a scene that is out of sight', async () => {
+    await page.viewport(1366, 600) // so low that the end of the page is far below him
+    card('Ordinary graphics card')
+    open()
+    const face = (await scene('hero')).querySelector('svg')
+    await scene('trip')
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })
+    expect(stage().getBoundingClientRect().bottom).toBeLessThan(-80)
+    live(100)
+    const before = face?.innerHTML
+    live(1000)
+    expect(face?.innerHTML).toBe(before)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    live(1000)
+    expect(face?.innerHTML).not.toBe(before)
+  })
+
+  it.each([1000, 5000])(
+    'quick looks at the tab, %i ms apart, do not make it a slow computer',
+    async (gone) => {
+      card('Ordinary graphics card')
+      open()
+      const canvas = (await scene('hero')).querySelector('canvas')
+      live(3000)
+      // a hidden tab gets no pictures; what was asked for comes when it is seen again
+      const next = window.requestAnimationFrame
+      const kept: FrameRequestCallback[] = []
+      let hidden = false
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((draw) =>
+        hidden ? kept.push(draw) : next(draw),
+      )
+      for (let visit = 0; visit < 8; visit++) {
+        hidden = true
+        live(gone)
+        hidden = false
+        document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+        kept.splice(0).forEach((draw) => next(draw))
+        live(300)
+      }
+      expect(canvas?.width).toBe(canvas?.clientWidth)
+      await expect.element(page.getByRole('button', { name: 'Pause animation' })).toBeVisible()
+    },
+  )
 
   it('a slow computer gets a coarser picture before anything is paused', async () => {
     card('Ordinary graphics card')

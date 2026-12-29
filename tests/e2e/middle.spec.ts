@@ -165,3 +165,16 @@ test.describe('with a finger', () => {
     expect(await laughs()).toBe(true)
   })
 })
+
+test.describe('on a phone with twice as many dots', () => {
+  test.use({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 } })
+
+  test('he is drawn twice as fine', async ({ page }) => {
+    await open(page)
+    const canvas = (await scene(page, 'hero')).locator('canvas')
+    expect(await canvas.evaluate((c: HTMLCanvasElement) => c.width / c.clientWidth)).toBeCloseTo(
+      2,
+      1,
+    )
+  })
+})

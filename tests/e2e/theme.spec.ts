@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { night, open, scene } from './site.ts'
+import { fetched, night, open, scene } from './site.ts'
 
 const stored = (page: Page) => page.evaluate(() => localStorage.length)
 const DARK = 'rgb(11, 35, 32)'
@@ -23,6 +23,10 @@ test('the choice survives a reload and reaches the other pages; back leaves noth
   await scene(page, 'hero')
   await night(page).click()
   await page.reload()
+  await scene(page, 'hero')
+  await expect(night(page)).toBeChecked()
+  await system(page, 'dark')
+  await system(page, 'light')
   await expect(night(page)).toBeChecked()
   for (const address of ['/wandersloth/privacy/', '/nothing-here']) {
     await page.goto(address)
@@ -51,10 +55,13 @@ test('every page opens by night when the system is dark', async ({ page }) => {
 })
 
 test('the page follows the system until something was chosen', async ({ page }) => {
+  const files = fetched(page)
   await open(page, '/')
   await scene(page, 'hero')
   await system(page, 'dark')
   await expect(night(page)).toBeChecked()
+  // at once, not with the next look at the sky: the clock stands still
+  await expect.poll(() => files).toContain('night.webp')
   await system(page, 'light')
   await expect(night(page)).not.toBeChecked()
 

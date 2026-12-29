@@ -1,0 +1,141 @@
+import { find } from './find.ts'
+import { createLogo } from './logo.ts'
+import { clamp } from './numbers.ts'
+import { createButterfly, LANDS } from './page/butterfly.ts'
+import { createChat } from './page/chat.ts'
+import { createComputerScreen } from './page/computer-screen.ts'
+import { createForest, fireflies } from './page/forest.ts'
+import { startLoop, type Part } from './page/loop.ts'
+import { watchPointer } from './page/pointer.ts'
+import { startSky } from './sky/sky.ts'
+import { MOUTHS } from './sloth/mouth.ts'
+import { POSES, STILL } from './sloth/poses.ts'
+import { CHAT, DESK, HERO, TRIP } from './sloth/rigs.ts'
+import { startScene } from './sloth/scene.ts'
+import type { Point } from './sloth/types.ts'
+
+/** Between his eyes, in the painting of the first scene: from there he looks at things. */
+const EYES: Point = [1710, 248]
+
+const connect = (signal: AbortSignal) => {
+  const root = document.documentElement
+  const hero = find(document, '#top', HTMLElement)
+  const fly = find(hero, '#fly', SVGElement)
+  const held = POSES.get(new URLSearchParams(location.search).get('pose') ?? '')
+  // Nothing moves: asked for by the visitor's system, or by ?pose=. Decided once: the style sheets stand still with the
+  // scenes, and the pause button is there exactly as long as they move.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || held !== undefined
+  root.classList.toggle('calm', calm)
+  signal.addEventListener('abort', () => {
+    root.classList.remove('calm')
+  })
+  const logo = createLogo(find(hero, '.brand', HTMLElement), signal)
+  find(hero, '.glow', HTMLElement).innerHTML = fireflies()
+
+  const pointer = watchPointer(signal)
+  const sloth = startScene(find(hero, '#hero', HTMLElement), HERO, signal, {
+    above: [find(hero, 'header', HTMLElement), find(hero, '.say', HTMLElement)],
+    sleeps: true,
+    // at the pointer, and when that rests at the butterfly
+    looksAt: (now) => {
+      const { left, top, width, height } = hero.getBoundingClientRect()
+      const mouse = pointer.rest(now) < LANDS ? pointer.at() : undefined
+      const goal = mouse ? [mouse[0] - left, mouse[1] - top] : butterfly.at()
+      const eyes = sloth.point(EYES)
+      const [x = eyes.x, y = eyes.y] = goal ?? []
+      return [
+        clamp((x - eyes.x) / (width * 0.26), -1, 1),
+        clamp((y - eyes.y) / (height * 0.34), -1, 1),
+      ]
+    },
+  })
+  const butterfly = createButterfly(fly, hero, sloth, pointer)
+
+  // an app whose section waits in <template id="later"> has no stage, so its scene does not start
+  const chatStage = document.getElementById('chat')
+  const talk = document.getElementById('talk')
+  const deskStage = document.getElementById('desk')
+  const tripStage = document.getElementById('trip')
+  const chat =
+    chatStage &&
+    startScene(chatStage, CHAT, signal, {
+      looksAt: (now) => (Math.sin(now / 2900) > 0.86 ? [-0.2, 0.7] : [0.9, -0.35]),
+      mouth: MOUTHS.smile,
+    })
+  const screen = deskStage && createComputerScreen()
+  screen?.show(calm ? 5 : 0)
+  const desk =
+    deskStage &&
+    startScene(deskStage, DESK, signal, {
+      looksAt: (now) => (Math.sin(now / 3300) > 0.88 ? [-0.3, 0.6] : [0.95, -0.25]),
+      screen: screen?.element,
+    })
+  const trip =
+    tripStage &&
+    startScene(tripStage, TRIP, signal, {
+      looksAt: (now) => [Math.sin(now / 1900) * 0.7, 0.75],
+      mouth: MOUTHS.smile,
+    })
+  const others = [chat, desk, trip].filter((scene) => scene !== null)
+  const scenes = [sloth, ...others]
+
+  const sky = startSky(hero, signal, (night, light) => {
+    sloth.shine(night, light)
+    for (const scene of others) {
+      scene.shine(night)
+    }
+  })
+
+  if (calm) {
+    fly.style.display = 'none' // nobody leads the butterfly through the picture here
+    for (const scene of scenes) {
+      scene.hold(held ?? STILL)
+    }
+    return { toggleSky: sky.toggle, togglePause: () => {} }
+  }
+
+  const forest = createForest(hero, sloth)
+  // he first: he asks where the first scene is, and nothing has moved yet
+  const parts: Part[] = [sloth, butterfly.part, forest.part, ...others]
+  if (talk) {
+    parts.push(createChat(talk))
+  }
+  if (screen) {
+    parts.push({
+      stage: deskStage,
+      live: ({ now }) => {
+        screen.show(now / 1000)
+      },
+    })
+  }
+  parts.push(logo.follow(pointer, sloth.isAsleep))
+  const loop = startLoop({
+    parts,
+    signal,
+    rest: pointer.rest,
+    coarsen: (quality) => {
+      forest.rest()
+      for (const scene of scenes) {
+        scene.coarsen(quality)
+      }
+    },
+  })
+  return { toggleSky: sky.toggle, togglePause: loop.toggle }
+}
+
+/**
+ * Starts everything on the page that moves. What it returns: what the two buttons do, and a way to end it all.
+ * A start that fails half-way ends what it had begun before it reports the failure.
+ */
+export const start = () => {
+  const ended = new AbortController()
+  const stop = () => {
+    ended.abort()
+  }
+  try {
+    return { ...connect(ended.signal), stop }
+  } catch (error) {
+    stop()
+    throw error
+  }
+}

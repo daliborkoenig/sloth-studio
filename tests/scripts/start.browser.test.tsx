@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/unbound-method -- the browser's own methods are kept and called on their objects */
 import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { live, open, scene, stage } from './open.tsx'
@@ -11,6 +12,23 @@ it('starts every scene once and says nothing in the console', async () => {
     expect((await scene(id)).querySelectorAll('canvas')).toHaveLength(1)
   }
   expect(heard).not.toHaveBeenCalled()
+  // two sloths share the names of their parts, but no address within the page
+  const ids = [...document.querySelectorAll('[id]')].map(({ id }) => id)
+  expect(new Set(ids).size).toBe(ids.length)
+})
+
+it('moves for an address that asks for a pose there is not', async () => {
+  open('?pose=constructor')
+  await expect.element(page.getByRole('button', { name: 'Pause animation' })).toBeVisible()
+})
+
+it('says which moment the sky shows only when the address asks for one', async () => {
+  const label = page.getByText(/\d\d:\d\d/)
+  open()
+  await scene('hero')
+  await expect.element(label).not.toBeInTheDocument()
+  open('?sky=day&at=2026-06-21T09:30')
+  await expect.element(label).toHaveTextContent('21 Jun, 09:30')
 })
 
 it('shows the page without scripts when the start fails half-way', async () => {
@@ -21,6 +39,33 @@ it('shows the page without scripts when the start fails half-way', async () => {
   await expect.element(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect.element(page.getByRole('button')).not.toBeInTheDocument()
   expect(told).toHaveBeenCalled()
+})
+
+it('leaves nothing running when a later scene fails to start, and shows the still sloth', async () => {
+  const { observe } = IntersectionObserver.prototype
+  vi.spyOn(IntersectionObserver.prototype, 'observe').mockImplementation(function (
+    this: IntersectionObserver,
+    target,
+  ) {
+    if (target.id === 'trip') {
+      throw new Error('This scene fails')
+    }
+    observe.call(this, target)
+  })
+  const told = vi.spyOn(window, 'reportError').mockReturnValue()
+  const drawn = vi.spyOn(WebGLRenderingContext.prototype, 'drawElements')
+  open()
+  for (const id of ['hero', 'trip']) {
+    await expect.poll(() => stage(id).querySelectorAll('img')).toHaveLength(1)
+    expect(stage(id).children).toHaveLength(1)
+  }
+  expect(told).toHaveBeenCalled()
+  // long enough for a painting to arrive
+  await fetch('/')
+  live(5000)
+  await expect.poll(() => vi.getTimerCount()).toBe(0)
+  expect(drawn).not.toHaveBeenCalled()
+  expect(stage().classList).not.toContain('ready')
 })
 
 describe('the buttons', () => {
@@ -44,6 +89,21 @@ describe('the buttons', () => {
     live(2000)
     expect(face?.innerHTML).not.toBe(before)
     expect(butterfly()).not.toBe(place)
+  })
+
+  it('goes on at the same pace after a quick pause and play', async () => {
+    open()
+    await scene('hero')
+    const asked = vi.spyOn(window, 'requestAnimationFrame')
+    live(1000)
+    const pace = asked.mock.calls.length
+    expect(pace).toBeGreaterThan(50)
+    // the clock stands still, so no picture comes between the two
+    await userEvent.click(page.getByRole('button', { name: 'Pause animation' }))
+    await userEvent.click(page.getByRole('button', { name: 'Play animation' }))
+    asked.mockClear()
+    live(1000)
+    expect(asked.mock.calls.length).toBeLessThan(pace * 1.5)
   })
 
   it('shows the switch by night from the first moment, before the scripts have started', async () => {
@@ -85,6 +145,47 @@ it('his eyes and the eyes in the name follow the pointer', async () => {
       expect(gaze(eyes)).toBeGreaterThan(left + 0.5)
     })
   }
+})
+
+it('the butterfly follows the pointer, and when that rests she sits down on his nose', async () => {
+  open()
+  const him = (await scene('hero')).querySelector('polygon')
+  const fly = document.getElementById('fly')
+  const wing = fly?.querySelector('g')
+  /** How far she is from a place. */
+  const away = (x: number, y: number) => {
+    const box = fly?.getBoundingClientRect() ?? new DOMRect()
+    return Math.hypot(box.x + box.width / 2 - x, box.y + box.height / 2 - y)
+  }
+  /** How long one beat of her wings takes, in seconds. */
+  const flap = () => (wing ? parseFloat(getComputedStyle(wing).animationDuration) : 0)
+  window.dispatchEvent(new PointerEvent('pointermove', { clientX: 200, clientY: 300 }))
+  live(2000)
+  expect(away(200, 300)).toBeLessThan(40)
+  const flying = flap()
+  expect(flying).toBeGreaterThan(0)
+  live(6500)
+  // his head is the left end of him
+  const { x, y, width, height } = him?.getBoundingClientRect() ?? new DOMRect()
+  expect(away(x + width * 0.27, y + height * 0.43)).toBeLessThan(40)
+  expect(flap()).toBeGreaterThan(flying * 2)
+})
+
+it('the eyes in the name close when he sleeps, and open with the next movement', async () => {
+  open()
+  await scene('hero')
+  const name = page.getByRole('link', { name: 'Sloth Studio' }).element()
+  await vi.waitUntil(() => name.querySelector('circle'), 5000)
+  /** The lines of closed eyes that can be seen. */
+  const closed = () =>
+    [...name.querySelectorAll('path[fill=none]')].filter((e) => e.getBoundingClientRect().width > 0)
+  live(3000)
+  expect(closed()).toHaveLength(0)
+  live(12_000)
+  expect(closed()).toHaveLength(2)
+  window.dispatchEvent(new PointerEvent('pointermove', { clientX: 200, clientY: 300 }))
+  live(1500)
+  expect(closed()).toHaveLength(0)
 })
 
 describe('an app moved out of the template', () => {
