@@ -51,7 +51,7 @@ button {
   position: absolute;
   z-index: 9;
   left: var(--space-200);
-  top: -100px;
+  bottom: 100%;
   padding: var(--space-150) var(--space-250);
   border-radius: var(--radius-full);
   background: var(--color-text);
@@ -59,6 +59,7 @@ button {
 }
 .skip:focus {
   top: var(--space-150);
+  bottom: auto;
 }
 /* a round ground that keeps words readable on the picture */
 .pill {
