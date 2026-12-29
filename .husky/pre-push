@@ -1,3 +1,5 @@
+# nothing to push: Git calls the hook all the same
+read -r _ || exit 0
 export CI=1 # a forgotten .only is an error
 npm run typecheck
 npm test
