@@ -35,8 +35,8 @@ toolbar switches between day and night. It is a workshop for this computer only:
 | `npm run secrets:scan` | Looks for keys and passwords in the whole history         |
 
 Nothing leaves this computer unchecked. Every commit is scanned for secrets, linted and formatted. Every push runs the
-types, the unit tests and all browser tests, which takes about a minute and a half. GitHub repeats only the quick checks
-on a pull request, and the build. What reaches `main` is built and published to GitHub Pages.
+types, the unit tests and all browser tests. GitHub repeats only the quick checks on a pull request, and the build. What
+reaches `main` is built and published to GitHub Pages.
 
 ### Browser tests
 
