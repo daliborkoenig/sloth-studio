@@ -1,7 +1,6 @@
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
-import { isRunnableDevEnvironment, runnerImport, type Plugin } from 'vite'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, isRunnableDevEnvironment, runnerImport, type Plugin } from 'vite'
 
 const at = (file: string) => path.join(import.meta.dirname, file)
 
@@ -53,5 +52,4 @@ export default defineConfig({
       input: [at('src/index.html'), at('src/404.html'), at('src/wandersloth/privacy/index.html')],
     },
   },
-  test: { root: at('.'), include: ['tests/**/*.test.{ts,tsx}'] },
 })

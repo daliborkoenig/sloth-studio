@@ -11,7 +11,9 @@
     "preview": "wrangler dev",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings=0 . && stylelint \"src/**/*.css\"",
-    "test": "vitest run",
+    "test": "vitest run --project unit",
+    "test:browser": "vitest run --project \"browser*\"",
+    "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "secrets:scan": "gitleaks git --redact --no-banner .",
@@ -33,6 +35,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.66.1",
     "@types/eslint-plugin-jsx-a11y": "^6.10.1",
@@ -40,6 +43,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/browser-playwright": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
