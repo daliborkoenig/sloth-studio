@@ -38,6 +38,9 @@ export const createMood = ({
   let blinks = 2500
   let asleep = false
   let drowsy = 0
+  // both go on from where they are, or he would jerk when he falls asleep and when he laughs
+  let breathed = 0
+  let lively = 1
 
   const laugh = (now: number) => {
     laughed = now
@@ -76,15 +79,16 @@ export const createMood = ({
     const laughing = now - laughed < LAUGH
     const yawning = now - yawned < YAWN
     drowsy = approach(drowsy, asleep ? 1 : 0, step, asleep ? 0.8 : 0.25)
+    breathed += step * (asleep ? 1.2 : 1.9)
+    lively = approach(lively, laughing ? 2.4 : 1, step, 0.12)
 
     const awake = (): Point => (yawning ? [0, -0.5] : looksAt(now))
     const [toX, toY] = asleep ? [0, 0.8] : awake()
     const far = Math.max(1, Math.hypot(toX, toY))
     const x = approach(pose.x, toX, step, 0.55)
-    const breath = Math.sin(seconds * (asleep ? 1.2 : 1.9))
+    const breath = Math.sin(breathed)
     const shaking = laughing ? Math.sin(seconds * 13) * 0.035 : 0
-    const swing = (speed: number, ahead: number) =>
-      Math.sin(seconds * speed + ahead) * (laughing ? 2.4 : 1)
+    const swing = (speed: number, ahead: number) => Math.sin(seconds * speed + ahead) * lively
     const blink = now > blinks ? Math.sin(((now - blinks) / BLINK) * Math.PI) : 0
     const shut = Math.max(drowsy, blink, yawning ? 0.92 : 0, laughing ? 1 : 0)
     const next: Pose = {

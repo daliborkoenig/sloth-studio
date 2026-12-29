@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMood } from '../../../src/scripts/sloth/moods.ts'
+import { MOUTHS } from '../../../src/scripts/sloth/mouth.ts'
 import { REST } from '../../../src/scripts/sloth/poses.ts'
+import type { Point, Pose } from '../../../src/scripts/sloth/types.ts'
 
 /** A sloth who looks to the right, on a clock of sixty pictures a second that starts at zero. */
-const sloth = ({ sleeps = true } = {}) => {
-  const mood = createMood({ born: 0, sleeps, looksAt: () => [0.9, 0] })
+const sloth = ({
+  sleeps = true,
+  looksAt = () => [0.9, 0],
+}: { sleeps?: boolean; looksAt?: (now: number) => Point } = {}) => {
+  const mood = createMood({ born: 0, sleeps, looksAt })
   let now = 0
   let touched = 0
   let seen = { pose: REST, asleep: false }
@@ -26,6 +31,38 @@ const sloth = ({ sleeps = true } = {}) => {
   }
 }
 
+/** The least and the most of each number of a pose, and how far it may go from one picture to the next. */
+const LIMITS = {
+  x: [-1, 1, 0.07],
+  y: [-1, 1, 0.07],
+  eyeX: [-1, 1, 0.4],
+  eyeY: [-1, 1, 0.4],
+  tilt: [-0.1, 0.1, 0.02],
+  breath: [-1, 1, 0.05],
+  open: [0, 1, 0.4],
+} as const
+const numbers = (pose: Pose) => [
+  ...(['x', 'y', 'eyeX', 'eyeY', 'tilt', 'breath', 'open'] as const).map((part) => ({
+    part,
+    value: pose[part],
+    limits: LIMITS[part],
+  })),
+  ...pose.sway.map((value, i) => ({
+    part: `paw ${String(i)}`,
+    value,
+    limits: [-2.4, 2.4, 0.4] as const,
+  })),
+  ...(['width', 'corners', 'depth', 'open', 'round'] as const).map((part) => {
+    const all = Object.values(MOUTHS).map((mouth) => mouth[part])
+    const [least, most] = [Math.min(...all), Math.max(...all)]
+    return {
+      part: `mouth ${part}`,
+      value: pose.mouth[part],
+      limits: [least, most, (most - least) * 0.4] as const,
+    }
+  }),
+]
+
 describe('the moods of a sloth nobody disturbs', () => {
   // he blinks at a random moment: here always as late as he can
   beforeEach(() => {
@@ -40,6 +77,27 @@ describe('the moods of a sloth nobody disturbs', () => {
     expect(asleep).toBe(false)
     expect(pose.open).toBeGreaterThan(0.95)
     expect(pose.x).toBeGreaterThan(0.8)
+  })
+
+  it('moves without a jump, and never too far, whatever he does', () => {
+    const him = sloth({ looksAt: (now) => (Math.floor(now / 900) % 2 ? [-1, 0.9] : [1, -1]) })
+    let before = numbers(him.until(0.5 / 60).pose)
+    // he looks around, laughs, yawns, sleeps, laughs in his sleep, and wakes
+    for (let picture = 2; picture < 60 * 30; picture++) {
+      if (picture === 240 || picture === 1080) {
+        him.click()
+      }
+      if (picture === 1500) {
+        him.move()
+      }
+      const now = numbers(him.until((picture - 0.5) / 60).pose)
+      const wrong = now.filter(({ value, limits: [least, most, far] }, i) => {
+        const step = Math.abs(value - (before[i]?.value ?? NaN))
+        return !(value >= least - 1e-9 && value <= most + 1e-9 && step <= far)
+      })
+      expect(wrong, `picture ${String(picture)}`).toEqual([])
+      before = now
+    }
   })
 
   it('blinks', () => {
