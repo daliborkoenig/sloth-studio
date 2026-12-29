@@ -23,7 +23,7 @@ const SkySwitch = ({ onToggle }: { onToggle: () => void }) => {
 
 export const Header = ({ onToggleSky }: { onToggleSky: () => void }) => (
   <header>
-    <a className="brand" href="#top" aria-label="Sloth Studio" dangerouslySetInnerHTML={NAME} />
+    <a className="brand" href="#top" dangerouslySetInnerHTML={NAME} />
     <nav className="pill">
       <a href="#apps">Apps</a>
       <a href="mailto:privacy@slothstudio.app">Contact</a>
