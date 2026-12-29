@@ -11,9 +11,8 @@
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true,
-    "allowJs": true,
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "tests", "*.config.ts"]
+  "include": ["src", "tests", "stories", ".storybook/*", "*.config.ts"]
 }

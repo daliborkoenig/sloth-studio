@@ -36,10 +36,10 @@
 .dusk .wood.n {
   background-image: url(../assets/toon/night.webp);
 }
-[data-sky='night']:not(.waits) .wood.n {
+[data-sky='night']:not(.waits-night) .wood.n {
   opacity: 1;
 }
-[data-sky='night']:not(.waits) .wood:not(.n) {
+[data-sky='night']:not(.waits-night) .wood:not(.n) {
   visibility: hidden;
   transition: visibility 0s var(--duration-sky);
 }
@@ -53,7 +53,7 @@
 [data-sky='day'].waits-day .wood.n {
   opacity: 1;
 }
-[data-sky='night'].waits .sky,
+[data-sky='night'].waits-night .sky,
 [data-sky='day'].waits-day .sky {
   opacity: 0;
 }
@@ -80,9 +80,6 @@ header {
   font-size: var(--text-name);
   line-height: 1;
   letter-spacing: -0.01em;
-}
-html:not(.js) :is(#fly, #sky, #pause) {
-  display: none;
 }
 nav {
   display: flex;

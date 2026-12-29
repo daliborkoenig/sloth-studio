@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { SlothScene } from './SlothScene.tsx'
 
 type Props = {
-  /** The scene's id, which `page.js` starts it by. */
+  /** The scene's id, which `start.ts` starts it by. */
   id: string
   still: string
   /** Which part of the forest is behind him, and how large. */

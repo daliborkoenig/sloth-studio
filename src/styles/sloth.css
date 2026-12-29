@@ -6,34 +6,34 @@
   inset: 0;
   z-index: 2;
 }
-.over {
+.sloth-face {
   pointer-events: none;
 }
-.him {
+.sloth-outline {
   stroke-width: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.paused, .calm) .ready .him {
+  :root:not(.paused, .calm) .ready .sloth-outline {
     pointer-events: all;
     cursor: pointer;
   }
 }
 @media (pointer: coarse) {
-  .him {
+  .sloth-outline {
     stroke-width: 16px;
   }
 }
 .stage canvas,
-.stage .over {
+.stage .sloth-face {
   position: absolute;
   opacity: 0;
   transition: opacity 0.5s;
 }
 .stage.ready canvas,
-.stage.ready .over {
+.stage.ready .sloth-face {
   opacity: 1;
 }
-[data-sky='night'] :is(.still, .fixed) {
+[data-sky='night'] :is(.still, .sloth-screen) {
   filter: brightness(0.74) saturate(0.8) hue-rotate(-6deg);
 }
 [data-sky='night'] #trip .still {
@@ -67,24 +67,24 @@
     transform: scaleX(0.3);
   }
 }
-.z {
+.sloth-letter {
   font: 700 34px var(--font-family);
   fill: var(--color-dark);
   opacity: 0;
 }
-[data-sky='night'] .z {
+[data-sky='night'] .sloth-letter {
   fill: #bdbdbd;
 }
-.dream .z {
-  animation: zed 4.2s ease-out infinite;
+.sloth-dreams .sloth-letter {
+  animation: sloth-dream 4.2s ease-out infinite;
 }
-.dream .z:nth-of-type(2) {
+.sloth-dreams .sloth-letter:nth-of-type(2) {
   animation-delay: 1.4s;
 }
-.dream .z:nth-of-type(3) {
+.sloth-dreams .sloth-letter:nth-of-type(3) {
   animation-delay: 2.8s;
 }
-@keyframes zed {
+@keyframes sloth-dream {
   0% {
     opacity: 0;
     transform: translate(0, 14px) scale(0.6);

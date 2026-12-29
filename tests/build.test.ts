@@ -40,6 +40,14 @@ describe('the built site', () => {
     expect(named.filter((address) => !address.startsWith('/') || !isThere(address))).toEqual([])
   })
 
+  it('leaves every word of the policy as it is', () => {
+    const policy = 'wandersloth/privacy/index.html'
+    const text = (html: string) => /<main.*<\/main>/s.exec(html)?.[0]
+    const written = text(readFileSync(`src/${policy}`, 'utf8'))
+    expect(written).toContain('Wandersloth Privacy Policy')
+    expect(text(read(policy))).toBe(written)
+  })
+
   it.each(['robots.txt', '.well-known/tdmrep.json', 'icon.svg', 'fonts/OFL.txt'])(
     'keeps the address /%s',
     (file) => {

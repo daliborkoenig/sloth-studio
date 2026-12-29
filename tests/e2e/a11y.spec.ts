@@ -1,0 +1,89 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { differ, night, NOON, open, scene } from './site.ts'
+
+test('every page meets WCAG 2.2 AA as far as axe can tell, by day and by night', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(NOON)
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    for (const address of ['/', '/wandersloth/privacy/', '/nothing-here']) {
+      await page.goto(address)
+      if (address === '/') {
+        await expect(page.locator('#hero')).toHaveClass(/\bready\b/)
+      }
+      const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+      const { violations } = await new AxeBuilder({ page }).withTags(wcag).analyze()
+      const found = violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])
+      expect(found, `${address}, ${colorScheme}`).toEqual([])
+    }
+  }
+})
+
+test('the keyboard reaches everything, in order and visibly, and works it', async ({ page }) => {
+  await open(page)
+  await scene(page, 'hero')
+  const focused = page.locator(':focus')
+  for (const name of [
+    'Skip to the apps',
+    'Sloth Studio',
+    'Apps',
+    'Contact',
+    'Night',
+    "See what's coming",
+    'Pause animation',
+    'privacy@slothstudio.app',
+  ]) {
+    await page.keyboard.press('Tab')
+    await expect(focused).toHaveAccessibleName(name)
+    await expect(focused).toBeInViewport({ ratio: 1 })
+    await expect(focused).not.toHaveCSS('outline-style', 'none')
+    await expect(focused).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)')
+  }
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Enter')
+  await expect(focused).toHaveAccessibleName('Play animation')
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Space')
+  await expect(focused).toBeChecked()
+})
+
+test('the first link leads past the menu to the apps', async ({ page }) => {
+  await open(page)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main')).toBeInViewport()
+  await page.keyboard.press('Tab')
+  await expect(page.locator(':focus')).toHaveAccessibleName('privacy@slothstudio.app')
+})
+
+test('when less motion is asked for nothing moves and there is nothing to pause', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, '/?sky=night')
+  await scene(page, 'hero')
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('button')).toHaveCount(0)
+  // what fades in at the start has arrived
+  const moving = () => page.evaluate(() => document.getAnimations().length)
+  await expect.poll(moving).toBe(0)
+  const before = await page.screenshot()
+  await page.mouse.move(100, 200)
+  await page.clock.runFor(3000)
+  expect(await differ(page, before, await page.screenshot())).toBe(0)
+  expect(await moving()).toBe(0)
+})
+
+test('the pause button stays when less motion is asked for while the page moves', async ({
+  page,
+}) => {
+  await open(page)
+  await scene(page, 'hero')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await night(page).click()
+  await expect(night(page)).toBeChecked()
+  await expect(page.getByRole('button', { name: 'Pause animation' })).toBeVisible()
+})
