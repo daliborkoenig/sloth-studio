@@ -23,6 +23,11 @@ describe('the clock of the sky', () => {
     expect(now.read(night)).toEqual({ time: Date.now(), hour, night })
   })
 
+  it('counts minutes and seconds', () => {
+    vi.setSystemTime(new Date(2026, 5, 21, 9, 30, 36))
+    expect(createClock(new URLSearchParams()).read(false).hour).toBeCloseTo(9.51, 6)
+  })
+
   it.each([
     ['the night at noon', 12, true, 0],
     ['the day at three in the morning', 3, false, 15],
@@ -37,9 +42,17 @@ describe('the clock of the sky', () => {
   it('brings day and night by itself when it runs fast, and the switch skips half a day', () => {
     const fast = clock(16, 'speed=3600') // an hour a second
     expect(fast.read(true)).toMatchObject({ hour: 16, night: false })
-    vi.advanceTimersByTime(3000)
-    expect(fast.read(false)).toMatchObject({ hour: 19, night: true })
+    fast.run(3)
+    const evening = fast.read(false)
+    expect(evening).toMatchObject({ hour: 19, night: true })
     fast.skipHalfDay()
-    expect(fast.read(true)).toMatchObject({ hour: 7, night: false })
+    expect(fast.read(true)).toEqual({ time: evening.time + 12 * 3_600_000, hour: 7, night: false })
+  })
+
+  it('goes on by itself only when it does not run fast', () => {
+    const [usual, fast] = [clock(9), clock(9, 'speed=3600')]
+    vi.advanceTimersByTime(3_600_000)
+    expect(usual.read(false).hour).toBe(10)
+    expect(fast.read(false).hour).toBe(9)
   })
 })

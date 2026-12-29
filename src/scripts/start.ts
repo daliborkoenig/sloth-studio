@@ -128,6 +128,7 @@ const connect = (signal: AbortSignal) => {
     forest.part,
     ...apps.parts,
     logo.follow(pointer, sloth.isAsleep),
+    ...sky.parts,
   ]
   const loop = startLoop({
     parts,

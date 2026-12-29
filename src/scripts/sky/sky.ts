@@ -1,6 +1,7 @@
 import { find } from '../find.ts'
 import { markup } from '../markup.ts'
 import { snap } from '../numbers.ts'
+import type { Part } from '../page/loop.ts'
 import type { Light } from '../sloth/types.ts'
 import { skyAt } from './astronomy.ts'
 import { createClock } from './clock.ts'
@@ -82,14 +83,19 @@ export const startSky = (
       return
     }
     look()
-    if (clock.isFast) {
-      requestAnimationFrame(tick)
-    } else {
-      setTimeout(tick, 5000)
-    }
+    setTimeout(tick, 5000)
   }
   tick()
+  /** The fast clock, on the whole page: the apps further down follow day and night too. */
+  const fast: Part = {
+    stage: document.documentElement,
+    live: ({ step }) => {
+      clock.run(step)
+      look()
+    },
+  }
   return {
+    parts: clock.isFast ? [fast] : [],
     toggle: () => {
       if (clock.isFast) {
         clock.skipHalfDay()
