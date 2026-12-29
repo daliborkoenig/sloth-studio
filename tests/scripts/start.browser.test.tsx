@@ -207,6 +207,14 @@ describe('an app moved out of the template', () => {
     await expect.poll(() => seen('Fair point. Take your time.')).toBe('1')
   })
 
+  it('FortyTwo where nothing moves: every line of the chat is there', async () => {
+    open('?sky=day&pose=bent', { show: 'chat' })
+    await scene('chat')
+    for (const words of ['Are you awake?', 'Fair point. Take your time.']) {
+      expect(getComputedStyle(page.getByText(words).element()).opacity).toBe('1')
+    }
+  })
+
   it('Sloth Tracking: he moves, and the screen finds a face and turns it into a sloth', async () => {
     open('?sky=day', { show: 'desk' })
     const eye = (await scene('desk')).querySelector('g')
@@ -215,6 +223,12 @@ describe('an app moved out of the template', () => {
     expect(eye?.innerHTML).not.toBe(before)
     expect(page.getByText('Face found').query()).toBeVisible()
     wait(5, 9)
+    expect(page.getByText('Sloth found').query()).toBeVisible()
+  })
+
+  it('Sloth Tracking where nothing moves: the screen has found the sloth', async () => {
+    open('?sky=day&pose=bent', { show: 'desk' })
+    await scene('desk')
     expect(page.getByText('Sloth found').query()).toBeVisible()
   })
 })

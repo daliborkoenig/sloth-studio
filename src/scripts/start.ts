@@ -17,6 +17,52 @@ import type { Point } from './sloth/types.ts'
 /** Between his eyes, in the painting of the first scene: from there he looks at things. */
 const EYES: Point = [1710, 248]
 
+/**
+ * Starts the apps' scenes further down, each where its stage is. An app whose section waits in <template id="later">
+ * has no stage, so its scene does not start. `calm`: nothing is going to move.
+ */
+export const startApps = (signal: AbortSignal, calm: boolean) => {
+  const chatStage = document.getElementById('chat')
+  const talk = document.getElementById('talk')
+  const deskStage = document.getElementById('desk')
+  const tripStage = document.getElementById('trip')
+  const chat =
+    chatStage &&
+    startScene(chatStage, CHAT, signal, {
+      looksAt: (now) => (Math.sin(now / 2900) > 0.86 ? [-0.2, 0.7] : [0.9, -0.35]),
+      mouth: MOUTHS.smile,
+    })
+  const screen = deskStage && createComputerScreen()
+  screen?.show(calm ? 5 : 0)
+  const desk =
+    deskStage &&
+    startScene(deskStage, DESK, signal, {
+      looksAt: (now) => (Math.sin(now / 3300) > 0.88 ? [-0.3, 0.6] : [0.95, -0.25]),
+      screen: screen?.element,
+    })
+  const trip =
+    tripStage &&
+    startScene(tripStage, TRIP, signal, {
+      looksAt: (now) => [Math.sin(now / 1900) * 0.7, 0.75],
+      mouth: MOUTHS.smile,
+    })
+  const scenes = [chat, desk, trip].filter((scene) => scene !== null)
+  const parts: Part[] = [...scenes]
+  // it hides its lines first, to show them one after the other
+  if (talk && !calm) {
+    parts.push(createChat(talk))
+  }
+  if (screen) {
+    parts.push({
+      stage: deskStage,
+      live: ({ now }) => {
+        screen.show(now / 1000)
+      },
+    })
+  }
+  return { scenes, parts }
+}
+
 const connect = (signal: AbortSignal) => {
   const root = document.documentElement
   const hero = find(document, '#top', HTMLElement)
@@ -56,37 +102,12 @@ const connect = (signal: AbortSignal) => {
   })
   const butterfly = createButterfly(fly, hero, sloth, pointer)
 
-  // an app whose section waits in <template id="later"> has no stage, so its scene does not start
-  const chatStage = document.getElementById('chat')
-  const talk = document.getElementById('talk')
-  const deskStage = document.getElementById('desk')
-  const tripStage = document.getElementById('trip')
-  const chat =
-    chatStage &&
-    startScene(chatStage, CHAT, signal, {
-      looksAt: (now) => (Math.sin(now / 2900) > 0.86 ? [-0.2, 0.7] : [0.9, -0.35]),
-      mouth: MOUTHS.smile,
-    })
-  const screen = deskStage && createComputerScreen()
-  screen?.show(calm ? 5 : 0)
-  const desk =
-    deskStage &&
-    startScene(deskStage, DESK, signal, {
-      looksAt: (now) => (Math.sin(now / 3300) > 0.88 ? [-0.3, 0.6] : [0.95, -0.25]),
-      screen: screen?.element,
-    })
-  const trip =
-    tripStage &&
-    startScene(tripStage, TRIP, signal, {
-      looksAt: (now) => [Math.sin(now / 1900) * 0.7, 0.75],
-      mouth: MOUTHS.smile,
-    })
-  const others = [chat, desk, trip].filter((scene) => scene !== null)
-  const scenes = [sloth, ...others]
+  const apps = startApps(signal, calm)
+  const scenes = [sloth, ...apps.scenes]
 
   const sky = startSky(hero, signal, (night, light) => {
     sloth.shine(night, light)
-    for (const scene of others) {
+    for (const scene of apps.scenes) {
       scene.shine(night)
     }
   })
@@ -101,19 +122,13 @@ const connect = (signal: AbortSignal) => {
 
   const forest = createForest(hero, sloth)
   // he first: he asks where the first scene is, and nothing has moved yet
-  const parts: Part[] = [sloth, butterfly.part, forest.part, ...others]
-  if (talk) {
-    parts.push(createChat(talk))
-  }
-  if (screen) {
-    parts.push({
-      stage: deskStage,
-      live: ({ now }) => {
-        screen.show(now / 1000)
-      },
-    })
-  }
-  parts.push(logo.follow(pointer, sloth.isAsleep))
+  const parts = [
+    sloth,
+    butterfly.part,
+    forest.part,
+    ...apps.parts,
+    logo.follow(pointer, sloth.isAsleep),
+  ]
   const loop = startLoop({
     parts,
     signal,
