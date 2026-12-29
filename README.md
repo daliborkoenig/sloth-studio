@@ -26,24 +26,58 @@ npm run dev
 | `npm run typecheck`    | Checks the types                                          |
 | `npm run lint`         | Runs ESLint on the code and Stylelint on the style sheets |
 | `npm test`             | Runs the unit tests (Vitest)                              |
+| `npm run test:browser` | Runs the parts of the page in real browsers (Vitest)      |
+| `npm run test:e2e`     | Builds the site and tests it as a whole (Playwright)      |
 | `npm run format`       | Formats every file; `npm run format:check` only checks    |
 | `npm run secrets:scan` | Looks for keys and passwords in the whole history         |
 
-Two hooks run by themselves: every commit is scanned for secrets, linted and formatted, and every push checks the types
-and runs the tests. A pull request runs all of it and the build. What reaches `main` is built and published to
-GitHub Pages.
+Nothing leaves this computer unchecked. Every commit is scanned for secrets, linted and formatted. Every push runs the
+types, the unit tests and all browser tests, which takes a little over a minute. GitHub repeats only the quick checks
+on a pull request, and the build. What reaches `main` is built and published to GitHub Pages.
+
+### Browser tests
+
+They need the browsers once: `npx playwright install --with-deps`. There are two kinds:
+
+- **One part of the page, in Vitest:** `*.browser.test.tsx`, beside the unit tests. What the sloth, the buttons and the
+  apps do, straight from the source, in Chromium, Firefox and WebKit (Safari's engine).
+- **The finished site, in Playwright:** `tests/e2e/`. What only the built site can show: its addresses, what it
+  downloads, blocked or missing scripts, a reload, window sizes, reading the words on the picture. In Chromium; loading
+  and the page without scripts in all three.
+
+A new test belongs in Vitest unless it needs the finished site. The clock of a tested page stands still and is moved on
+by the test, so no result depends on how fast the computer is.
+
+`picture.spec.ts` compares the sloth with stored pictures. After a wanted change to him, make new ones with
+`npx playwright test picture --update-snapshots`, look at them, and commit them. Another system draws a little
+differently and needs its own.
+
+### Speed
+
+Speed is measured by hand, because shared machines vary too much. Build the site and serve it (`npm run build`, then
+`npm run preview`), and in a second terminal, on two processor cores (Linux):
+
+```sh
+taskset -c 4,5 node tests/speed/run.ts day
+taskset -c 4,5 node tests/speed/run.ts night
+```
+
+The middle one of the three visits counts: at least 45 pictures a second, at most 300 ms blocked by day and 450 ms by
+night, and the page never pauses itself.
 
 ## Where things are
 
-| Folder            | What is in it                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| `src/*.html`      | The pages; `src/wandersloth/privacy/` is Wandersloth's policy                                                |
-| `src/components/` | The home page in React                                                                                       |
-| `src/scripts/`    | The sloth, the sky, the eyes in the name, and what starts them                                               |
-| `src/styles/`     | The style sheets; `home.css` and `policy.css` put them together                                              |
-| `src/assets/`     | Paintings, brand files, the font                                                                             |
-| `public/`         | Files that keep their address, such as `robots.txt`                                                          |
-| `tests/`          | The tests, in the same folders as `src/`: `src/styles/tokens.css` is tested in `tests/styles/tokens.test.ts` |
+| Folder            | What is in it                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/*.html`      | The pages; `src/wandersloth/privacy/` is Wandersloth's policy                                                     |
+| `src/components/` | The home page in React                                                                                            |
+| `src/scripts/`    | The sloth, the sky, the eyes in the name, and what starts them                                                    |
+| `src/styles/`     | The style sheets; `home.css` and `policy.css` put them together                                                   |
+| `src/assets/`     | Paintings, brand files, the font                                                                                  |
+| `public/`         | Files that keep their address, such as `robots.txt`                                                               |
+| `tests/`          | The unit tests, in the same folders as `src/`: `src/styles/tokens.css` is tested in `tests/styles/tokens.test.ts` |
+| `tests/e2e/`      | The tests of the finished site                                                                                    |
+| `tests/speed/`    | The speed measurement                                                                                             |
 
 ## Colours, sizes and distances
 
