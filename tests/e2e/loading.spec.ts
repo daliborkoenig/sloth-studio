@@ -1,0 +1,128 @@
+import { gzipSync } from 'node:zlib'
+import { expect, test, type Response } from '@playwright/test'
+import { differ, EVENING, fetched, night, NOON, open, scene, until } from './site.ts'
+
+for (const [sky, time, here, notHere, most] of [
+  ['day', NOON, 'day.webp', 'night.webp', 600],
+  ['night', EVENING, 'night.webp', 'day.webp', 650],
+] as const) {
+  test(`by ${sky} the first visit fetches only what is seen, at most ${String(most)} KB`, async ({
+    page,
+    baseURL,
+  }) => {
+    const files = fetched(page)
+    const asked: string[] = []
+    page.on('request', (request) => asked.push(new URL(request.url()).origin))
+    const answers: Response[] = []
+    page.on('response', (response) => answers.push(response))
+    await open(page, `/?sky=${sky}`, time)
+    await scene(page, 'hero')
+    await page.waitForLoadState('networkidle')
+    expect(files).toEqual(expect.arrayContaining(['hero.webp', here]))
+    expect(files).not.toContain(notHere)
+    expect(files.filter((name) => /still|trip/.test(name))).toEqual([])
+    expect(asked.filter((origin) => origin !== baseURL && origin !== 'null')).toEqual([])
+    // text travels packed
+    const sizes = await Promise.all(
+      answers.map(async (answer) => {
+        const body = await answer.body()
+        return /\.(?:webp|woff2)$/.test(answer.url()) ? body.length : gzipSync(body).length
+      }),
+    )
+    expect(sizes.reduce((sum, size) => sum + size, 0) / 1024).toBeLessThan(most)
+  })
+}
+
+test('a low sun lets some of the night painting through, and it is fetched then', async ({
+  page,
+}) => {
+  const files = fetched(page)
+  await open(page, '/?sky=day', '2026-06-21T06:20Z')
+  await scene(page, 'hero')
+  await expect.poll(() => files).toEqual(expect.arrayContaining(['day.webp', 'night.webp']))
+})
+
+test('the scene further down is fetched just before it is seen, not earlier', async ({ page }) => {
+  const files = fetched(page)
+  await open(page)
+  const top = (await page.locator('#trip').boundingBox())?.y ?? 0
+  await scene(page, 'hero')
+  const distance = async (pixels: number) => {
+    await page.evaluate(
+      (y) => {
+        scrollTo({ top: y, behavior: 'instant' })
+      },
+      top - innerHeight - pixels,
+    )
+    await page.screenshot() // the browser looks what is near when it paints
+  }
+  const innerHeight = 768
+  await distance(105)
+  await page.waitForLoadState('networkidle')
+  expect(files).not.toContain('trip.webp')
+  await distance(80)
+  await expect.poll(() => files).toContain('trip.webp')
+})
+
+for (const [from, painting] of [
+  ['day', 'night.webp'],
+  ['night', 'day.webp'],
+] as const) {
+  test(`opened by ${from}: the forest stays until the other painting is there, also after a failure`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const files = fetched(page)
+    let answer: 'fails' | 'arrives' = 'fails'
+    await page.route(new RegExp(`/${painting.replace('.', '-.*')}`), (route) =>
+      answer === 'fails' ? route.abort() : route.continue(),
+    )
+    await open(page, `/?sky=${from}`)
+    await scene(page, 'hero')
+    await page.waitForLoadState('networkidle')
+    // the forest alone, at the edge of the window
+    const forest = (more = '') =>
+      page.screenshot({
+        clip: { x: 1000, y: 110, width: 300, height: 200 },
+        style: `#top > *:not(:first-child, :nth-child(2)) { visibility: hidden } ${more}`,
+      })
+    const [before, empty] = [await forest(), await forest('#top > * { visibility: hidden }')]
+    expect(await differ(page, before, empty)).toBeGreaterThan(30_000)
+
+    await night(page).click()
+    await expect.poll(() => files).toContain(painting)
+    expect(await differ(page, before, await forest())).toBe(0)
+    answer = 'arrives'
+    await until(
+      page,
+      async () => {
+        expect(await differ(page, before, await forest())).toBeGreaterThan(30_000)
+      },
+      1000,
+    )
+    const [after, ground] = [await forest(), await forest('#top > * { visibility: hidden }')]
+    expect(await differ(page, after, ground)).toBeGreaterThan(30_000)
+  })
+}
+
+test('back to day the night painting fades out and is not taken away', async ({ page }) => {
+  await open(page)
+  await scene(page, 'hero')
+  await night(page).click()
+  // until the night has come all the way
+  await page.waitForLoadState('networkidle')
+  const changing = () =>
+    page.evaluate(() => document.getAnimations().some((a) => a instanceof CSSTransition))
+  await expect.poll(changing).toBe(false)
+  const fading = await page.evaluate(() => {
+    document.querySelector<HTMLElement>('[role=switch]')?.click()
+    return [...document.querySelectorAll('div')].filter(
+      (e) =>
+        getComputedStyle(e).backgroundImage.includes('/night-') &&
+        e
+          .getAnimations()
+          .some((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity'),
+    ).length
+  })
+  expect(fading).toBe(2) // in the first scene and in the one further down
+})
