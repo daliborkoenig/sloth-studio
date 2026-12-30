@@ -2,9 +2,7 @@
 import { markup } from '../markup.ts'
 import { clamp, snap } from '../numbers.ts'
 import type { Light } from '../sloth/types.ts'
-import type { skyAt } from './astronomy.ts'
-
-type Seen = ReturnType<typeof skyAt>
+import type { Seen } from './astronomy.ts'
 
 const NONE = '#0000'
 

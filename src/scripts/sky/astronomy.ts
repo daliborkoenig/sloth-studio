@@ -106,10 +106,8 @@ export const skyAt = (time: number, hour: number) => {
   const day = time / 86_400_000 - 10_957.5
   const mean = sunMeanOn(day)
   const { longitude, latitude, distance } = moonOn(day)
-  const sunAt = equator(
-    (280.46 + 0.9856474 * day + 1.915 * sin(mean) + 0.02 * sin(2 * mean)) * DEGREE,
-    0,
-  )
+  const sunLongitude = 280.46 + 0.9856474 * day + 1.915 * sin(mean) + 0.02 * sin(2 * mean)
+  const sunAt = equator(sunLongitude * DEGREE, 0)
   const moonAt = equator(longitude * DEGREE, latitude * DEGREE)
   const turn = (hour - 12) * 15 * DEGREE
   const sun = above(turn, sunAt.declination)
@@ -134,5 +132,14 @@ export const skyAt = (time: number, hour: number) => {
     moonSize: 385_001 / distance,
     /** The right ascension that stands highest now, in degrees: it turns with the hour and with the season. */
     starsTurn: (turn + sunAt.ascension) / DEGREE,
+    /** Days since noon of 1 January 2000. */
+    day,
+    /** How far sun and moon have come round, in degrees since then: whole rounds are still in it. */
+    sunLongitude,
+    moonLongitude: longitude,
+    /** How far the sun stands from the sky's equator, in radians, as `above` takes it. */
+    sunDeclination: sunAt.declination,
   }
 }
+
+export type Seen = ReturnType<typeof skyAt>

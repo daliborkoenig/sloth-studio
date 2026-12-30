@@ -3,12 +3,20 @@ import { markup } from '../markup.ts'
 import { snap } from '../numbers.ts'
 import type { Part } from '../page/loop.ts'
 import type { Light } from '../sloth/types.ts'
-import { skyAt } from './astronomy.ts'
+import { skyAt, type Seen } from './astronomy.ts'
 import { createClock } from './clock.ts'
 import { createDaylight } from './daylight.ts'
 import { bodies, dayAir, dusk, lightOf, nightAir } from './looks.ts'
 import { createPaintings } from './paintings.ts'
 import { createStars } from './starlight.ts'
+
+/** The moment the sky is drawn for, and what stands in it. `dark`: it is night at that hour. */
+export type Shown = {
+  readonly time: number
+  readonly hour: number
+  readonly dark: boolean
+  readonly seen: Seen
+}
 
 /** With `?at` or `?speed` a small label shows the moment the sky is drawn for. */
 const createLabel = (hero: HTMLElement, signal: AbortSignal) => {
@@ -57,8 +65,11 @@ export const startSky = (
     }
   }
 
+  const hears = new Set<(shown: Shown) => void>()
+  let shown: Shown | undefined
+
   const look = () => {
-    const { time, hour, night } = clock.read(daylight.isNight())
+    const { time, hour, night, dark } = clock.read(daylight.isNight())
     daylight.set(night ? 'night' : 'day')
     label?.(time, clock.speed)
     const seen = skyAt(time, hour)
@@ -74,7 +85,11 @@ export const startSky = (
     } else {
       need('day')
     }
-    shine(night, lightOf(seen, night))
+    shine(night, lightOf(seen, dark))
+    shown = { time, hour, dark, seen }
+    for (const hear of hears) {
+      hear(shown)
+    }
   }
   const daylight = createDaylight(signal, asked.has('sky') || clock.isFast, look)
 
@@ -96,6 +111,18 @@ export const startSky = (
   }
   return {
     parts: clock.isFast ? [fast] : [],
+    /** Shows another time of the same day, in minutes since midnight; `undefined`: the visitor's clock again. */
+    show: (minutes: number | undefined) => {
+      clock.hold(minutes)
+      look()
+    },
+    /** Hears of every look at the sky, and at once of the last one. */
+    watch: (hear: (shown: Shown) => void) => {
+      hears.add(hear)
+      if (shown) {
+        hear(shown)
+      }
+    },
     toggle: () => {
       if (clock.isFast) {
         clock.skipHalfDay()
@@ -106,3 +133,5 @@ export const startSky = (
     },
   }
 }
+
+export type Sky = ReturnType<typeof startSky>

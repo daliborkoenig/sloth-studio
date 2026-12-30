@@ -20,7 +20,7 @@ describe('the clock of the sky', () => {
     ['late evening', 21, true],
   ])('shows this moment when the visitor wants what is outside: %s', (_, hour, night) => {
     const now = clock(hour)
-    expect(now.read(night)).toEqual({ time: Date.now(), hour, night })
+    expect(now.read(night)).toEqual({ time: Date.now(), hour, night, dark: night })
   })
 
   it('counts minutes and seconds', () => {
@@ -35,7 +35,12 @@ describe('the clock of the sky', () => {
     'shows the sky of twelve hours later when the visitor wants the other: %s',
     (_, hour, night, then) => {
       const now = clock(hour)
-      expect(now.read(night)).toEqual({ time: Date.now() + 12 * 3_600_000, hour: then, night })
+      expect(now.read(night)).toEqual({
+        time: Date.now() + 12 * 3_600_000,
+        hour: then,
+        night,
+        dark: night,
+      })
     },
   )
 
@@ -46,7 +51,28 @@ describe('the clock of the sky', () => {
     const evening = fast.read(false)
     expect(evening).toMatchObject({ hour: 19, night: true })
     fast.skipHalfDay()
-    expect(fast.read(true)).toEqual({ time: evening.time + 12 * 3_600_000, hour: 7, night: false })
+    expect(fast.read(true)).toEqual({
+      time: evening.time + 12 * 3_600_000,
+      hour: 7,
+      night: false,
+      dark: false,
+    })
+  })
+
+  it('holds another time of the same day, whatever the visitor sees, and lets it go again', () => {
+    const now = clock(22)
+    now.hold(12 * 60)
+    // the page stays as light or as dark as the visitor wants it
+    expect(now.read(true)).toEqual({
+      time: new Date(2026, 5, 21, 12).getTime(),
+      hour: 12,
+      night: true,
+      dark: false,
+    })
+    now.hold(0)
+    expect(now.read(true)).toMatchObject({ time: new Date(2026, 5, 21).getTime(), dark: true })
+    now.hold(undefined)
+    expect(now.read(true)).toMatchObject({ hour: 22, dark: true })
   })
 
   it('goes on by itself only when it does not run fast', () => {
