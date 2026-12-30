@@ -5,7 +5,7 @@ import { DAY, filtered } from './colours.ts'
 import { createFace } from './face.ts'
 import { createMood, type Character, type Moment } from './moods.ts'
 import { REST } from './poses.ts'
-import { createRenderer, type Renderer } from './renderer.ts'
+import { createRenderer, type Ink, type Renderer } from './renderer.ts'
 import type { Box, Light, Point, Pose, Rig, SceneState } from './types.ts'
 
 const NO_LIGHT: Light = { from: [0, 0], power: 0, colour: [1, 1, 1] }
@@ -15,6 +15,8 @@ type Options = Character & {
   readonly above?: readonly HTMLElement[]
   /** A picture that lies flat on the painting. */
   readonly screen?: SVGGElement | undefined
+  /** Hears of every change of what the scene shows. */
+  readonly became?: (state: SceneState) => void
 }
 
 /**
@@ -25,7 +27,7 @@ export const startScene = (
   stage: HTMLElement,
   rig: Rig,
   signal: AbortSignal,
-  { above = [], screen, ...character }: Options,
+  { above = [], screen, became, ...character }: Options,
 ) => {
   const canvas = document.createElement('canvas')
   const face = createFace(rig, screen)
@@ -37,6 +39,9 @@ export const startScene = (
   let colours = DAY
   let quality: Quality = 1
   let renderer: Renderer | undefined
+  /** The ink he is to be drawn with instead of his painting, and what draws it, on a canvas of its own. */
+  let ink: Ink | undefined
+  let inked: { readonly canvas: HTMLCanvasElement; readonly renderer: Renderer } | undefined
   let box: Box = { x: 0, y: 0, width: 1, height: 1 }
   let part = box
 
@@ -45,6 +50,7 @@ export const startScene = (
     state = next
     stage.classList.toggle('ready', next === 'alive' || next === 'resting')
     stage.classList.toggle('flat', next === 'still')
+    became?.(next)
   }
   const view = (): View => ({
     box,
@@ -54,14 +60,16 @@ export const startScene = (
   const draw = () => {
     const now = view()
     face.draw(pose, now)
-    renderer?.draw(now, part, light, colours)
+    const drawn = ink ? inked?.renderer : renderer
+    drawn?.draw(now, part, light, colours)
   }
   /** Puts the drawing where it belongs, and never draws it finer than the painting itself. */
   const place = () => {
     const { clientWidth: width, clientHeight: height } = stage
     box = rig.fit(width, height, Math.max(0, ...above.map((e) => e.offsetTop + e.offsetHeight)))
     part = partOf(box, width, height)
-    for (const { style } of [canvas, face.svg]) {
+    const canvases = inked ? [canvas, inked.canvas] : [canvas]
+    for (const { style } of [...canvases, face.svg]) {
       style.left = markup`${part.x}px`
       style.top = markup`${part.y}px`
       style.width = markup`${part.width}px`
@@ -72,10 +80,12 @@ export const startScene = (
     // a resting body is drawn so rarely that it can stay sharp
     const dots = Math.min(2, devicePixelRatio || 1, finest) * (state === 'resting' ? 1 : quality)
     const [across, down] = [Math.round(part.width * dots), Math.round(part.height * dots)]
-    // a canvas that is given a size, even its own, starts anew
-    if (canvas.width !== across || canvas.height !== down) {
-      canvas.width = across
-      canvas.height = down
+    for (const sheet of canvases) {
+      // a canvas that is given a size, even its own, starts anew
+      if (sheet.width !== across || sheet.height !== down) {
+        sheet.width = across
+        sheet.height = down
+      }
     }
   }
   const standStill = () => {
@@ -85,6 +95,22 @@ export const startScene = (
       become('still')
     }
   }
+  /** Shows the painting or the lines, whichever is asked for now. False: this browser cannot draw the lines. */
+  const lay = async () => {
+    if (ink && !inked) {
+      const sheet = document.createElement('canvas')
+      const made = await createRenderer(sheet, rig, signal, ink)
+      if (!made || signal.aborted) {
+        return false
+      }
+      sheet.className = 'inked'
+      inked = { canvas: sheet, renderer: made }
+      canvas.after(sheet)
+    }
+    place()
+    draw()
+    return true
+  }
   const comeAlive = async () => {
     const made = await createRenderer(canvas, rig, signal)
     if (!made) {
@@ -92,13 +118,13 @@ export const startScene = (
     } else if (!signal.aborted) {
       renderer = made
       become(made.slow ? 'resting' : 'alive')
-      place()
-      draw()
+      await lay()
     }
   }
 
   signal.addEventListener('abort', () => {
     canvas.remove()
+    inked?.canvas.remove()
     face.svg.remove()
     become('waiting')
   })
@@ -139,6 +165,7 @@ export const startScene = (
   let asleep = false
   return {
     stage,
+    rig,
     /** One picture later. */
     live: (moment: Moment) => {
       ;({ pose, asleep } = mood.live(pose, moment))
@@ -178,6 +205,18 @@ export const startScene = (
         draw()
       }
     },
+    /**
+     * Draws him with an ink instead of his painting; `undefined`: the painting again. A scene that still waits
+     * remembers it and fetches nothing. False: this browser cannot.
+     */
+    draws: async (next: Ink | undefined) => {
+      ink = next
+      return state === 'waiting' || lay()
+    },
+    /** Draws him once more as he is: the paper under his lines has another colour. */
+    redraw: draw,
+    /** Where his painting is, and how it is bent now. */
+    view,
     pose: () => pose,
     isAsleep: () => asleep,
     /** Where a place of the painting is on the stage now, and how large the painting is there. */

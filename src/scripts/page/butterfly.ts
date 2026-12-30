@@ -11,6 +11,8 @@ const NOSE: Point = [1712, 234]
 const [HEAD_X, HEAD_Y] = HERO.head
 /** After so many milliseconds without a movement she comes to him. */
 export const LANDS = 4800
+/** Seconds until she is two thirds of the way to the pointer. */
+export const FOLLOWS = 0.26
 
 /** The butterfly follows the pointer; when that rests she sits down on his nose. */
 export const createButterfly = (fly: SVGElement, hero: Element, sloth: Scene, pointer: Pointer) => {
@@ -37,7 +39,7 @@ export const createButterfly = (fly: SVGElement, hero: Element, sloth: Scene, po
       }
       const [toX, toY] = goal()
       const [fromX, fromY] = at ?? [width * 0.1, height * 0.55]
-      const time = lands ? 0.7 : 0.26
+      const time = lands ? 0.7 : FOLLOWS
       const [x, y] = [approach(fromX, toX, step, time), approach(fromY, toY, step, time)]
       at = [x, y]
       const flutter = Math.min(1, Math.hypot(toX - x, toY - y) / 70 + (lands ? 0 : 0.4))

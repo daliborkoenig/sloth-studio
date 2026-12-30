@@ -1,7 +1,16 @@
 import type { View } from './bend.ts'
 import type { Matrix } from './colours.ts'
 import { BELLS, BEND, COLOUR, grid } from './shaders.ts'
-import type { Box, Light, Point, Rig } from './types.ts'
+import type { Box, Light, Point, Rig, Three } from './types.ts'
+
+/** Another way to colour the dots than the painting's own. The program can read `size` and `box` too. */
+export type Ink = {
+  readonly program: string
+  /** Changes the painting once, before the graphics card gets it. */
+  readonly before?: (painting: ImageBitmap) => Promise<ImageBitmap>
+  /** The colour of the paper; asked at every drawing, because the switch changes it. */
+  readonly ground: () => Three
+}
 
 /** What the browser calls a graphics card that is only the processor. */
 const NO_CARD = /swiftshader|llvmpipe|basic render/i
@@ -30,11 +39,11 @@ const connect = (canvas: HTMLCanvasElement) => {
 }
 
 /** Translates the drawing program beside the page's own work where the browser can. */
-const compile = async (gl: WebGLRenderingContext) => {
+const compile = async (gl: WebGLRenderingContext, colour: string) => {
   const program = gl.createProgram()
   for (const [kind, source] of [
     [gl.VERTEX_SHADER, BEND],
-    [gl.FRAGMENT_SHADER, COLOUR],
+    [gl.FRAGMENT_SHADER, colour],
   ] as const) {
     const shader = gl.createShader(kind)
     if (!shader) {
@@ -86,6 +95,7 @@ const prepare = async (
   painting: ImageBitmap,
   size: Point,
   signal: AbortSignal,
+  ink: Ink | undefined,
 ): Promise<Renderer | undefined> => {
   const connected = signal.aborted ? undefined : connect(canvas)
   if (!connected) {
@@ -93,7 +103,7 @@ const prepare = async (
   }
   const { gl, slow } = connected
   signal.addEventListener('abort', () => gl.getExtension('WEBGL_lose_context')?.loseContext())
-  const program = await compile(gl)
+  const program = await compile(gl, ink?.program ?? COLOUR)
   if (!program || signal.aborted) {
     return undefined
   }
@@ -106,6 +116,7 @@ const prepare = async (
     sun: at('sun'),
     tone: at('tone'),
     night: at('night'),
+    ground: at('ground'),
     bells: at('bells'),
     moves: at('moves'),
   }
@@ -118,6 +129,9 @@ const prepare = async (
       gl.uniform3f(uniform.sun, ...from, power)
       gl.uniform3f(uniform.tone, ...colour)
       gl.uniformMatrix3fv(uniform.night, false, colours.flat())
+      if (ink) {
+        gl.uniform3f(uniform.ground, ...ink.ground())
+      }
       // a shape that is not there has a reach too, or the card divides by nothing
       const bells = new Float32Array(BELLS * 4).fill(1)
       const by = new Float32Array(BELLS * 3)
@@ -141,14 +155,17 @@ const prepare = async (
  */
 export const createRenderer = async (
   canvas: HTMLCanvasElement,
-  { picture, size }: Rig,
+  { picture, size }: Pick<Rig, 'picture' | 'size'>,
   signal: AbortSignal,
+  ink?: Ink,
 ) => {
-  const painting = await fetchPainting(picture, signal)
+  const fetched = await fetchPainting(picture, signal)
+  const painting = ink?.before ? await ink.before(fetched) : fetched
   try {
-    return await prepare(canvas, painting, size, signal)
+    return await prepare(canvas, painting, size, signal, ink)
   } finally {
     // the graphics card has a copy; unpacked, the painting takes megabytes
     painting.close()
+    fetched.close()
   }
 }
