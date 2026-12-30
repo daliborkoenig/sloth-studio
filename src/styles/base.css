@@ -46,6 +46,11 @@ button {
   border-radius: var(--radius-small);
 }
 
+/* scrolled to by the keyboard, it keeps its outline inside the window */
+:is(a, button) {
+  scroll-margin-block: var(--space-200);
+}
+
 /* the first thing the keyboard reaches: over the header, away from the page's menu */
 .skip {
   position: absolute;
