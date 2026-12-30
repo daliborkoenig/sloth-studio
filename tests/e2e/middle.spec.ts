@@ -37,7 +37,7 @@ const words = (page: Page) =>
   page
     .getByRole('heading', { level: 1 })
     .or(page.getByText('nobody is rushing it'))
-    .or(page.getByRole('link', { name: "See what's coming" }))
+    .or(page.getByRole('link', { name: "See what I'm working on" }))
     .evaluateAll((all) =>
       all.map((e) => {
         const range = document.createRange()

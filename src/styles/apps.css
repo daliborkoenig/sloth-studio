@@ -1,25 +1,32 @@
 main {
+  position: relative;
+  z-index: 1;
   padding: var(--space-section) var(--space-gutter);
 }
+/* Every app has a ground of its own, so that no word stands on the forest behind the page. Its picture fills the card up
+   to its edges, and is cut towards the words at the angle of the buttons: 19 on 54 */
 .app {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  gap: var(--space-columns);
-  align-items: center;
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
 .app + .app {
   margin-top: var(--space-section);
 }
 .app:nth-child(even) {
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.72fr);
 }
 .app:nth-child(even) .pic {
   order: 2;
+  clip-path: polygon(21% 0, 100% 0, 100% 100%, 0 100%);
 }
 .pic {
   position: relative;
-  aspect-ratio: 16/9.4;
-  border-radius: var(--radius-large);
+  aspect-ratio: 16/9.6;
+  clip-path: polygon(0 0, 100% 0, 79% 100%, 0 100%);
   overflow: hidden;
   background: var(--color-picture);
 }
@@ -30,7 +37,25 @@ main {
 }
 .text {
   display: grid;
+  align-content: center;
   gap: var(--space-200);
+  padding: var(--space-400) var(--space-card) var(--space-400) 0;
+}
+.app:nth-child(even) .text {
+  padding: var(--space-400) 0 var(--space-400) var(--space-card);
+}
+/* he lies far on the right of his painting: a little to the left, or the cut takes his foot. The wall goes on beside it */
+@media (min-width: 901px) {
+  #trip {
+    inset: 0 6.5% 0 -6.5%;
+  }
+  #trip::after {
+    content: '';
+    position: absolute;
+    /* over the edge of the painting, or the forest shines through between the two */
+    inset: 0 -8% 0 calc(100% - 2px);
+    background: var(--color-wall);
+  }
 }
 .text h2 {
   font-size: var(--text-title);
@@ -106,29 +131,72 @@ main {
   opacity: 1;
   transform: none;
 }
+/* the page ends on the floor of the forest, which shows around the last app */
 footer {
-  background: var(--color-footer);
+  position: relative;
+  z-index: 1;
   color: var(--color-light);
-  padding: var(--space-250) var(--space-gutter);
 }
 .foot {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-050) var(--space-400);
+  gap: var(--space-200) var(--space-400);
   align-items: center;
-  justify-content: space-between;
+  padding: var(--space-250) var(--space-gutter);
+  background: var(--color-footer);
   font-size: var(--text-small);
 }
-.foot a {
-  padding: var(--space-150) 0;
+/* as large as in the header */
+.foot img {
+  display: block;
+  width: auto;
+  height: clamp(46px, 4.6vw, 60px);
+}
+.foot p {
+  margin-right: auto;
+}
+/* X-ray is only an outline, as everything is on the blueprint: a light shape, and a smaller one in the colour of the ground */
+.foot .tool:not(.on) {
+  --button: var(--color-light);
+  --button-hover: var(--color-light);
+  color: var(--color-light);
+}
+.foot .tool:not(.on)::after {
+  content: '';
+  position: absolute;
+  inset: 2px 11px 2px 2px;
+  z-index: -1;
+  background: var(--color-footer);
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+.foot .tool:not(.on):hover {
+  color: var(--color-dark);
+}
+.foot .tool:hover::after {
+  display: none;
 }
 @media (max-width: 900px) {
   .app,
   .app:nth-child(even) {
     grid-template-columns: minmax(0, 1fr);
   }
+  .pic,
   .app:nth-child(even) .pic {
     order: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+  }
+  .text,
+  .app:nth-child(even) .text {
+    padding: var(--space-100) var(--space-card) var(--space-300);
+  }
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-050);
+  }
+  .foot p {
+    margin-top: var(--space-100);
   }
   .chat {
     /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- as above */

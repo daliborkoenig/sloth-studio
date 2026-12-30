@@ -30,7 +30,7 @@ for (const id of ['hero', 'trip']) {
 
 // Only the sky, at moments when sun and moon stand in its open part. The forest and he have tests of their own.
 const ONLY_SKY = `
-  :is(header, h1, p, #top a, #pause, #hero, #fly) { visibility: hidden !important }
+  :is(header, h1, p, #top a, #top button, #hero, #fly) { visibility: hidden !important }
   #top > :is(:first-child, :nth-child(2)) { visibility: hidden !important }`
 
 for (const [what, sky, time] of [

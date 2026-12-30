@@ -33,7 +33,7 @@ test('the home page shows only the app that is ready, and says nothing in the co
   await expect(page.getByRole('heading', { name: 'Wandersloth' })).toBeVisible()
   expect(files.filter((name) => /chat|desk|person|portrait/.test(name))).toEqual([])
   expect(heard).toEqual([])
-  await page.getByRole('link', { name: "See what's coming" }).click()
+  await page.getByRole('link', { name: "See what I'm working on" }).click()
   await expect(page.getByRole('heading', { name: 'Wandersloth' })).toBeInViewport()
 })
 

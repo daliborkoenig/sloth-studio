@@ -2,7 +2,9 @@ import { useSyncExternalStore } from 'react'
 
 const subscribe = (changed: () => void) => {
   const observer = new MutationObserver(changed)
-  observer.observe(document.documentElement, { attributeFilter: ['class', 'data-sky'] })
+  observer.observe(document.documentElement, {
+    attributeFilter: ['class', 'data-sky', 'data-xray'],
+  })
   return () => {
     observer.disconnect()
   }

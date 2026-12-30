@@ -1,10 +1,12 @@
+body {
+  background: var(--color-picture);
+}
 .hero {
   position: relative;
   /* grows with the text of a reader who has set it very large; the space below the words is the sloth's */
-  min-height: clamp(660px, 100svh, 1120px);
+  min-height: max(660px, 100svh);
   /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the height he needs at least */
   padding-bottom: 13rem;
-  background: var(--color-picture);
   overflow: hidden;
   isolation: isolate;
 }
@@ -15,16 +17,41 @@
   background: center/cover;
   transition: opacity var(--duration-sky);
 }
-.hero .veil {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- a drawing: the mist behind the words */
-  background: radial-gradient(
-    ellipse 56% 46% at 50% 24%,
-    color-mix(in srgb, var(--color-picture) 88%, transparent) 35%,
-    transparent
-  );
+/*
+ * The forest stands behind the whole page. It is higher than the window: at the top of the page one sees its sky, and
+ * while the page is scrolled it goes up slowly, down to the plants on its floor. `woodIn` in xray/air.ts has the same
+ * measures.
+ */
+.hero {
+  --wood-width: max(106vw, calc(1.38 * 100lvh * 2040 / 1152));
+  --wood-height: calc(var(--wood-width) * 1152 / 2040);
+  --wood-left: -3vw;
+  --wood-top: -3lvh;
+}
+.hero :is(.wood, .sky) {
+  position: fixed;
+  inset: var(--wood-top) auto auto var(--wood-left);
+  width: var(--wood-width);
+  height: var(--wood-height);
+}
+/* a very wide window: larger and further up, or the words stand on the leaves */
+@media (min-aspect-ratio: 2/1) {
+  .hero {
+    --wood-width: 132.5vw;
+    --wood-top: calc(-3lvh - 0.1 * var(--wood-height));
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .hero :is(.wood, .sky) {
+    /* the scroll is its clock; Firefox wants a duration all the same */
+    animation: descend 1ms linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes descend {
+  to {
+    translate: 0 calc(103lvh - var(--wood-height) - var(--wood-top));
+  }
 }
 /* each painting is fetched when it is first shown: .dawn (or no scripts) asks for the day, .dusk for the night */
 :is(.dawn, html:not(.js)) .wood:not(.n) {
@@ -66,38 +93,35 @@ header {
   padding: var(--space-300) var(--space-gutter);
 }
 .brand {
-  text-decoration: none;
   margin-right: auto;
-  width: clamp(168px, 17vw, 236px);
-  min-height: 26px;
-}
-.brand svg {
-  width: 100%;
-  height: auto;
-}
-.brand b {
-  font-weight: var(--font-weight-heavy);
-  font-size: var(--text-name);
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-nav {
-  display: flex;
-  gap: var(--space-300);
-  padding: var(--space-050) var(--space-300);
-}
-nav a,
-nav button {
   text-decoration: none;
-  font-size: var(--text-small);
-  padding: var(--space-150) 0;
-  background: none;
-  border: 0;
 }
-nav a:hover,
-nav button:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.brand img {
+  display: block;
+  width: auto;
+  height: clamp(46px, 4.6vw, 60px);
+}
+.brand :is(.n, .lines),
+[data-sky='night'] .brand .d {
+  display: none;
+}
+[data-sky='night'] .brand .n {
+  display: block;
+}
+/* a gold line grows under a quiet link */
+.foot a {
+  padding: var(--space-150) 0;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the line, 4px high, not there yet */
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 calc(100% - 8px) / 0 4px
+    no-repeat;
+  transition: background-size 0.3s;
+}
+.foot a:hover {
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the same line, all of it */
+  background-size: 100% 4px;
 }
 .say {
   position: relative;
@@ -120,18 +144,85 @@ nav button:hover {
   margin: var(--space-100) 0 var(--space-200);
   text-wrap: balance;
 }
-.cta {
+/* every button has the shape of the stripe of his face, lying down. Its cut end reaches forward under the pointer.
+   Gold is only the main one, once on a screen; the others are quiet */
+.cta,
+.tool {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  min-height: var(--size-control-large);
-  padding: 0 var(--space-400);
-  border-radius: var(--radius-full);
-  background: var(--color-action);
-  color: var(--color-on-action);
   font-weight: var(--font-weight-heavy);
+  line-height: 1.1;
+  white-space: nowrap;
   text-decoration: none;
 }
-/* what stands in the lower corners of the first scene: the pause button, the moment asked for with ?at= */
+.cta {
+  --button: var(--color-action);
+  --button-hover: var(--color-action-hover);
+  --cut: 19px;
+  min-height: var(--size-control-large);
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the shape: round on the left, cut on the right */
+  padding: 0 42px 2px 28px;
+  color: var(--color-on-action);
+}
+.tool {
+  --button: var(--color-page);
+  --button-hover: var(--color-text);
+  --cut: 15px;
+  gap: var(--space-100);
+  min-height: var(--size-control);
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- as above */
+  padding: 0 34px 1px 18px;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+.cta::before,
+.tool::before {
+  content: '';
+  position: absolute;
+  inset: 0 8px 0 0;
+  z-index: -1;
+  background: var(--button);
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  transition:
+    background 0.2s,
+    right 0.28s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+:is(.cta, .tool):hover::before {
+  right: 0;
+  background: var(--button-hover);
+}
+:is(.cta, .tool):active::before {
+  right: 14px;
+  transition-duration: 0.08s;
+}
+.cta:focus-visible {
+  outline-color: var(--color-text);
+}
+.tool:hover {
+  color: var(--color-page);
+}
+.tool.on {
+  --button: var(--color-accent);
+  --button-hover: var(--color-accent);
+  color: var(--color-dark);
+}
+.tool svg {
+  width: 20px;
+  height: 20px;
+}
+/* small things to work the page with */
+.tools {
+  position: absolute;
+  z-index: 4;
+  right: var(--space-gutter);
+  bottom: var(--space-200);
+}
+/* what stands in the lower left corner of the first scene: the moment asked for with ?at= */
 .corner {
   position: absolute;
   z-index: 4;
@@ -139,45 +230,28 @@ nav button:hover {
   padding: var(--space-100) var(--space-200);
   font-size: var(--text-small);
 }
-#pause {
-  right: var(--space-gutter);
-  min-height: var(--size-control);
-  padding-block: 0;
-  border: 0;
-}
 .paused * {
   animation-play-state: paused !important;
 }
 .calm * {
   animation: none !important;
 }
-@media (max-width: 900px) {
-  .hero .wood {
-    background-position: 14% center;
+/* on a wide window the words stand on the calm side of the picture, the left one */
+@media (min-width: 901px) {
+  .say {
+    text-align: left;
   }
+  .say h1 {
+    max-width: 5.5em;
+  }
+}
+@media (max-width: 900px) {
   .hero {
-    min-height: clamp(700px, 100svh, 980px);
+    --wood-left: calc(-3vw + 0.14 * (106vw - var(--wood-width)));
+    min-height: max(700px, 100svh);
   }
   .say {
     /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- as above */
     padding-top: clamp(6px, 3svh, 34px);
-  }
-  header {
-    gap: var(--space-200);
-  }
-  nav {
-    gap: var(--space-200);
-    padding: var(--space-050) var(--space-200);
-  }
-}
-@media (max-width: 480px) {
-  nav a[href='#apps'] {
-    display: none;
-  }
-}
-/* where the menu no longer fits beside the name; em follows the size a reader has set for text: a window under 352px with the usual 16px, wider ones with larger text */
-@media (max-width: 22em) {
-  header {
-    flex-wrap: wrap;
   }
 }

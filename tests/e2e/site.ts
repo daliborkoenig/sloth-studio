@@ -58,13 +58,14 @@ export const fetched = (page: Page) => {
 /** Where the pointer turns into a hand in the first scene, and that is on him; `undefined` when it does so nowhere. */
 export const him = (page: Page) =>
   page.evaluate(() => {
-    const stage = document.getElementById('hero')?.getBoundingClientRect() ?? new DOMRect()
+    const hero = document.getElementById('hero')
+    const stage = hero?.getBoundingClientRect() ?? new DOMRect()
     const xs: number[] = []
     const ys: number[] = []
     for (let y = Math.max(0, stage.top); y < Math.min(innerHeight, stage.bottom); y += 4) {
       for (let x = Math.max(0, stage.left); x < Math.min(innerWidth, stage.right); x += 4) {
         const top = document.elementFromPoint(x, y)
-        if (top?.closest('[aria-hidden]') && getComputedStyle(top).cursor === 'pointer') {
+        if (top && hero?.contains(top) && getComputedStyle(top).cursor === 'pointer') {
           xs.push(x)
           ys.push(y)
         }

@@ -18,13 +18,10 @@ test('with twice as large text the menu fits and he is under the words', async (
     // the link that only the keyboard reaches waits above the page, however many lines it needs
     await expect(page.getByRole('link', { name: 'Skip to the apps' })).not.toBeInViewport()
     await expect(night(page)).toBeInViewport({ ratio: 1 })
-    const contact = await page.getByRole('link', { name: 'Contact' }).evaluate((link) => {
-      const letters = document.createRange()
-      letters.selectNodeContents(link)
-      return letters.getBoundingClientRect().right
-    })
-    expect(contact).toBeLessThan(((await night(page).boundingBox())?.x ?? 0) + 2)
-    const words = await page.getByRole('link', { name: "See what's coming" }).boundingBox()
+    const logo = await page.getByRole('link', { name: 'Sloth Studio' }).boundingBox()
+    const end = (logo?.x ?? 0) + (logo?.width ?? 0)
+    expect(end).toBeLessThan((await night(page).boundingBox())?.x ?? 0)
+    const words = await page.getByRole('link', { name: "See what I'm working on" }).boundingBox()
     const scrolled = await show('end')
     const top = (await him(page))?.top ?? -scrolled
     expect(top + scrolled).toBeGreaterThanOrEqual((words?.y ?? 0) + (words?.height ?? 0))

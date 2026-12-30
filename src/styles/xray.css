@@ -1,0 +1,598 @@
+/* X-ray: the page as its own blueprint. A drawing, so its measures are its own; its colours are roles. */
+@font-face {
+  font-family: Mynerve;
+  src: url(../assets/fonts/mynerve.woff2) format('woff2');
+  font-display: swap;
+}
+
+.xray {
+  display: none;
+}
+
+/* ---------- the page itself ---------- */
+:root[data-xray='on'] {
+  --color-page: var(--color-blueprint);
+  --color-picture: var(--color-blueprint);
+  --color-footer: var(--color-blueprint);
+  --color-card: var(--color-blueprint);
+  --color-wall: var(--color-blueprint);
+  --shadow-card: 0 0 0 1.5px var(--color-ink);
+  --color-text: var(--color-ink);
+  --color-text-soft: var(--color-ink);
+  --color-light: var(--color-ink);
+  --halo:
+    0 0 3px var(--color-blueprint), 0 0 6px var(--color-blueprint), 0 0 10px var(--color-blueprint),
+    0 0 14px var(--color-blueprint);
+}
+[data-xray='on'] :is(.wood, .sky, .glow, .when-sky),
+[data-xray='on'] :is(.brand, .mark) > :is(.d, .n) {
+  display: none;
+}
+[data-xray='on'] .brand .lines {
+  display: block;
+}
+[data-xray='on'] .say :is(h1, p) {
+  text-shadow: var(--halo);
+}
+/* the buttons are drawn: a shape in ink, and a smaller one in the colour of the paper on it */
+[data-xray='on'] :is(.cta, .tool:not(.on)) {
+  --button: var(--color-ink);
+  --button-hover: var(--color-ink);
+  color: var(--color-ink);
+}
+[data-xray='on'] :is(.cta, .tool:not(.on))::after {
+  content: '';
+  position: absolute;
+  inset: 1.6px 11px 1.6px 1.6px;
+  z-index: -1;
+  background: var(--color-blueprint);
+  border-radius: 99px 0 0 99px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  transition: right 0.28s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+[data-xray='on'] .tool:not(.on)::after {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+[data-xray='on'] :is(.cta, .tool):hover::after {
+  right: 3px;
+}
+[data-xray='on'] :is(.cta, .tool):active::after {
+  right: 17px;
+}
+/* the way back is always in reach: it stays in the corner, and "Pause" stands beside it */
+[data-xray='on'] #end {
+  position: fixed;
+  z-index: 5;
+  right: var(--space-gutter);
+  bottom: var(--space-200);
+}
+/* the button has left its place in the footer, and must not stand on the address */
+[data-xray='on'] .foot {
+  padding-right: calc(var(--space-gutter) + 13rem);
+}
+[data-xray='on'] .tools {
+  right: calc(var(--space-gutter) + 12.25rem);
+}
+[data-xray='on'] #sky svg * {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+  opacity: 1;
+}
+[data-xray='on'] #sky :is(.halo, .specks),
+[data-xray='on'][data-sky='day'] #sky .dial-moon {
+  display: none;
+}
+[data-xray='on'] #sky .near {
+  fill: var(--color-blueprint);
+}
+[data-xray='on'] .when img {
+  filter: grayscale(1);
+}
+[data-xray='on'] footer {
+  padding-top: 34px;
+  border-top: 1.5px solid color-mix(in srgb, var(--color-ink) 40%, transparent);
+}
+
+/* ---------- him, his face and the butterfly ---------- */
+[data-xray='on'] .sloth-face :is(circle, path, ellipse) {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.9;
+  vector-effect: non-scaling-stroke;
+}
+[data-xray='on'] .sloth-ball > circle:first-child,
+[data-xray='on'] .sloth-pupil circle:not(:first-child),
+[data-xray='on'] .sloth-face .sloth-inside {
+  fill: var(--color-blueprint);
+}
+[data-xray='on'] .sloth-pupil circle {
+  stroke: none;
+}
+[data-xray='on'] .sloth-pupil circle:first-child {
+  fill: var(--color-ink);
+}
+[data-xray='on'] .sloth-ball > path {
+  display: none;
+}
+[data-xray='on'] .sloth-face .sloth-bow {
+  stroke-width: 2.4;
+}
+[data-xray='on'] .sloth-letter {
+  fill: var(--color-ink);
+}
+[data-xray='on'] #fly path {
+  fill: var(--color-blueprint);
+  stroke: var(--color-ink);
+  stroke-width: 2.8;
+}
+[data-xray='on'] #fly circle {
+  display: none;
+}
+
+/* ---------- drawings ---------- */
+.draw {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.draw text {
+  font-family: var(--font-hand);
+  fill: var(--color-ink);
+  stroke: var(--color-blueprint);
+  stroke-width: 5px;
+  paint-order: stroke;
+}
+.draw .ink {
+  fill: var(--color-ink);
+  stroke: none;
+}
+.draw .faint {
+  opacity: 0.4;
+}
+.draw .disc {
+  fill: var(--color-blueprint);
+}
+.draw .live {
+  fill: var(--color-live);
+  stroke: none;
+}
+.draw .gold {
+  stroke: var(--color-live);
+}
+.draw .thin {
+  stroke-width: 1;
+}
+.draw .strong {
+  stroke-width: 3;
+}
+.draw .dashed {
+  stroke-dasharray: 7 7;
+}
+[data-xray='on'] :is(.forest-lines, .air, .wires, .ink-over) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.forest-lines,
+.air {
+  z-index: 1;
+}
+/* fainter behind the words */
+.forest-lines {
+  mask: radial-gradient(ellipse 62% 34% at 50% 20%, rgb(0 0 0 / 0.35) 55%, #000);
+}
+.wires {
+  z-index: 2;
+}
+.net {
+  stroke-width: 0.8;
+  opacity: 0.22;
+}
+.pulls {
+  stroke-width: 1.3;
+  opacity: 0.85;
+}
+.pulls ellipse {
+  stroke-dasharray: 6 6;
+}
+.ray {
+  stroke-width: 3;
+}
+.sight {
+  stroke-width: 2.2;
+  stroke-dasharray: 9 8;
+}
+.ink-over {
+  z-index: 3;
+}
+.signs path {
+  stroke-width: 2;
+}
+.ink-over .number {
+  fill: var(--color-ink);
+  stroke: var(--color-blueprint);
+  stroke-width: 2;
+}
+.ink-over .digit {
+  font-size: 18px;
+  fill: var(--color-blueprint);
+  stroke: none;
+}
+
+/* ---------- the notes ---------- */
+.notes {
+  color: var(--color-ink);
+  font-family: var(--font-hand);
+}
+.note {
+  font-size: 20px;
+  line-height: 1.22;
+  text-shadow: var(--halo);
+}
+.note b {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding-bottom: 5px;
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.05;
+  background: linear-gradient(var(--color-live), var(--color-live)) 0 100% / 100% 2.5px no-repeat;
+}
+.note sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+.note svg {
+  margin-top: 6px;
+}
+.note .as-seen {
+  float: right;
+  margin: 4px 8px 0 10px;
+}
+.one-line {
+  white-space: nowrap;
+}
+.bar {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin: 26px 10px 0 0;
+  background: color-mix(in srgb, var(--color-ink) 36%, transparent);
+}
+.bar em {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--color-live);
+}
+.bar i {
+  position: absolute;
+  bottom: 4px;
+  translate: -50% 0;
+  font-size: 17px;
+  font-style: normal;
+}
+[data-xray='on'] .notes.around {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.around .note {
+  position: absolute;
+  scale: var(--hand);
+}
+.around .left {
+  left: 28px;
+  width: var(--room-left);
+  transform-origin: 0 0;
+}
+.around .right {
+  right: 28px;
+  width: var(--room-right);
+  transform-origin: 100% 0;
+}
+/* these two in the sky they tell of, between the words and the notes on the right */
+.around :is(.n-stars, .n-sun) {
+  left: calc(var(--space-gutter) + 36rem);
+}
+.around .n-stars {
+  top: 13%;
+  rotate: -1.6deg;
+}
+.around .n-sun {
+  top: 28%;
+  rotate: 0.8deg;
+}
+.around .n-eyes {
+  top: 51%;
+  rotate: -1.2deg;
+}
+.around .n-wait {
+  top: 66%;
+  rotate: 0.8deg;
+}
+.around .n-moon {
+  top: 14%;
+  rotate: 1.3deg;
+}
+.around .n-light {
+  top: 29%;
+  rotate: -1.1deg;
+}
+.around .n-bend {
+  top: 40.5%;
+  rotate: 0.9deg;
+}
+.around .n-breath {
+  top: 62%;
+  rotate: -1.3deg;
+}
+/* where there is no room around him */
+[data-xray='on'] .notes:not(.around) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 26px 40px;
+  padding: 30px var(--space-gutter) 34px;
+  counter-reset: note;
+}
+.notes:not(.around) .note {
+  position: relative;
+  padding-left: 38px;
+}
+.notes:not(.around) [data-at] {
+  counter-increment: note;
+}
+.notes:not(.around) [data-at]::before {
+  content: counter(note);
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-blueprint);
+  text-align: center;
+  text-shadow: none;
+  line-height: 25px;
+}
+
+/* ---------- the time of the day ---------- */
+[data-xray='on'] .day {
+  display: flex;
+}
+.day {
+  position: absolute;
+  z-index: 4;
+  left: var(--space-gutter);
+  right: var(--space-gutter);
+  bottom: 76px;
+  align-items: center;
+  gap: 0 12px;
+  color: var(--color-ink);
+  font-family: var(--font-hand);
+  font-size: 20px;
+  text-shadow: var(--halo);
+}
+/* a wide window without room around him: beside the buttons, on its own piece of paper */
+@media (min-width: 700px) {
+  .hero:not(:has(~ .around)) .day {
+    right: auto;
+    bottom: 14px;
+    width: 46vw;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--color-blueprint);
+  }
+}
+.hero:has(~ .around) .day {
+  left: 28px;
+  right: auto;
+  bottom: 14px;
+  width: 236px;
+  flex-wrap: wrap;
+}
+.hero:has(~ .around) .day label {
+  flex-basis: 100%;
+  margin-bottom: -8px;
+}
+.day input {
+  flex: 1;
+  height: 46px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.day input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+.day input::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+.day input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -11.5px;
+  border: 4px solid var(--color-blueprint);
+  border-radius: 50%;
+  background: var(--color-live);
+  box-shadow: 0 0 0 2px var(--color-live);
+}
+.day input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--color-blueprint);
+  border-radius: 50%;
+  background: var(--color-live);
+  box-shadow: 0 0 0 2px var(--color-live);
+}
+
+/* ---------- the fold-out: the whole sky ---------- */
+[data-xray='on'] .fold {
+  display: grid;
+}
+.fold {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px clamp(28px, 5vw, 84px);
+  align-items: center;
+  padding: clamp(34px, 4vw, 60px) var(--space-gutter) clamp(20px, 3vw, 44px);
+  border-block: 1.5px dashed color-mix(in srgb, var(--color-ink) 50%, transparent);
+  color: var(--color-ink);
+  font-family: var(--font-hand);
+}
+.fold svg {
+  width: 100%;
+  height: auto;
+}
+.fold .above {
+  max-width: 520px;
+}
+.fold h2 {
+  margin-bottom: 6px;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.05;
+}
+.fold p {
+  max-width: 34em;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.fold p + p {
+  margin-top: 8px;
+}
+.fold text {
+  font-size: 21px;
+}
+.fold .small {
+  font-size: 18px;
+}
+.fold .name {
+  font-size: 24px;
+}
+.fold .strip {
+  fill: var(--color-ink);
+  fill-opacity: 0.2;
+}
+.fold .under {
+  stroke-width: 2;
+  stroke-dasharray: 8 7;
+  opacity: 0.75;
+}
+.grab {
+  cursor: grab;
+  touch-action: none;
+}
+.grab .reach {
+  fill: transparent;
+  stroke: none;
+}
+.dome:active .grab {
+  cursor: grabbing;
+}
+
+/* ---------- further down ---------- */
+[data-xray='on'] .app {
+  position: relative;
+  /* a note stands over it */
+  overflow: visible;
+}
+[data-xray='on'] .scribble {
+  display: block;
+}
+.scribble {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.22;
+  rotate: -0.8deg;
+}
+.over-map {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 14px);
+}
+[data-xray='on'] .name-lines {
+  display: block;
+}
+[data-xray='on'] .plate {
+  display: grid;
+}
+.plate {
+  grid-template-columns: auto auto;
+  width: fit-content;
+  margin: 0 var(--space-gutter) 14px auto;
+  border: 1.5px solid var(--color-ink);
+  font-family: var(--font-hand);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.plate div {
+  padding: 7px 14px;
+  border: 0.75px solid var(--color-ink);
+}
+.plate div:first-child {
+  grid-column: 1 / -1;
+  font-size: 24px;
+}
+.plate small {
+  display: block;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* ---------- turning: a wipe from top to bottom ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: wipe 1s cubic-bezier(0.5, 0.05, 0.4, 1) both;
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (max-width: 820px) {
+  .fold {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dome text {
+    font-size: 31px;
+    stroke-width: 8px;
+  }
+  .dome .small {
+    font-size: 27px;
+  }
+  .dome .name {
+    font-size: 34px;
+  }
+  .over-map {
+    position: static;
+  }
+  .plate {
+    width: auto;
+  }
+}

@@ -94,6 +94,7 @@ describe('a click', () => {
   })
 
   it('is offered on all of his fur', async () => {
+    await page.viewport(1366, 900)
     open()
     await scene('hero')
     // his fur is a strong orange brown, the bark is greyer; the butterfly and the words are above him
@@ -158,7 +159,7 @@ describe('asleep', () => {
     expect(rising()).toHaveLength(3)
     const box = stage().getBoundingClientRect()
     const him = around()
-    const button = page.getByRole('link', { name: "See what's coming" }).element()
+    const button = page.getByRole('link', { name: "See what I'm working on" }).element()
     for (const { z, rise } of rising()) {
       rise.pause()
       const { delay = 0, duration } = rise.effect?.getTiming() ?? {}

@@ -116,7 +116,8 @@
         "files": [
           "src/styles/tokens.css",
           "src/styles/sky.css",
-          "src/styles/sloth.css"
+          "src/styles/sloth.css",
+          "src/styles/xray.css"
         ],
         "rules": {
           "scale-unlimited/declaration-strict-value": null

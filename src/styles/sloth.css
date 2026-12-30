@@ -29,6 +29,14 @@
   opacity: 0;
   transition: opacity 0.5s;
 }
+/* the painting, or on the blueprint the lines */
+.stage .inked,
+[data-xray='on'] .stage canvas:not(.inked) {
+  display: none;
+}
+[data-xray='on'] .stage .inked {
+  display: block;
+}
 .stage.ready canvas,
 .stage.ready .sloth-face {
   opacity: 1;
@@ -110,12 +118,19 @@
 #desk .still {
   object-position: 50% 100%;
 }
+/* `fit` in sloth/rigs.ts, without scripts: `--under` is where the words end. On a wide window the title has two lines */
 #hero .still {
-  --s: clamp(100cqw, (75cqh - 170px) * 7.363, 470cqw);
-  inset: calc(max(100cqh - 28px - var(--s) * 0.1358, 25cqh + 142px) - var(--s) * 0.0042) auto auto
+  --under: calc(25cqh + 142px);
+  --s: clamp(100cqw, (100cqh - var(--under) - 28px) * 7.363, 470cqw);
+  inset: calc(max(100cqh - 28px - var(--s) * 0.1358, var(--under)) - var(--s) * 0.0042) auto auto
     calc(50% - var(--s) / 2);
   width: var(--s);
   height: auto;
+}
+@media (min-width: 901px) {
+  #hero .still {
+    --under: calc(25cqh + 142px + var(--text-display));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   #fly {

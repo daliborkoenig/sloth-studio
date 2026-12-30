@@ -7,7 +7,7 @@ const meta = preview.meta({
   title: 'Components/Day and night switch',
   decorators: [onPicture],
   render: () => (
-    <nav className="pill" style={{ position: 'absolute', margin: 'var(--space-200)' }}>
+    <nav style={{ position: 'absolute', margin: 'var(--space-200)' }}>
       <SkySwitch onToggle={toggleSky} />
     </nav>
   ),

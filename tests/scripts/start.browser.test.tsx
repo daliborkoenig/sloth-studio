@@ -126,8 +126,8 @@ describe('the buttons', () => {
 
   it('shows the switch by night from the first moment, before the scripts have started', async () => {
     open('?sky=night')
-    const knob = night.element().querySelector('i')
-    expect(knob && getComputedStyle(knob).transform).toMatch(/^matrix/)
+    const [air] = night.element().querySelectorAll('rect')
+    expect(air && getComputedStyle(air).fill).toBe('rgb(22, 48, 79)')
     await scene('hero') // React is not ended in the middle of its start
   })
 })
@@ -140,11 +140,9 @@ it('brings the night by itself when the clock runs fast', async () => {
   await expect.element(night).toBeChecked()
 })
 
-it('his eyes and the eyes in the name follow the pointer', async () => {
+it('his eyes follow the pointer', async () => {
   open()
   const him = await scene('hero')
-  const name = page.getByRole('link', { name: 'Sloth Studio' }).element()
-  await vi.waitUntil(() => name.querySelector('circle'), 5000)
   const point = (clientX: number) => {
     window.dispatchEvent(new PointerEvent('pointermove', { clientX, clientY: 400 }))
     live(1000)
@@ -155,14 +153,12 @@ it('his eyes and the eyes in the name follow the pointer', async () => {
     const open = seen.filter(({ width }) => width > 0)
     return open.reduce((sum, { x }) => sum + x, 0) / open.length
   }
-  for (const eyes of [him, name]) {
-    point(5)
-    const left = await vi.waitUntil(() => gaze(eyes) || undefined)
-    point(1360)
-    await vi.waitFor(() => {
-      expect(gaze(eyes)).toBeGreaterThan(left + 0.5)
-    })
-  }
+  point(5)
+  const left = await vi.waitUntil(() => gaze(him) || undefined)
+  point(1360)
+  await vi.waitFor(() => {
+    expect(gaze(him)).toBeGreaterThan(left + 0.5)
+  })
 })
 
 it('the butterfly follows the pointer, and when that rests she sits down on his nose', async () => {
@@ -187,23 +183,6 @@ it('the butterfly follows the pointer, and when that rests she sits down on his 
   const { x, y, width, height } = him?.getBoundingClientRect() ?? new DOMRect()
   expect(away(x + width * 0.27, y + height * 0.43)).toBeLessThan(40)
   expect(flap()).toBeGreaterThan(flying * 2)
-})
-
-it('the eyes in the name close when he sleeps, and open with the next movement', async () => {
-  open()
-  await scene('hero')
-  const name = page.getByRole('link', { name: 'Sloth Studio' }).element()
-  await vi.waitUntil(() => name.querySelector('circle'), 5000)
-  /** The lines of closed eyes that can be seen. */
-  const closed = () =>
-    [...name.querySelectorAll('path[fill=none]')].filter((e) => e.getBoundingClientRect().width > 0)
-  live(3000)
-  expect(closed()).toHaveLength(0)
-  live(12_000)
-  expect(closed()).toHaveLength(2)
-  window.dispatchEvent(new PointerEvent('pointermove', { clientX: 200, clientY: 300 }))
-  live(1500)
-  expect(closed()).toHaveLength(0)
 })
 
 describe('an app moved out of the template', () => {

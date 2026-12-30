@@ -1,5 +1,4 @@
 import { find } from './find.ts'
-import { createLogo } from './logo.ts'
 import { clamp } from './numbers.ts'
 import { createButterfly, LANDS } from './page/butterfly.ts'
 import { createChat } from './page/chat.ts'
@@ -13,6 +12,7 @@ import { POSES, STILL } from './sloth/poses.ts'
 import { CHAT, DESK, HERO, TRIP } from './sloth/rigs.ts'
 import { startScene } from './sloth/scene.ts'
 import type { Point } from './sloth/types.ts'
+import { createTurn } from './xray/turn.ts'
 
 /** Between his eyes, in the painting of the first scene: from there he looks at things. */
 const EYES: Point = [1710, 248]
@@ -80,20 +80,36 @@ const connect = (signal: AbortSignal) => {
   signal.addEventListener('abort', () => {
     root.classList.remove('calm')
   })
-  const logo = createLogo(find(hero, '.brand', HTMLElement), signal)
   find(hero, '.glow', HTMLElement).innerHTML = fireflies()
 
   const pointer = watchPointer(signal)
+  const turn = createTurn(
+    () => ({
+      hero,
+      sloth,
+      others: apps.scenes,
+      fly: () => (calm ? undefined : butterfly.at()),
+      aim,
+      sky,
+      signal,
+    }),
+    signal,
+    calm,
+  )
+  /** What he looks at, on the first scene: at the pointer, and when that rests at the butterfly. */
+  const aim = (rest: number): Point | undefined => {
+    const mouse = rest < LANDS ? pointer.at() : undefined
+    const { left, top } = hero.getBoundingClientRect()
+    return mouse ? [mouse[0] - left, mouse[1] - top] : butterfly.at()
+  }
   const sloth = startScene(heroStage, HERO, signal, {
     above: [find(hero, 'header', HTMLElement), find(hero, '.say', HTMLElement)],
     sleeps: true,
-    // at the pointer, and when that rests at the butterfly
+    became: turn.became,
     looksAt: (now) => {
-      const { left, top, width, height } = hero.getBoundingClientRect()
-      const mouse = pointer.rest(now) < LANDS ? pointer.at() : undefined
-      const goal = mouse ? [mouse[0] - left, mouse[1] - top] : butterfly.at()
+      const { width, height } = hero.getBoundingClientRect()
       const eyes = sloth.point(EYES)
-      const [x = eyes.x, y = eyes.y] = goal ?? []
+      const [x = eyes.x, y = eyes.y] = aim(pointer.rest(now)) ?? []
       return [
         clamp((x - eyes.x) / (width * 0.26), -1, 1),
         clamp((y - eyes.y) / (height * 0.34), -1, 1),
@@ -117,7 +133,7 @@ const connect = (signal: AbortSignal) => {
     for (const scene of scenes) {
       scene.hold(held ?? STILL)
     }
-    return { toggleSky: sky.toggle, togglePause: () => {} }
+    return { toggleSky: sky.toggle, toggleXray: turn.toggle, togglePause: () => {} }
   }
 
   const forest = createForest(hero, sloth)
@@ -127,8 +143,9 @@ const connect = (signal: AbortSignal) => {
     butterfly.part,
     forest.part,
     ...apps.parts,
-    logo.follow(pointer, sloth.isAsleep),
     ...sky.parts,
+    // last: it draws what the others have moved
+    { stage: root, live: turn.live },
   ]
   const loop = startLoop({
     parts,
@@ -141,11 +158,11 @@ const connect = (signal: AbortSignal) => {
       }
     },
   })
-  return { toggleSky: sky.toggle, togglePause: loop.toggle }
+  return { toggleSky: sky.toggle, toggleXray: turn.toggle, togglePause: loop.toggle }
 }
 
 /**
- * Starts everything on the page that moves. What it returns: what the two buttons do, and a way to end it all.
+ * Starts everything on the page that moves. What it returns: what the buttons do, and a way to end it all.
  * A start that fails half-way ends what it had begun before it reports the failure.
  */
 export const start = () => {

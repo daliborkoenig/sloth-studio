@@ -9,7 +9,7 @@ import { between } from './head.ts'
 
 // fades take real time, which the stopped clock does not have
 const still = document.createElement('style')
-still.textContent = '* { transition: none !important }'
+still.textContent = '*, ::before, ::after { transition: none !important }'
 document.head.append(still)
 
 let end = () => {}

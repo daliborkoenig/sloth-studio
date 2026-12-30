@@ -32,7 +32,12 @@ export const Wandersloth = () => (
       Your trips on a map, made from the photos already on your phone. Pick the dates and it works
       out the places.
     </p>
-    <p>No account, and your photos stay with you.</p>
+    <p>
+      No account, and your photos stay with you.{' '}
+      <a href="/wandersloth/privacy/" aria-label="Wandersloth's privacy policy">
+        Privacy policy
+      </a>
+    </p>
   </AppSection>
 )
 

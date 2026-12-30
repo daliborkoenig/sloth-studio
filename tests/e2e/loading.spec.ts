@@ -140,5 +140,5 @@ test('back to day the night painting fades out and is not taken away', async ({ 
       .map(({ effect }) => effect instanceof KeyframeEffect && effect.target)
       .filter((e) => e && getComputedStyle(e).backgroundImage.includes('/night-')).length
   })
-  expect(fading).toBe(2) // in the first scene and in the one further down
+  expect(fading).toBe(2) // behind the page, and in the scene further down
 })

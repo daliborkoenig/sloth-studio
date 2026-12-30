@@ -1,9 +1,20 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import heroStill from '../assets/toon/hero-still.webp'
 import { start } from '../scripts/start.ts'
 import { Header } from './Header.tsx'
 import { SlothScene } from './SlothScene.tsx'
 import { useRootState } from './useRootState.ts'
+
+/** Turns the page into its own blueprint and back. */
+export const XrayButton = ({ onToggle }: { onToggle: () => void }) => {
+  const isOn = useRootState((root) => root.dataset.xray === 'on')
+  return (
+    <button className={isOn ? 'tool on' : 'tool'} type="button" onClick={onToggle}>
+      {isOn ? 'Back to the page' : 'How this page works'}
+    </button>
+  )
+}
 
 export const PauseButton = ({ onToggle }: { onToggle: () => void }) => {
   const paused = useRootState((root) => root.classList.contains('paused'))
@@ -13,8 +24,23 @@ export const PauseButton = ({ onToggle }: { onToggle: () => void }) => {
     return null
   }
   return (
-    <button id="pause" className="pill corner" type="button" onClick={onToggle}>
-      {paused ? 'Play animation' : 'Pause animation'}
+    <button
+      id="pause"
+      className="tool"
+      type="button"
+      aria-label={paused ? 'Play animation' : 'Pause animation'}
+      onClick={onToggle}
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path
+          d={
+            paused
+              ? 'M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5Z'
+              : 'M6 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z'
+          }
+        />
+      </svg>
+      Animation
     </button>
   )
 }
@@ -40,7 +66,6 @@ const Sky = () => (
         <path d="M.5 0A.5 .5 0 0 1 .5 1A.5 .5 0 0 1 .5 0Z" />
       </clipPath>
     </svg>
-    <div className="veil" />
     <div className="glow" aria-hidden="true" />
   </>
 )
@@ -73,6 +98,10 @@ const Butterfly = () => (
  */
 export const Hero = () => {
   const page = useRef<ReturnType<typeof start>>(null)
+  // no X-ray until he is drawn, and none where he cannot be or where there is no room for it
+  const isOffered = useRootState((root) => root.dataset.xray !== undefined)
+  // the end of the page is written by the build, and React does not take it over
+  const end = isOffered ? document.getElementById('end') : null
   useEffect(() => {
     try {
       page.current = start()
@@ -94,12 +123,15 @@ export const Hero = () => {
         <h1>Small apps, made slowly.</h1>
         <p>The first one is on its way, and nobody is rushing it.</p>
         <a className="cta" href="#apps">
-          See what&apos;s coming
+          See what I&apos;m working on
         </a>
       </div>
       <SlothScene id="hero" still={heroStill} />
-      <PauseButton onToggle={() => page.current?.togglePause()} />
+      <div className="tools">
+        <PauseButton onToggle={() => page.current?.togglePause()} />
+      </div>
       <Butterfly />
+      {end && createPortal(<XrayButton onToggle={() => page.current?.toggleXray()} />, end)}
     </>
   )
 }

@@ -25,7 +25,9 @@ describe('the finished HTML of the home page', () => {
 
   it('says what holds until the scripts have started: day, and moving', () => {
     expect(shown).toContain('aria-checked="false"')
-    expect(shown).toContain('>Pause animation</button>')
+    expect(shown).toContain('aria-label="Pause animation"')
+    // there is no blueprint before he is drawn
+    expect(shown).not.toContain('How this page works')
   })
 
   it('refuses a frame without the place for the page', () => {

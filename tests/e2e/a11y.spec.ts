@@ -28,12 +28,12 @@ test('the keyboard reaches everything, in order and visibly, and works it', asyn
   for (const name of [
     'Skip to the apps',
     'Sloth Studio',
-    'Apps',
-    'Contact',
     'Night',
-    "See what's coming",
+    "See what I'm working on",
     'Pause animation',
+    "Wandersloth's privacy policy",
     'privacy@slothstudio.app',
+    'How this page works',
   ]) {
     await page.keyboard.press('Tab')
     await expect(focused).toHaveAccessibleName(name)
@@ -42,8 +42,11 @@ test('the keyboard reaches everything, in order and visibly, and works it', asyn
     await expect(focused).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)')
   }
   await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Enter')
   await expect(focused).toHaveAccessibleName('Play animation')
+  // back over the main button to the switch
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Space')
@@ -56,7 +59,7 @@ test('the first link leads past the menu to the apps', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeInViewport()
   await page.keyboard.press('Tab')
-  await expect(page.locator(':focus')).toHaveAccessibleName('privacy@slothstudio.app')
+  await expect(page.locator(':focus')).toHaveAccessibleName("Wandersloth's privacy policy")
 })
 
 test('when less motion is asked for nothing moves and there is nothing to pause', async ({
@@ -66,7 +69,7 @@ test('when less motion is asked for nothing moves and there is nothing to pause'
   await open(page, '/?sky=night')
   await scene(page, 'hero')
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('button')).toHaveCount(0)
+  await expect(page.getByRole('button')).toHaveText(['How this page works'])
   // what fades in at the start has arrived
   const moving = () => page.evaluate(() => document.getAnimations().length)
   await expect.poll(moving).toBe(0)

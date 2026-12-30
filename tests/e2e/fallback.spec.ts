@@ -75,7 +75,7 @@ test.describe('with scripts switched off', () => {
     expect((await arrived).ok()).toBe(true)
     await plain(page)
     const picture = await page.locator('#hero img').boundingBox()
-    const button = await page.getByRole('link', { name: "See what's coming" }).boundingBox()
+    const button = await page.getByRole('link', { name: "See what I'm working on" }).boundingBox()
     // his hair begins 16 rows down in a picture of 688
     const hair = (picture?.y ?? 0) + ((picture?.height ?? 0) * 16) / 688
     expect(hair).toBeGreaterThanOrEqual((button?.y ?? 0) + (button?.height ?? 0))

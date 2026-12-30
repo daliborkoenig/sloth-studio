@@ -74,7 +74,7 @@ night, and the page never pauses itself.
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `src/*.html`      | The pages; `src/wandersloth/privacy/` is Wandersloth's policy                                                          |
 | `src/components/` | The home page in React                                                                                                 |
-| `src/scripts/`    | The sloth, the sky, the eyes in the name, and what starts them                                                         |
+| `src/scripts/`    | The sloth, the sky, the page as its own blueprint (`xray/`), and what starts them                                      |
 | `src/styles/`     | The style sheets; `home.css` and `policy.css` put them together                                                        |
 | `src/assets/`     | Paintings, brand files, the font                                                                                       |
 | `stories/`        | What Storybook shows: the components and the design tokens, and what these files share                                 |
