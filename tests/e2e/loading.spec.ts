@@ -2,50 +2,79 @@ import { gzipSync } from 'node:zlib'
 import { expect, test, type Response } from '@playwright/test'
 import { differ, EVENING, fetched, night, NOON, open, read, scene, until } from './site.ts'
 
-for (const [sky, time, here, notHere, most] of [
-  ['day', NOON, 'day.webp', 'night.webp', 600],
-  ['night', EVENING, 'night.webp', 'day.webp', 650],
-] as const) {
-  test(`by ${sky} the first visit fetches only what is seen, at most ${String(most)} KB`, async ({
-    page,
-    baseURL,
-  }) => {
-    const files = fetched(page)
-    const asked: string[] = []
-    page.on('request', (request) => asked.push(new URL(request.url()).origin))
-    const answers: Response[] = []
-    page.on('response', (response) => answers.push(response))
-    await open(page, `/?sky=${sky}`, time)
-    await scene(page, 'hero')
-    await page.waitForLoadState('networkidle')
-    expect(files).toEqual(expect.arrayContaining(['hero.webp', here]))
-    expect(files).not.toContain(notHere)
-    expect(files.filter((name) => /still|trip/.test(name))).toEqual([])
-    expect(files.includes('star-places.js')).toBe(sky === 'night')
-    expect(asked.filter((origin) => origin !== baseURL && origin !== 'null')).toEqual([])
-    // text travels packed
-    const sizes = await Promise.all(
-      answers.map(async (answer) => {
-        const body = await answer.body()
-        return /\.(?:webp|woff2)$/.test(answer.url()) ? body.length : gzipSync(body).length
-      }),
-    )
-    expect(sizes.reduce((sum, size) => sum + size, 0) / 1024).toBeLessThan(most)
-  })
+for (const place of ['bay', 'waterfall', 'river']) {
+  for (const [sky, time, here, notHere, most] of [
+    ['day', NOON, 'day', 'night', 600],
+    ['night', EVENING, 'night', 'day', 650],
+  ] as const) {
+    test(`${place}: by ${sky} the first visit fetches only what is seen, at most ${String(most)} KB`, async ({
+      page,
+      baseURL,
+    }) => {
+      const files = fetched(page)
+      const asked: string[] = []
+      page.on('request', (request) => asked.push(new URL(request.url()).origin))
+      // each address once: the site lets a browser use a file again, this test's server makes it ask every time
+      const answers = new Map<string, Response>()
+      page.on('response', (response) => {
+        if (!answers.has(response.url())) {
+          answers.set(response.url(), response)
+        }
+      })
+      await open(page, `/?sky=${sky}&scene=${place}`, time)
+      await scene(page, 'hero')
+      await page.waitForLoadState('networkidle')
+      expect(files).toEqual(expect.arrayContaining(['hero.webp', `${place}-${here}.webp`]))
+      expect(files).not.toContain(`${place}-${notHere}.webp`)
+      // neither the evening nor another place
+      const others = /evening|bay|waterfall|river/g
+      expect(new Set(files.flatMap((name) => name.match(others) ?? []))).toEqual(new Set([place]))
+      expect(files.filter((name) => /still|trip/.test(name))).toEqual([])
+      expect(files.includes('star-places.js')).toBe(sky === 'night')
+      expect(asked.filter((origin) => origin !== baseURL && origin !== 'null')).toEqual([])
+      // text travels packed
+      const sizes = await Promise.all(
+        [...answers.values()].map(async (answer) => {
+          const body = await answer.body()
+          return /\.(?:webp|woff2)$/.test(answer.url()) ? body.length : gzipSync(body).length
+        }),
+      )
+      expect(sizes.reduce((sum, size) => sum + size, 0) / 1024).toBeLessThan(most)
+    })
+  }
 }
 
-test('a low sun lets some of the night painting through, and it is fetched then', async ({
-  page,
-}) => {
+test('a low sun brings the evening, which is fetched then', async ({ page }) => {
   const files = fetched(page)
   await open(page, '/?sky=day', '2026-06-21T06:20Z')
   await scene(page, 'hero')
-  await expect.poll(() => files).toEqual(expect.arrayContaining(['day.webp', 'night.webp']))
+  await expect
+    .poll(() => files)
+    .toEqual(expect.arrayContaining(['bay-day.webp', 'bay-evening.webp']))
+})
+
+test('a page that opens while the sun sets asks only for the evening', async ({ page }) => {
+  const files = fetched(page)
+  await open(page, '/', '2026-06-21T18:05Z')
+  await scene(page, 'hero')
+  await page.waitForLoadState('networkidle')
+  expect(files).toContain('bay-evening.webp')
+  expect(files).not.toContain('bay-day.webp')
+  expect(files).not.toContain('bay-night.webp')
+})
+
+test('one visit after the other shows every scene', async ({ page }) => {
+  const seen = new Set<string | null>()
+  await expect(async () => {
+    await page.goto('/')
+    seen.add(await page.locator('html').getAttribute('data-scene'))
+    expect(seen).toEqual(new Set(['bay', 'waterfall', 'river']))
+  }).toPass({ intervals: [0], timeout: 20_000 })
 })
 
 for (const [from, painting] of [
-  ['day', 'night.webp'],
-  ['night', 'day.webp'],
+  ['day', 'bay-night.webp'],
+  ['night', 'bay-day.webp'],
 ] as const) {
   test(`opened by ${from}: the forest stays until the other painting is there, also after a failure`, async ({
     page,
@@ -128,7 +157,7 @@ test('back to day the night painting fades out and is not taken away', async ({ 
     page.evaluate(() =>
       [...document.querySelectorAll('*')]
         .map((e) => getComputedStyle(e))
-        .filter((style) => style.backgroundImage.includes('/night-'))
+        .filter((style) => style.backgroundImage.includes('/bay-night-'))
         .map((style) => style.opacity),
     )
   await expect.poll(nights).toEqual(['1', '1'])
@@ -138,7 +167,7 @@ test('back to day the night painting fades out and is not taken away', async ({ 
       .getAnimations()
       .filter((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity')
       .map(({ effect }) => effect instanceof KeyframeEffect && effect.target)
-      .filter((e) => e && getComputedStyle(e).backgroundImage.includes('/night-')).length
+      .filter((e) => e && getComputedStyle(e).backgroundImage.includes('/bay-night-')).length
   })
   expect(fading).toBe(2) // behind the page, and in the scene further down
 })

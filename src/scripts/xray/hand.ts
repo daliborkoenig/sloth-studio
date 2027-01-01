@@ -1,5 +1,6 @@
 // What a hand draws on the blueprint: lines, arrows and words, always the same ones in the same place.
 import { markup } from '../markup.ts'
+import { noise } from '../numbers.ts'
 import type { Point } from '../sloth/types.ts'
 
 export const DEGREE = Math.PI / 180
@@ -14,12 +15,6 @@ const written = ([x, y]: Point) => markup`${tenth(x)} ${tenth(y)}`
 
 /** A line through some points, as an SVG path. */
 export const through = (points: readonly Point[]) => `M${points.map(written).join('L')}`
-
-/** Between -0.5 and 0.5, and for one seed always the same. */
-export const noise = (seed: number) => {
-  const value = Math.sin(seed * 127.1 + 3.7) * 43_758.5453
-  return value - Math.floor(value) - 0.5
-}
 
 /** A line with a little bow, and never quite where a ruler would put it. */
 export const stroke = ([x1, y1]: Point, [x2, y2]: Point, seed: number, bow = 0.16) => {

@@ -1,8 +1,9 @@
 // The drawings that move with him: his net, his pulls, his breath, and the light that falls on him.
 import { markup } from '../markup.ts'
+import { noise } from '../numbers.ts'
 import { placeOf, type View } from '../sloth/bend.ts'
 import type { Light, Point, Pose, Rig } from '../sloth/types.ts'
-import { arrow, noise, steps, through } from './hand.ts'
+import { arrow, steps, through } from './hand.ts'
 
 const ACROSS = steps(1430, 2370, 47)
 const DOWN = steps(-30, 580, 47)

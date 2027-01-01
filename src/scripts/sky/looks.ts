@@ -2,43 +2,59 @@
 import { markup } from '../markup.ts'
 import { clamp, snap } from '../numbers.ts'
 import type { Light } from '../sloth/types.ts'
-import type { Seen } from './astronomy.ts'
+import { rise, type Seen } from './astronomy.ts'
 
 const NONE = '#0000'
+const DEGREE = Math.PI / 180
 
 const part = (value: number) => clamp(value, 0, 1)
 
 const rgb = (red: number, green: number, blue: number, alpha: number) =>
   markup`rgb(${Math.round(red)} ${Math.round(green)} ${Math.round(blue)}/${snap(part(alpha), 0.02)})`
 
-/** How dark the painted forest gets while the sun is low. */
-export const dusk = ({ sun }: Seen) => snap(0.3 * part(1 - sun.height / 10), 0.02)
+/** How much of the evening's painting shows: all of it under 4 degrees (`openSky` has them too), nothing over 13. */
+export const eveningShare = ({ sun }: Seen) => snap(part((13 - sun.height) / 9), 0.02)
+
+/** Its light fades in so many steps, over so many degrees from the edge of its shadow. */
+const [STEPS, FADE] = [8, 10]
+
+/**
+ * The lit part of the moon in a square of 1 by 1, on the right, as shapes that lie on each other: every one begins a little
+ * further from the shadow, and together they make its edge soft. Its cusps stay sharp, and its round edge too.
+ */
+export const litPart = ({ apart }: Seen) => {
+  const angle = Math.acos(apart) / DEGREE
+  return Array.from({ length: STEPS }, (_, i) => {
+    // a thin crescent has less room for it
+    const edge = Math.cos((angle - (i / STEPS - 0.5) * Math.min(FADE, angle * 0.7)) * DEGREE)
+    const shape = markup`M.5 0A.5 .5 0 0 1 .5 1A${Math.abs(edge) / 2} .5 0 0 ${edge < 0 ? 1 : 0} .5 0Z`
+    return markup`<path d="${shape}" opacity="${1 / (STEPS - i)}"/>`
+  }).join('')
+}
 
 /** Sun and moon, as sky.css reads them. */
-export const bodies = ({ sun, moon, lit, moonTurn, moonSize }: Seen) => ({
+export const bodies = ({ sun, moon, lit, grows, moonTurn, moonSize }: Seen) => ({
   '--sx': snap(sun.x),
-  '--sy': snap(sun.y),
-  '--sh': Math.round(48 - 30 * part(1 - sun.height / 10)),
-  '--sd': snap(Math.max(0, 33 - sun.y) * 0.5647, 0.5),
+  '--sy': snap(rise(sun.height), 0.002),
+  '--sh': Math.round(46 - 24 * part(1 - sun.height / 12)),
   '--mx': snap(moon.x),
-  '--my': snap(moon.y),
-  '--md': snap(Math.max(0, 34 - moon.y) * 0.5647, 0.5),
+  '--my': snap(rise(moon.height), 0.002),
   '--r': markup`${Math.round(moonTurn)}deg`,
   '--k': snap(moonSize, 0.005),
   '--low': snap(part(1 - moon.height / 12) * 0.7),
   '--lit': snap(0.25 + 0.75 * lit),
-  '--es': snap(0.05 + 0.16 * (1 - lit), 0.01),
+  '--face': grows ? '0deg' : '180deg',
   '--so': snap(moon.height > 0 ? 1 - 0.75 * lit : 1),
 })
 
 /** The colours of the horizon and of the mist by night. */
 export const nightAir = ({ moon, lit }: Seen) => {
   const shine = moon.height > 0 ? lit : 0
-  const before = moon.ahead && moon.height < 40
+  const before = moon.height < 40
   return {
-    '--n': 0,
     '--hz': NONE,
-    '--cool': 0,
+    '--blue': 0,
+    cloud: rgb(62 + 40 * shine, 74 + 42 * shine, 98 + 44 * shine, 1),
     '--lx': snap(moon.x, 0.5),
     '--mc': before ? rgb(190, 211, 232, shine * (0.3 + 0.4 * part(moon.height / 25))) : NONE,
     '--mf': rgb(170, 195, 225, shine * (before ? 0.08 : 0.2)),
@@ -50,14 +66,12 @@ export const dayAir = (seen: Seen) => {
   const { sun } = seen
   const low = part(1 - sun.height / 20)
   return {
-    '--n': dusk(seen),
-    '--hz': sun.ahead
-      ? rgb(255, 172, 118, 0.85 * low)
-      : rgb(238, 150, 178, 0.75 * part(1 - sun.height / 12)),
-    '--cool': snap(sun.ahead ? 0.7 * part((sun.height - 22) / 30) : 0.7, 0.02),
+    '--hz': rgb(255, 172, 118, 0.85 * low),
+    '--blue': snap(0.25 + 0.6 * part(sun.height / 18), 0.02),
+    cloud: rgb(255, 255 - 62 * low, 255 - 96 * low, 1),
     '--lx': snap(sun.x, 0.5),
-    '--mc': sun.ahead ? rgb(255, 250 - 105 * low, 236 - 130 * low, 0.28 + 0.52 * low) : NONE,
-    '--mf': sun.ahead ? NONE : rgb(255, 236 - 70 * low, 214 - 110 * low, 0.16 + 0.2 * low),
+    '--mc': rgb(255, 250 - 105 * low, 236 - 130 * low, 0.7 * low),
+    '--mf': NONE,
   }
 }
 

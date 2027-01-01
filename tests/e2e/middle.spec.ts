@@ -98,31 +98,59 @@ test('no word touches him, not even at his highest', async ({ page }) => {
 for (const [when, sky, time] of [
   ['in the morning', 'day', '2026-06-21T07:30Z'],
   ['at noon', 'day', NOON],
+  ['at dawn', 'day', '2026-03-20T05:50Z'],
+  ['at the last light', 'day', '2026-03-20T18:25Z'],
   ['by night', 'night', '2026-06-29T20:30Z'],
+  ['with the full moon behind the title', 'night', '2027-02-19T19:10Z'],
+  ['with the full moon behind the sentence', 'night', '2027-02-20T18:40Z'],
 ] as const) {
-  test(`the words can be read on the picture ${when}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await open(page, `/?sky=${sky}`, time)
-    await page.waitForLoadState('networkidle')
-    await inEverySize(page, async () => {
-      const [title, text] = await words(page)
-      for (const [word, least] of [
-        [title, 3], // large text
-        [text, 4.5],
-      ] as const) {
-        // the ground with the shadow of the letters, but without the letters
-        const style = 'h1, p { color: transparent !important }'
-        const colours = await read(page, await page.screenshot({ clip: word?.clip, style }))
-        // one dot in two hundred may be darker, and one lighter: a star is not a ground
-        const grounds = colours.map(luminance).sort((a, b) => a - b)
-        for (const share of [0.005, 0.995]) {
-          const ground = grounds[Math.floor(grounds.length * share)] ?? 0
-          expect(contrast(luminance(word?.colour ?? []), ground)).toBeGreaterThanOrEqual(least)
+  for (const place of ['bay', 'waterfall', 'river']) {
+    test(`${place}: the words can be read on the picture ${when}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await open(page, `/?sky=${sky}&scene=${place}`, time)
+      await page.waitForLoadState('networkidle')
+      await inEverySize(page, async () => {
+        // the moon fades when it comes behind the words
+        await page.evaluate(() =>
+          Promise.all(document.getAnimations().map((fade) => fade.finished)),
+        )
+        const [title, text] = await words(page)
+        for (const [word, least] of [
+          [title, 3], // large text
+          [text, 4.5],
+        ] as const) {
+          // the ground with the shadow of the letters, but without the letters
+          const style = 'h1, p { color: transparent !important }'
+          const colours = await read(page, await page.screenshot({ clip: word?.clip, style }))
+          // one dot in two hundred may be darker, and one lighter: a star is not a ground
+          const grounds = colours.map(luminance).sort((a, b) => a - b)
+          for (const share of [0.005, 0.995]) {
+            const ground = grounds[Math.floor(grounds.length * share)] ?? 0
+            expect(contrast(luminance(word?.colour ?? []), ground)).toBeGreaterThanOrEqual(least)
+          }
         }
-      }
+      })
     })
-  })
+  }
 }
+
+test.describe('in Zagreb', () => {
+  test.use({ timezoneId: 'Europe/Zagreb' })
+
+  test('the logo can be seen when the full moon passes behind it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await open(page, '/?sky=night', '2026-12-23T19:45Z')
+    await scene(page, 'hero')
+    await page.waitForLoadState('networkidle')
+    const logo = page.getByRole('link', { name: 'Sloth Studio' }).first()
+    const clip = (await logo.boundingBox()) ?? undefined
+    // the ground behind its white letters
+    const style = 'header a { visibility: hidden !important }'
+    const grounds = (await read(page, await page.screenshot({ clip, style }))).map(luminance)
+    expect(contrast(1, Math.max(...grounds))).toBeGreaterThan(4.5)
+  })
+})
 
 test.describe('with a finger', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })

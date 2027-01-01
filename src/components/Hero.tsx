@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import heroStill from '../assets/toon/hero-still.webp'
 import { start } from '../scripts/start.ts'
@@ -45,6 +45,29 @@ export const PauseButton = ({ onToggle }: { onToggle: () => void }) => {
   )
 }
 
+/** From where on it is there when the sky is covered, how high over the hills and how wide, as parts of the sky, where, and how long it takes. */
+const CLOUDS = [
+  [0.25, 0.62, 0.44, 42, 340],
+  [0.4, 0.84, 0.58, 4, 420],
+  [0.5, 0.45, 0.32, 60, 300],
+  [0.6, 0.74, 0.5, 84, 380],
+  [0.7, 0.96, 0.64, 20, 460],
+] as const
+
+type Cloud = CSSProperties & Record<'--from' | '--high' | '--wide' | '--at' | '--takes', string>
+
+const Clouds = () =>
+  CLOUDS.map(([from, high, wide, at, takes]) => {
+    const style: Cloud = {
+      '--from': String(from),
+      '--high': String(high),
+      '--wide': String(wide),
+      '--at': String(at),
+      '--takes': `${String(takes)}s`,
+    }
+    return <i key={from} className="cloud" style={style} />
+  })
+
 const Sky = () => (
   <>
     <div className="wood" />
@@ -55,16 +78,27 @@ const Sky = () => (
           <div className="stars" />
           <div className="sun" />
           <div className="moon">
-            <i />
+            <svg viewBox="0 0 1 1" aria-hidden="true">
+              <g mask="url(#lit)">
+                <circle cx=".5" cy=".5" r=".5" />
+                <image className="moon-face" width="1" height="1" />
+              </g>
+            </svg>
           </div>
+        </div>
+        <div className="open clouds">
+          <Clouds />
         </div>
         <div className="mist" />
       </div>
+      <div className="water">
+        <i />
+      </div>
     </div>
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-      <clipPath id="lit" clipPathUnits="objectBoundingBox">
-        <path d="M.5 0A.5 .5 0 0 1 .5 1A.5 .5 0 0 1 .5 0Z" />
-      </clipPath>
+      <mask id="lit" maskContentUnits="objectBoundingBox" fill="#fff">
+        <circle cx=".5" cy=".5" r=".5" />
+      </mask>
     </svg>
     <div className="glow" aria-hidden="true" />
   </>

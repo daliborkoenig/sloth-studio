@@ -16,7 +16,9 @@ for (const id of ['hero', 'trip']) {
       ['bent', 'night'],
       ['laugh', 'night'],
     ] as const) {
-      await page.goto(`/?sky=${sky}&pose=${pose}&at=2026-06-21T${sky === 'day' ? '12' : '22'}:00`)
+      await page.goto(
+        `/?scene=bay&sky=${sky}&pose=${pose}&at=2026-06-21T${sky === 'day' ? '12' : '22'}:00`,
+      )
       const stage = await scene(page, id)
       await page.addStyleTag({ content: ONLY_HIM })
       // how many dots may differ (the shine in his eyes is 130), and how much one must differ to count
@@ -56,7 +58,8 @@ for (const id of ['hero', 'trip']) {
     const picture = async () =>
       (await scene(page, id)).screenshot({
         animations: 'disabled',
-        style: 'header { visibility: hidden }', // the pointer is on the switch
+        // the pointer is on the switch, and the stars turn from one picture to the next
+        style: 'header, #top [style*="box-shadow"] { visibility: hidden }',
       })
     await page.waitForLoadState('networkidle')
     const night = await picture()
@@ -65,13 +68,13 @@ for (const id of ['hero', 'trip']) {
       await expect(layer).toHaveCSS('filter', 'none')
     }
 
-    await page.goto('/?sky=day')
+    await page.goto('/?sky=day&scene=bay')
     await page.waitForLoadState('networkidle')
     const day = await picture()
     expect(await differ(page, day, night)).toBeGreaterThan(5000)
 
     // switched before the scene further down has started
-    await page.goto('/?sky=day')
+    await page.goto('/?sky=day&scene=bay')
     await toggle(page).click()
     await expect.poll(async () => differ(page, night, await picture())).toBe(0)
     await toggle(page).click()

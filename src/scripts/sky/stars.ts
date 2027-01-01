@@ -1,5 +1,6 @@
 import { markup } from '../markup.ts'
-import { above, painted } from './astronomy.ts'
+import { clamp, snap } from '../numbers.ts'
+import { above, placed, rise, type Seen } from './astronomy.ts'
 
 const DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'
 const DEGREE = Math.PI / 180
@@ -23,21 +24,46 @@ export const readStars = (places: string): readonly Star[] =>
     }
   })
 
-/** The stars in the open sky of the painting, in percent of its width and height. `turn` is `starsTurn` of the sky. */
-export const starsIn = (stars: readonly Star[], turn: number) =>
+/** How far to the right a wide window reaches, in degrees: hero.css has the middle and how large a degree is. */
+const RIGHT = 305
+
+/** How far up the window reaches: over the highest point of the sky and down again behind the visitor. */
+const TOP = 143
+
+/**
+ * The stars over the horizon. A wide window shows more than once around: where it goes on to the right, the stars from the
+ * left come again.
+ */
+export const starsIn = (
+  stars: readonly Star[],
+  { starsTurn, latitude, view }: Pick<Seen, 'starsTurn' | 'latitude' | 'view'>,
+) =>
   stars
     .map((star) => ({
-      ...painted(above(turn * DEGREE - star.ascension, star.declination)),
+      ...placed(above(starsTurn * DEGREE - star.ascension, star.declination, latitude), view),
       magnitude: star.magnitude,
     }))
-    .filter(({ x, y, height }) => height > 0 && x > -4 && x < 104 && y > -4)
+    // high up the picture is pressed together: there only the brighter ones are drawn, or they make a line
+    .filter(
+      ({ height, magnitude }) => height > 0 && magnitude < 5.4 - Math.max(0, height - 35) / 13,
+    )
+    .flatMap((star) => [
+      star,
+      { ...star, x: star.x > 0 ? star.x - 180 : star.x + 180, height: 180 - star.height },
+    ])
+    .filter(({ height }) => height < TOP)
+    .flatMap((star) => (star.x + 360 < RIGHT ? [star, { ...star, x: star.x + 360 }] : [star]))
 
-/** Each star a shadow of one dot in the upper left corner; 1em is a hundredth of the painting's width (2040 by 1152). */
+/** Each star a shadow of one dot, which stands on the horizon in the middle; hero.css says how large a degree is. */
 export const shadows = (stars: ReturnType<typeof starsIn>) =>
   stars
-    .map(({ x, y, magnitude }) => {
-      const spread = Math.max(0, 0.11 - magnitude * 0.03)
-      const shine = Math.min(1, Math.max(0.35, 1.15 - magnitude * 0.17))
-      return markup`${x}em ${(y * 1152) / 2040}em 0 ${spread}em rgb(255 255 255/${shine})`
+    .map(({ x, height, magnitude }) => {
+      const up = snap(-rise(height), 0.001)
+      const shine = snap(clamp(1.3 - magnitude * 0.2, 0.3, 1) * (magnitude > 3 ? 0.8 : 1), 0.01)
+      // the bright ones are a little larger and glow
+      const size = snap(clamp(0.9 - magnitude * 0.3, 0, 1.3), 0.1)
+      // the many faint ones have none: nobody would see it, and a slow computer would draw it at every step of a cloud
+      const glow = magnitude > 3 ? 0 : snap(clamp(2.6 - magnitude * 0.6, 0.6, 3), 0.1)
+      return markup`calc(${x}*var(--degree)) calc(${up}*var(--up)) ${glow}px ${size}px rgb(255 255 255/${shine})`
     })
     .join()

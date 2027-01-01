@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { arrow, noise, steps, stroke } from '../../../src/scripts/xray/hand.ts'
+import { noise } from '../../../src/scripts/numbers.ts'
+import { arrow, steps, stroke } from '../../../src/scripts/xray/hand.ts'
 
 describe('the hand', () => {
   it('draws the same line in the same place every time, and never a straight one', () => {

@@ -5,7 +5,6 @@ import type { Seen } from '../sky/astronomy.ts'
 import type { Shown } from '../sky/sky.ts'
 import { ASLEEP, PACE, TIRED } from '../sloth/moods.ts'
 import type { Light } from '../sloth/types.ts'
-import { isInPicture } from './air.ts'
 import { apartIn, percent } from './moon.ts'
 
 /** One swing takes so many seconds. */
@@ -52,16 +51,8 @@ export const nameInLines = `<img class="lines" src="${linesLogo}" alt="Wanderslo
 export const plate = `
 <div>Sloth Studio, the first page</div><div><small>drawn by</small>one person, one sloth</div><div><small>scale</small>1 : 1</div><div><small>date</small><span class="date"></span></div><div><small>hurry</small>none</div>`
 
-const sunHeight = ({ sun }: Seen) => {
-  const height = `${String(Math.abs(Math.round(sun.height)))}°`
-  if (sun.height < 0) {
-    return `${height} down`
-  }
-  if (!sun.ahead) {
-    return `${height} up, behind you`
-  }
-  return isInPicture(sun) || sun.height < 17 ? `${height} up` : `${height} up, too high`
-}
+const sunHeight = ({ sun }: Seen) =>
+  `${String(Math.abs(Math.round(sun.height)))}° ${sun.height < 0 ? 'down' : 'up'}`
 
 /** What the notes say about the moment that is shown, by the class of the place it stands in. */
 export const wordsFor = ({ time, dark, seen }: Shown, { power }: Light) => {
@@ -83,6 +74,12 @@ export const wordsFor = ({ time, dark, seen }: Shown, { power }: Light) => {
       year: 'numeric',
     }),
   }
+}
+
+/** Since midnight. */
+export const minutesOf = (time: number) => {
+  const clock = new Date(time)
+  return clock.getHours() * 60 + clock.getMinutes()
 }
 
 export const clockTime = (time: number) =>

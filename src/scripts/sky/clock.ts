@@ -1,10 +1,11 @@
-const HALF_DAY = 43_200_000
+import type { Place } from './astronomy.ts'
+import { dayOf } from './visitor.ts'
 
 /**
  * The page's clock. `?at=2026-06-21T05:30` starts it at another moment, `?speed=600` lets it run ten minutes a second.
  * A clock that runs fast goes on only with `run`, so that it stands still when the page does.
  */
-export const createClock = (asked: URLSearchParams) => {
+export const createClock = (asked: URLSearchParams, place: Place) => {
   // a day in a second is as fast as it can still be seen
   const speed = Math.min(Math.max(0, Number(asked.get('speed'))) || 1, 86_400)
   const isFast = speed > 1
@@ -13,6 +14,16 @@ export const createClock = (asked: URLSearchParams) => {
   let origin = Date.parse(asked.get('at') ?? '') || began
   let ran = 0
   let held: number | undefined
+  const now = () => origin + (isFast ? ran : Date.now() - began) * speed
+  const show = (time: number, night?: boolean) => {
+    const { isLight } = dayOf(time, place)
+    return { time, night: night ?? !isLight, dark: !isLight }
+  }
+  /** Half a day later, counted so that day and night are equally long: there it is always the other one. */
+  const other = (time: number) => {
+    const { hour, timeAt } = dayOf(time, place)
+    return timeAt(hour + 12)
+  }
   return {
     speed,
     isFast,
@@ -24,33 +35,26 @@ export const createClock = (asked: URLSearchParams) => {
       held = minutes
     },
     skipHalfDay: () => {
-      origin += HALF_DAY
+      const time = now()
+      origin += other(time) - time
     },
+    isDark: () => !dayOf(now(), place).isLight,
+    /** How long until it gets light or dark, in milliseconds. */
+    untilItTurns: () => dayOf(now(), place).turns - now(),
     /**
      * The moment the sky is drawn for. When the visitor wants the night by day, or the day by night, it is the
-     * sky of twelve hours later. A clock that runs fast brings day and night by itself. `dark`: whether it is night
-     * at that hour, which differs from `night` only while another time is held.
+     * sky half a day later. A clock that runs fast brings day and night by itself. `dark`: whether it is
+     * night then, which differs from `night` only while another time is held.
      */
     read: (wantsNight: boolean) => {
-      const time = origin + (isFast ? ran : Date.now() - began) * speed
-      const clock = new Date(time)
-      // taken as local solar time
-      const hour = clock.getHours() + clock.getMinutes() / 60 + clock.getSeconds() / 3600
-      const dark = hour < 6 || hour >= 18
-      const same = dark === wantsNight || isFast
-      if (held !== undefined) {
-        const hours = held / 60
-        const midnight = new Date(same ? time : time + HALF_DAY).setHours(0, 0, 0, 0)
-        return {
-          time: midnight + held * 60_000,
-          hour: hours,
-          night: wantsNight,
-          dark: hours < 6 || hours >= 18,
-        }
-      }
-      return same
-        ? { time, hour, night: dark, dark }
-        : { time: time + HALF_DAY, hour: (hour + 12) % 24, night: wantsNight, dark: wantsNight }
+      const time = now()
+      const same = isFast || !dayOf(time, place).isLight === wantsNight
+      const shown = same ? time : other(time)
+      return held === undefined
+        ? show(shown, same ? undefined : wantsNight)
+        : show(new Date(shown).setHours(0, 0, 0, 0) + held * 60_000, wantsNight)
     },
   }
 }
+
+export type Clock = ReturnType<typeof createClock>

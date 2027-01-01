@@ -26,9 +26,13 @@ export default definePreview({
   // before a story is drawn, and again when the toolbar changes
   beforeEach: ({ globals }) => {
     const { classList, dataset } = document.documentElement
-    // both forests, which on the page the sky fetches when they first show
-    classList.add('dawn', 'dusk')
+    // what the head of the page says: the scripts run, and both forests are there, which the sky fetches when they first show
+    classList.add('js', 'dawn', 'dusk')
     const sky = globals.sky === 'night' ? 'night' : 'day'
+    // the first scene asks the address before the clock
+    const address = new URL(location.href)
+    address.searchParams.set('sky', sky)
+    history.replaceState(null, '', address)
     if (dataset.sky !== sky) {
       // where the page runs, by its own switch: then the light on the sloth changes at once
       document.getElementById('sky')?.click()

@@ -485,10 +485,6 @@
 .fold .name {
   font-size: 24px;
 }
-.fold .strip {
-  fill: var(--color-ink);
-  fill-opacity: 0.2;
-}
 .fold .under {
   stroke-width: 2;
   stroke-dasharray: 8 7;

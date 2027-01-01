@@ -1,6 +1,6 @@
 // What stands in the sky of the first scene: the horizon with its scale, the real stars, and sun or moon.
 import { markup } from '../markup.ts'
-import type { Seen } from '../sky/astronomy.ts'
+import { rise, type Seen } from '../sky/astronomy.ts'
 import { starsIn, type Star } from '../sky/stars.ts'
 import type { Box, Point } from '../sloth/types.ts'
 import { dot, line, steps, through } from './hand.ts'
@@ -14,26 +14,31 @@ export const woodIn = (width: number, height: number): Box => {
   return {
     // a narrow window shows more of the left part
     x: -0.03 * width + (width <= 900 ? 0.14 * (1.06 * width - across) : 0),
-    y: -0.03 * height - (isVeryWide ? 0.1 * down : 0),
+    y: -0.03 * height - (isVeryWide ? 0.07 * down : 0),
     width: across,
     height: down,
   }
 }
 
-/** The horizon, in percent of the painting's height. */
-const HORIZON = 31
-
-export const placeOn = (wood: Box, x: number, y: number): Point => [
-  wood.x + (x / 100) * wood.width,
-  wood.y + (y / 100) * wood.height,
-]
-const horizonOf = (wood: Box) => placeOn(wood, 0, HORIZON)[1]
+/** Where something in the sky is on the first scene. The same measures as in hero.css. */
+const skyIn = (wood: Box, width: number) => {
+  const horizon = wood.y + 0.385 * wood.height
+  const [middle, degree] = width <= 900 ? [0.5, 0.0034] : [0.35, 0.0022]
+  const up = 0.94 * horizon
+  return {
+    horizon,
+    up,
+    placeOf: ({ x, height }: { readonly x: number; readonly height: number }): Point => [
+      (middle + x * degree) * width,
+      horizon - rise(height) * up,
+    ],
+  }
+}
 
 type Body = Seen['sun']
 
-/** The open sky of the painting ends 17.5 degrees over the horizon. */
-export const isInPicture = ({ ahead, height, x }: Body) =>
-  ahead && height > -1 && height < 17 && x > 2 && x < 98
+/** Fainter stars would only be dust on the drawing. */
+const FAINTEST = 3.4
 
 export const air = (
   seen: Seen,
@@ -43,18 +48,19 @@ export const air = (
   isAround: boolean,
 ) => {
   const [width, height] = size
-  const horizon = horizonOf(wood)
-  const scale = steps(4, 98, 2)
+  const { horizon, up, placeOf } = skyIn(wood, width)
+  const scale = steps(-180, 300, 10)
     .map((x) => {
-      const [at] = placeOn(wood, x, 0)
+      const [at] = placeOf({ x, height: 0 })
       return through([
         [at, horizon],
-        [at, horizon + (x % 10 ? 5 : 11)],
+        [at, horizon + (x % 90 ? 5 : 11)],
       ])
     })
     .join('')
-  const shown = starsIn(stars, seen.starsTurn)
-    .map(({ x, y, magnitude }) => ({ place: placeOn(wood, x, y), magnitude }))
+  const shown = starsIn(stars, seen)
+    .filter(({ magnitude }) => magnitude < FAINTEST)
+    .map((star) => ({ place: placeOf(star), magnitude: star.magnitude }))
     .filter(({ place: [x, y] }) => y > 0 && y < horizon - 2 && x > 0 && x < width)
   // the note about the stars points at one that no words cover; the brightest come first
   const free = shown.find(({ place: [x, y] }) =>
@@ -63,9 +69,9 @@ export const air = (
         y > height * 0.03 && y < height * 0.115 && x > width * 0.44 && x < width * 0.74
       : y > 100 && y < horizon - 8 && (x < width * 0.2 || x > width * 0.8),
   )
-  const radius = width * 0.018
-  const body = ({ x, y }: Body, turn: number, inside: string) => {
-    const [toX, toY] = placeOn(wood, x, y)
+  const radius = 0.11 * up
+  const body = (where: Body, turn: number, inside: string) => {
+    const [toX, toY] = placeOf(where)
     return markup`<g transform="translate(${toX} ${toY}) rotate(${turn})">${inside}</g>`
   }
   const drawing = [
@@ -77,8 +83,8 @@ export const air = (
     ),
     line(scale, 'thin'),
     ...shown.map(({ place, magnitude }) => dot(place, Math.max(0.8, 3.2 - magnitude * 0.5))),
-    isInPicture(seen.sun) ? body(seen.sun, 0, markup`<circle r="${radius}" class="live"/>`) : '',
-    isInPicture(seen.moon) ? body(seen.moon, seen.moonTurn, moonFace(seen, radius)) : '',
+    seen.sun.height > -1 ? body(seen.sun, 0, markup`<circle r="${radius}" class="live"/>`) : '',
+    seen.moon.height > -1 ? body(seen.moon, seen.moonTurn, moonFace(seen, radius)) : '',
   ].join('')
   return { drawing, star: free?.place }
 }

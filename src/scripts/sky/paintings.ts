@@ -1,10 +1,10 @@
-import day from '../../assets/toon/day.webp'
-import night from '../../assets/toon/night.webp'
+import { paintingsHere } from '../scenes.ts'
 
-/** The painted forest by day and by night, with the names on `<html>` the style sheets know them by. */
-const PAINTINGS = {
-  day: { picture: day, here: 'dawn', waits: 'waits-day' },
-  night: { picture: night, here: 'dusk', waits: 'waits-night' },
+/** The names on `<html>` by which the style sheets know what has arrived, and what the page still waits for. */
+const LIGHTS = {
+  day: { here: 'dawn', waits: 'waits-day' },
+  evening: { here: 'low', waits: 'waits-day' },
+  night: { here: 'dusk', waits: 'waits-night' },
 } as const
 
 /**
@@ -15,21 +15,24 @@ const PAINTINGS = {
 export const createPaintings = () => {
   const { classList } = document.documentElement
   const onItsWay = new Set<string>()
-  return (sky: keyof typeof PAINTINGS) => {
-    const { picture, here, waits } = PAINTINGS[sky]
-    if (onItsWay.has(sky) || classList.contains(here)) {
+  return (light: keyof typeof LIGHTS) => {
+    const { here, waits } = LIGHTS[light]
+    if (onItsWay.has(light) || classList.contains(here)) {
       return
     }
-    onItsWay.add(sky)
-    classList.add(waits)
+    onItsWay.add(light)
+    // day and evening stand in for each other
+    if (light === 'night' || !(classList.contains('dawn') || classList.contains('low'))) {
+      classList.add(waits)
+    }
     const image = new Image()
     image.onload = () => {
       classList.add(here)
       classList.remove(waits)
     }
     image.onerror = () => {
-      setTimeout(() => onItsWay.delete(sky), 5000)
+      setTimeout(() => onItsWay.delete(light), 5000)
     }
-    image.src = picture
+    image.src = paintingsHere()[light]
   }
 }

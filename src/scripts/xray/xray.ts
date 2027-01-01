@@ -13,12 +13,12 @@ import type { Scene } from '../sloth/scene.ts'
 import type { Box, Light, Point } from '../sloth/types.ts'
 import { air, woodIn } from './air.ts'
 import { atButterfly, isRoomAround, layNotes, pointers, wordsOn } from './arrows.ts'
-import { dome, minuteAt } from './dome.ts'
+import { dome, turnAt } from './dome.ts'
 import { cloth, createWave, net, pulls, ray, sight } from './figures.ts'
-import { forestLines, linesOf, WOOD } from './lines.ts'
+import { forestLines, linesOf, woodHere } from './lines.ts'
 import { measures } from './measures.ts'
 import { fromAbove, moonFace } from './moon.ts'
-import { clockTime, WAITING, wordsFor } from './notes.ts'
+import { clockTime, minutesOf, WAITING, wordsFor } from './notes.ts'
 import { createSheet } from './sheet.ts'
 
 export type Page = {
@@ -34,6 +34,9 @@ export type Page = {
   readonly signal: AbortSignal
 }
 
+/** The sun turns a degree in so many milliseconds. */
+const TURN = 240_000
+
 const DARK: Light = { from: [0, 0], power: 0, colour: [1, 1, 1] }
 
 export const createXray = async ({ hero, sloth, others, fly, aim, sky, signal }: Page) => {
@@ -43,7 +46,7 @@ export const createXray = async ({ hero, sloth, others, fly, aim, sky, signal }:
   const wave = createWave()
   // a hand that does not come leaves the notes in the page's own font
   const [forest] = await Promise.all([
-    createRenderer(sheet.forest, WOOD, signal, forestLines()),
+    createRenderer(sheet.forest, woodHere(), signal, forestLines()),
     document.fonts.load('20px Mynerve').catch(() => []),
   ])
   let isOn = false
@@ -68,7 +71,13 @@ export const createXray = async ({ hero, sloth, others, fly, aim, sky, signal }:
     sheet.air.innerHTML = scenery.drawing
     star = scenery.star
     sheet.moon.innerHTML = moonFace(seen, 20)
-    sheet.dome.innerHTML = dome(seen, stars, innerWidth < 821 ? 1.42 : 1)
+    const { time: moment } = shown
+    const midnight = new Date(moment).setHours(0, 0, 0, 0)
+    const hours = [0, 6, 12, 18].map((hour) => {
+      const then = midnight + hour * 15 * TURN
+      return [seen.sunTurn + (then - moment) / TURN, clockTime(then)] as const
+    })
+    sheet.dome.innerHTML = dome(seen, stars, innerWidth < 821 ? 1.42 : 1, hours)
     sheet.above.innerHTML = fromAbove(seen)
     light = lightOf(seen, shown.dark)
     for (const [name, text] of Object.entries(wordsFor(shown, light))) {
@@ -76,7 +85,7 @@ export const createXray = async ({ hero, sloth, others, fly, aim, sky, signal }:
     }
     const time = clockTime(shown.time)
     sheet.clock.textContent = time
-    sheet.hour.value = String(Math.round(shown.hour * 60))
+    sheet.hour.value = String(minutesOf(shown.time))
     sheet.hour.setAttribute('aria-valuetext', time)
   }
 
@@ -173,7 +182,8 @@ export const createXray = async ({ hero, sloth, others, fly, aim, sky, signal }:
     const matrix = sheet.dome.getScreenCTM()
     if (isPulled && shown && matrix) {
       const { x, y } = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse())
-      sky.show(minuteAt(shown.seen, [x, y]))
+      const turned = turnAt(shown.seen, [x, y]) - shown.seen.sunTurn
+      sky.show(minutesOf(shown.time + turned * TURN))
     }
   })
   for (const end of ['pointerup', 'pointercancel']) {

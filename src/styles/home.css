@@ -1,5 +1,6 @@
 /* the home page; the order matters, a later file wins */
 @import './base.css';
+@import './scenes.css';
 @import './hero.css';
 @import './sky.css';
 @import './sloth.css';

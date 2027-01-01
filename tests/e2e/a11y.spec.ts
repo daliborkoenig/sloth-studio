@@ -1,12 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { differ, night, NOON, open, scene } from './site.ts'
+import { differ, EVENING, night, NOON, open, scene } from './site.ts'
 
 test('every page meets WCAG 2.2 AA as far as axe can tell, by day and by night', async ({
   page,
 }) => {
-  await page.clock.setFixedTime(NOON)
   for (const colorScheme of ['light', 'dark'] as const) {
+    // the start page goes by the clock, the others by the system
+    await page.clock.setFixedTime(colorScheme === 'dark' ? EVENING : NOON)
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     for (const address of ['/', '/wandersloth/privacy/', '/nothing-here']) {
       await page.goto(address)

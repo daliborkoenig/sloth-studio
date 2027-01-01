@@ -27,6 +27,13 @@ body {
   --wood-height: calc(var(--wood-width) * 1152 / 2040);
   --wood-left: -3vw;
   --wood-top: -3lvh;
+  /* the sky: where its middle is, how far a degree goes to the side, where the far hills begin, and how far it is from
+     there to right overhead, a little under the top of the window. On a wide window the trees on the right begin where
+     the sun sets in summer. `skyIn` in xray/air.ts is the same */
+  --middle: 35vw;
+  --degree: 0.22vw;
+  --ground: calc(0.385 * var(--wood-height));
+  --up: calc(0.94 * (var(--ground) + var(--wood-top)));
 }
 .hero :is(.wood, .sky) {
   position: fixed;
@@ -38,7 +45,7 @@ body {
 @media (min-aspect-ratio: 2/1) {
   .hero {
     --wood-width: 132.5vw;
-    --wood-top: calc(-3lvh - 0.1 * var(--wood-height));
+    --wood-top: calc(-3lvh - 0.07 * var(--wood-height));
   }
 }
 @supports (animation-timeline: scroll()) {
@@ -53,15 +60,22 @@ body {
     translate: 0 calc(103lvh - var(--wood-height) - var(--wood-top));
   }
 }
-/* each painting is fetched when it is first shown: .dawn (or no scripts) asks for the day, .dusk for the night */
-:is(.dawn, html:not(.js)) .wood:not(.n) {
-  background-image: url(../assets/toon/day.webp);
+/* each painting is fetched when it is first shown: .dawn (or no scripts) asks for the day, .low for the evening, .dusk for
+   the night. The rules are in scenes.css, one for each place */
+/* the evening lies on the day and comes as the sun goes down. While the day is not there, it is all there is */
+.low .wood:not(.n)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-position: inherit;
+  background-size: inherit;
+  opacity: var(--e, 0);
+}
+.low:not(.dawn) .wood:not(.n)::after {
+  opacity: 1;
 }
 .wood.n {
   opacity: 0;
-}
-.dusk .wood.n {
-  background-image: url(../assets/toon/night.webp);
 }
 [data-sky='night']:not(.waits-night) .wood.n {
   opacity: 1;
@@ -248,6 +262,8 @@ header {
 @media (max-width: 900px) {
   .hero {
     --wood-left: calc(-3vw + 0.14 * (106vw - var(--wood-width)));
+    --middle: 50vw;
+    --degree: 0.34vw;
     min-height: max(700px, 100svh);
   }
   .say {

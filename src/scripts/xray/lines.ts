@@ -1,5 +1,5 @@
 // Draws the paintings as white lines: the graphics card looks for edges in them, dot by dot.
-import dayPainting from '../../assets/toon/day.webp'
+import { paintingsHere } from '../scenes.ts'
 import type { Ink } from '../sloth/renderer.ts'
 import type { Rig, Three } from '../sloth/types.ts'
 
@@ -43,10 +43,10 @@ const HIM = edges({ reach: '.95', solid: '1.', from: '.3', to: '.75', strength: 
 const FOREST = edges({ reach: '1.', solid: '0.', from: '.26', to: '.9', strength: '.3' })
 
 /** The forest of the first scene, which has no sloth and does not bend. */
-export const WOOD = { picture: dayPainting, size: [2040, 1152] } as const satisfies Pick<
-  Rig,
-  'picture' | 'size'
->
+export const woodHere = (): Pick<Rig, 'picture' | 'size'> => ({
+  picture: paintingsHere().day,
+  size: [2040, 1152],
+})
 
 const canvasOf = (width: number, height: number) => {
   const canvas = document.createElement('canvas')

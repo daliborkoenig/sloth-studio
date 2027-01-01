@@ -1,40 +1,80 @@
 import { describe, expect, it } from 'vitest'
-import { skyAt } from '../../../src/scripts/sky/astronomy.ts'
+import { skyAt, type Place } from '../../../src/scripts/sky/astronomy.ts'
 
-const at = (day: string, hour: number) => skyAt(Date.parse(day), hour)
+const PLACES = { Zagreb: [46, 16], Sydney: [-34, 151], Quito: [0, -79] } as const satisfies Record<
+  string,
+  Place
+>
+const at = (time: string, place: keyof typeof PLACES = 'Zagreb') =>
+  skyAt(Date.parse(time), PLACES[place])
 
-describe('the sun over a forest three degrees south of the equator', () => {
-  it.each(['2026-03-20T14:46Z', '2026-09-23T00:05Z'])(
-    'rises at six and sets at six when day and night are equally long: %s',
-    (equinox) => {
-      expect(at(equinox, 6).sun.height).toBeCloseTo(0, 0)
-      expect(at(equinox, 18).sun.height).toBeCloseTo(0, 0)
-      expect(at(equinox, 6.5).sun.height).toBeGreaterThan(5)
-      expect(at(equinox, 18.5).sun.height).toBeLessThan(-5)
-      // 90 degrees less its distance from the equator
-      expect(at(equinox, 12).sun.height).toBeCloseTo(87, 0)
-    },
-  )
+type Where = readonly [azimuth: number, height: number]
 
-  // the axis of the earth leans by 23.4 degrees
-  it.each([
-    ['2026-06-21T08:24Z', 90 - 3 - 23.4],
-    ['2026-12-21T20:50Z', 90 + 3 - 23.4],
-  ])('stands lower at noon on the longest and the shortest day: %s', (solstice, height) => {
-    expect(at(solstice, 12).sun.height).toBeCloseTo(height, 0)
+/** How far apart two places in the sky are, in degrees. */
+const apart = ([a, b]: Where, [c, d]: Where) => {
+  const degree = Math.PI / 180
+  const [cos, sin] = [
+    Math.cos(b * degree) * Math.cos(d * degree) * Math.cos((a - c) * degree),
+    Math.sin(b * degree) * Math.sin(d * degree),
+  ]
+  return Math.acos(Math.min(1, cos + sin)) / degree
+}
+
+// NASA JPL Horizons, from the ground, without the bending of the air
+describe('stands where NASA says', () => {
+  it.each<[string, keyof typeof PLACES, string, Where]>([
+    ['a winter morning', 'Zagreb', '2026-12-31T09:00Z', [151.695, 15.834]],
+    ['a summer evening', 'Zagreb', '2026-06-21T18:00Z', [297.134, 6.627]],
+    ['south of the equator', 'Sydney', '2026-12-31T21:00Z', [102.048, 24.775]],
+    ['on the equator', 'Quito', '2026-09-01T14:00Z', [79.273, 40.503]],
+    ['300 years ago', 'Zagreb', '1700-03-21T10:00Z', [158.355, 42.242]],
+    ['in 200 years', 'Zagreb', '2200-03-21T10:00Z', [158.47, 42.191]],
+  ])('the sun: %s', (_, place, time, where) => {
+    const { sun, view } = at(time, place)
+    expect(apart([sun.x + view, sun.height], where)).toBeLessThan(0.05)
   })
 
-  it('rises in the left of the picture, which looks to the east, and sets behind it', () => {
-    const [morning, evening] = [at('2026-03-20T14:46Z', 6.2).sun, at('2026-03-20T14:46Z', 17.8).sun]
-    expect(morning.ahead).toBe(true)
-    // one degree is one percent of the width; the middle looks 25 degrees south of east
-    expect(morning.x).toBeCloseTo(25, 0)
-    expect(evening.ahead).toBe(false)
+  it.each<[string, keyof typeof PLACES, string, Where]>([
+    ['a winter night', 'Zagreb', '2026-12-31T02:00Z', [131.311, 21.294]],
+    ['a summer night', 'Zagreb', '2026-06-28T22:00Z', [178.36, 15.125]],
+    ['under the horizon', 'Sydney', '2026-10-03T10:40Z', [88.494, -52.916]],
+    ['300 years ago', 'Zagreb', '1700-03-21T10:00Z', [147.092, 39.982]],
+    ['in 200 years', 'Zagreb', '2200-03-21T10:00Z', [83.219, 18.503]],
+  ])('the moon: %s', (_, place, time, where) => {
+    const { moon, view } = at(time, place)
+    expect(apart([moon.x + view, moon.height], where)).toBeLessThan(0.3)
+  })
+})
+
+describe('the way of the sun in the picture', () => {
+  it('goes from left to right north of the sun, highest in the middle', () => {
+    const [morning, noon, evening] = ['07:00', '10:59', '15:00'].map(
+      (clock) => at(`2026-12-31T${clock}Z`).sun,
+    )
+    expect(morning?.x).toBeLessThan(-45)
+    expect(Math.abs(noon?.x ?? 90)).toBeLessThan(1)
+    expect(evening?.x).toBeGreaterThan(45)
+    expect(noon?.height).toBeGreaterThan(morning?.height ?? 90)
+    expect(noon?.height).toBeGreaterThan(evening?.height ?? 90)
   })
 
-  it('leaves the view over the north in June, an hour before noon', () => {
-    const ahead = [11, 11.2, 12].map((hour) => at('2026-06-21T12:00Z', hour).sun.ahead)
-    expect(ahead).toEqual([true, false, false])
+  it('goes from right to left south of it, as it does there', () => {
+    const [morning, evening] = ['2026-06-20T22:00Z', '2026-06-21T06:00Z'].map(
+      (time) => at(time, 'Sydney').sun.x,
+    )
+    expect(morning).toBeGreaterThan(30)
+    expect(evening).toBeLessThan(-30)
+  })
+
+  it('stands high in summer and low in winter', () => {
+    // 90 degrees less the latitude, and 23.4 more or less
+    expect(at('2026-06-21T10:58Z').sun.height).toBeCloseTo(90 - 46 + 23.4, 0)
+    expect(at('2026-12-21T10:54Z').sun.height).toBeCloseTo(90 - 46 - 23.4, 0)
+  })
+
+  it('sends its light from the side it is on', () => {
+    expect(at('2026-12-31T08:00Z').sun.falls[0]).toBeLessThan(-0.3)
+    expect(at('2026-12-31T14:00Z').sun.falls[0]).toBeGreaterThan(0.3)
   })
 })
 
@@ -42,50 +82,37 @@ describe('the moon', () => {
   // the moments of eclipses: only a new moon covers the sun, only a full moon stands in the shadow of the earth
   it.each(['2026-02-17T12:12Z', '2026-08-12T17:46Z'])(
     'is new when it covers the sun: %s',
-    (day) => {
-      const { lit, sun, moon } = at(day, 12)
-      expect(lit).toBeLessThan(0.01)
-      expect(Math.abs(moon.height - sun.height)).toBeLessThan(2.5)
+    (time) => {
+      expect(at(time).lit).toBeLessThan(0.01)
     },
   )
 
   it.each(['2026-03-03T11:34Z', '2026-08-28T04:13Z'])(
-    'is full in the shadow of the earth, and rises when the sun sets: %s',
-    (day) => {
-      expect(at(day, 12).lit).toBeGreaterThan(0.99)
-      expect(Math.abs(at(day, 18).moon.height)).toBeLessThan(3)
-      expect(at(day, 0).moon.height).toBeGreaterThan(60)
+    'is full in the shadow of the earth: %s',
+    (time) => {
+      expect(at(time).lit).toBeGreaterThan(0.99)
     },
   )
 
   it.each([
-    ['2026-08-06T02:21Z', 1],
-    ['2026-08-20T02:46Z', 23],
-  ])(
-    'is half lit between them, on the side of the sun, which is under the forest: %s',
-    (day, hour) => {
-      const { lit, moon, moonTurn } = at(day, hour)
-      expect(lit).toBeCloseTo(0.5, 1)
-      expect(moon.height).toBeGreaterThan(5)
-      // 90 degrees is straight down
-      expect(Math.abs(moonTurn - 90)).toBeLessThan(20)
-    },
-  )
+    ['2026-08-06T02:21Z', false],
+    ['2026-08-20T02:46Z', true],
+  ])('is half lit between them, and shrinks or grows: %s', (time, grows) => {
+    const seen = at(time)
+    expect(seen.lit).toBeCloseTo(0.5, 1)
+    expect(seen.grows).toBe(grows)
+  })
 
-  // NASA JPL Horizons, from the ground at 3 degrees south, without the bending of the air: azimuth and height
-  it.each([
-    ['2026-01-06T00:05Z', 23.99, 60.59, 48.43],
-    ['2026-08-09T03:40Z', 3.574, 60.43, 11.17],
-    ['2027-10-03T10:40Z', 10.848, 115.53, 29.96],
-  ])('stands where NASA says: %s', (day, hour, azimuth, height) => {
-    const { moon } = at(day, hour)
-    // the middle of the picture, at 50 percent, looks to 115 degrees
-    expect(Math.abs(moon.x - (azimuth - 65))).toBeLessThan(0.13)
-    expect(Math.abs(moon.height - height)).toBeLessThan(0.13)
+  it('turns its lit side to the sun', () => {
+    // after sunset the growing moon stands left of the sun, which is down on the right
+    const { moon, sun, moonTurn } = at('2026-12-15T17:30Z')
+    expect(moon.x).toBeLessThan(sun.x)
+    expect(moonTurn).toBeGreaterThan(0)
+    expect(moonTurn).toBeLessThan(90)
   })
 
   it('is drawn larger when it is nearer', () => {
-    expect(at('2026-12-24T08:00Z', 0).moonSize).toBeGreaterThan(1.04)
-    expect(at('2026-01-13T20:00Z', 0).moonSize).toBeLessThan(0.96)
+    expect(at('2026-12-24T08:00Z').moonSize).toBeGreaterThan(1.04)
+    expect(at('2026-01-13T20:00Z').moonSize).toBeLessThan(0.96)
   })
 })

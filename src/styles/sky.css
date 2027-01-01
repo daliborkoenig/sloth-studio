@@ -15,43 +15,75 @@
   inset: 0;
 }
 .orbit .open {
-  -webkit-mask: url(../assets/toon/night-sky.webp) 0 0/100% 100% no-repeat;
-  mask: url(../assets/toon/night-sky.webp) 0 0/100% 100% no-repeat;
+  -webkit-mask: 0 0/100% 100% no-repeat;
+  mask: 0 0/100% 100% no-repeat;
   background:
-    linear-gradient(#0000 45%, var(--hz, #0000)) 0 0/100% 32% no-repeat,
-    radial-gradient(circle at 0 0, rgb(206 228 226 / var(--cool, 0)), #0000 46%);
+    linear-gradient(#0000 45%, var(--hz, #0000)) 0 0/100% 40% no-repeat,
+    linear-gradient(rgb(104 172 218 / var(--blue, 0)), rgb(190 222 232 / var(--blue, 0)) 37%);
 }
-[data-sky='night'] .orbit .open {
-  background: radial-gradient(circle at 12.5% 15%, #0b121d 0 5%, #0000 15%);
+[data-sky='night'] .orbit .open:not(.clouds) {
+  background: linear-gradient(#070c16, #0d1622 16%, #1d2b3a 38%);
 }
 .mist {
-  -webkit-mask: url(../assets/toon/mist.webp) 0 0/100% 100% no-repeat;
-  mask: url(../assets/toon/mist.webp) 0 0/100% 100% no-repeat;
+  -webkit-mask: 0 0/100% 100% no-repeat;
+  mask: 0 0/100% 100% no-repeat;
   background:
-    radial-gradient(ellipse 55% 90% at calc(var(--lx, 10) * 1%) 34%, var(--mc, #0000), #0000),
+    radial-gradient(
+      ellipse 55% 90% at calc(var(--middle) - var(--wood-left) + var(--lx, 0) * var(--degree)) 39%,
+      var(--mc, #0000),
+      #0000
+    ),
     linear-gradient(var(--mf, #0000), var(--mf, #0000));
+}
+/* what glitters and flows: a strip of eight small pictures; water.ts moves it on */
+.water {
+  position: absolute;
+  overflow: hidden;
+  transition: opacity var(--duration-sky);
+}
+.water i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 800%;
+  background: 0 0/100% 100%;
+}
+[data-sky='night'] .water {
+  opacity: 0.28;
+}
+html:not(.js) .water {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .water {
+    display: none;
+  }
 }
 .sun,
 .moon {
   position: absolute;
+  left: calc(var(--middle) - var(--wood-left) + var(--x) * var(--degree));
+  top: calc(var(--ground) - var(--y) * var(--up));
   translate: -50% -50%;
   aspect-ratio: 1;
   border-radius: 50%;
   transition: opacity var(--duration-sky);
 }
 .sun {
-  --drop: var(--sd, 0);
-  left: calc(var(--sx, 20) * 1%);
-  top: calc(var(--sy, 12) * 1%);
-  width: 46em;
+  --x: var(--sx, 0);
+  --y: var(--sy, 0.7);
+  width: calc(0.21 * var(--up));
   background: radial-gradient(
     circle,
-    hsl(var(--sh, 48) 100% 94%) 0 4.6%,
-    hsl(var(--sh, 48) 100% 84%/0.85) 5.6%,
-    hsl(var(--sh, 48) 100% 74%/0.34) 13%,
-    hsl(var(--sh, 48) 100% 70%/0.12) 30%,
-    #0000 50%
+    hsl(var(--sh, 46) 100% 92%) 40%,
+    hsl(var(--sh, 46) 100% 76%) 70%
   );
+}
+.sun::before {
+  content: '';
+  position: absolute;
+  inset: -110%;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--sh, 46) 100% 80%/0.5) 30%, #0000 70%);
 }
 [data-sky='night'] .sun {
   opacity: 0;
@@ -62,17 +94,43 @@
 }
 @keyframes rise {
   from {
-    translate: -50% calc(-50% + var(--drop) * 1em);
+    translate: -50% calc(-50% + max(0, var(--y)) * var(--up));
+  }
+}
+/* only as high as the sky, so that the browser has less to lay the leaves over in every picture */
+.orbit .clouds {
+  bottom: 60%;
+  -webkit-mask-size: 100% 250%;
+  mask-size: 100% 250%;
+  background: none;
+}
+/* they drift from left to right. Which of them there are says the weather; its light is painted in, its colour comes from
+   the sun. The picture is inside, so that its colour and its shape are one picture that moves */
+.cloud {
+  position: absolute;
+  left: calc(-1 * var(--wood-left));
+  top: calc(var(--ground) - var(--high) * var(--up));
+  width: calc(var(--wide) * var(--up));
+  aspect-ratio: 520/210;
+  /* the picture, in the colour of the light, comes from clouds.ts */
+  background: center/100% 100% no-repeat;
+  translate: calc(var(--at) * 1vw) 0;
+  opacity: clamp(0, (var(--cover, 0) - var(--from)) * 5, 0.96);
+  transition: opacity 3s;
+}
+/* only Safari knows this word. Without a layer of its own it moves a cloud by whole dots; the others move it finely, and
+   there the layer would cost a slow computer a fifth of its pictures */
+@supports (-webkit-hyphens: none) {
+  .cloud {
+    will-change: translate;
   }
 }
 .stars {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 0.13em;
-  height: 0.13em;
-  min-width: 1.5px;
-  min-height: 1.5px;
+  left: calc(var(--middle) - var(--wood-left));
+  top: var(--ground);
+  width: 2px;
+  height: 2px;
   border-radius: 50%;
   opacity: 0;
   transition: opacity var(--duration-sky);
@@ -88,18 +146,13 @@
 .when-sky {
   left: var(--space-gutter);
 }
-.hero .wood.n {
-  opacity: var(--n, 0);
-}
 .moon {
-  --drop: var(--md, 0);
-  left: calc(var(--mx, 30) * 1%);
-  top: calc(var(--my, 16) * 1%);
-  width: 4.6em;
+  --x: var(--mx, 0);
+  --y: var(--my, 0.7);
+  width: calc(0.23 * var(--up));
   min-width: 46px;
   rotate: var(--r, 0deg);
   scale: var(--k, 1);
-  background: rgb(143 166 184 / var(--es, 0.06));
   opacity: 0;
 }
 .moon::before {
@@ -110,22 +163,26 @@
   background: radial-gradient(circle, #f3f0da4d 0 17%, #e9e6cf24 30%, #0000 60%);
   opacity: var(--lit, 1);
 }
-.moon i {
+.moon svg {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  clip-path: url(#lit);
+  width: 100%;
+  height: 100%;
+  fill: #f3f0da;
   filter: sepia(var(--low, 0));
-  background:
-    radial-gradient(circle at 33% 31%, #a9a99466 0 9%, #0000 18%),
-    radial-gradient(circle at 55% 24%, #a9a99459 0 6%, #0000 14%),
-    radial-gradient(circle at 63% 48%, #a9a9945c 0 11%, #0000 21%),
-    radial-gradient(circle at 37% 60%, #a9a9944d 0 8%, #0000 17%),
-    radial-gradient(circle at 54% 76%, #a9a99447 0 5%, #0000 12%),
-    radial-gradient(circle, #fffbea, #edead3 60%, #cfcfb9);
+}
+/* its lit side is on the right here: while the moon shrinks, that is its left one */
+.moon-face {
+  transform-box: fill-box;
+  transform-origin: center;
+  rotate: var(--face, 0deg);
 }
 [data-sky='night'] .hero .moon {
   opacity: 0.96;
+}
+/* while it passes behind the title */
+[data-sky='night'] .hero .moon.behind {
+  opacity: 0.35;
 }
 /* the switch: a small sky over the forest */
 #sky {
@@ -169,12 +226,8 @@
 .dial-moon {
   opacity: 0;
 }
-.dial-dark {
-  fill: #7d8fa0;
-}
 .dial-lit {
   fill: #fbf4dc;
-  clip-path: url(#lit);
   transform-box: fill-box;
   transform-origin: center;
   rotate: calc(var(--r, 0deg) - 19.4deg);
@@ -202,6 +255,9 @@
 }
 [data-sky='night'] :is(.dial-moon, .specks) {
   opacity: 1;
+}
+[data-sky='night'] .dial-sun {
+  opacity: 0;
 }
 [data-sky='night'] .far {
   fill: #1d4a4a;

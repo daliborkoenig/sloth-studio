@@ -5,7 +5,7 @@ import { page } from 'vitest/browser'
 import { Hero } from '../../src/components/Hero.tsx'
 import { withHome } from '../../src/scripts/render.tsx'
 import '../../src/styles/home.css'
-import { between } from './head.ts'
+import { between, frame } from './head.ts'
 
 // fades take real time, which the stopped clock does not have
 const still = document.createElement('style')
@@ -70,9 +70,12 @@ export const open = (
   vi.useFakeTimers({ now: new Date(time) })
   history.replaceState(null, '', address)
   const root = document.documentElement
+  // on the equator at Greenwich, wherever the computer is
+  root.dataset.place = '0,0'
+  root.dataset.scene = 'bay'
   root.dataset.sky = new URLSearchParams(address).get('sky') ?? 'day'
   root.className = `js ${root.dataset.sky === 'night' ? 'dusk' : 'dawn'}`
-  document.body.innerHTML = withHome(between('<body>', '</body>'))
+  document.body.innerHTML = between('<body>', '</body>', withHome(frame))
   // moves an app out of the template, as a person will on the day it is shown
   const later = document.querySelector('template')
   const app = later?.content.querySelector(`section:has(#${show || 'none'})`)

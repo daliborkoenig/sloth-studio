@@ -20,8 +20,7 @@ const Dial = () => (
       <circle className="halo" cx="46" cy="18" r="21" />
       <circle className="dial-sun" cx="46" cy="18" r="14" />
       <g className="dial-moon">
-        <circle className="dial-dark" cx="46" cy="18" r="14" />
-        <circle className="dial-lit" cx="46" cy="18" r="14" />
+        <circle className="dial-lit" cx="46" cy="18" r="14" mask="url(#lit)" />
       </g>
     </g>
     <path

@@ -1,0 +1,80 @@
+/*
+ * The scenes, one for each visit: `openSky` writes its name on <html>; without scripts it is the bay. Each has a painting for every
+ * light (hero.css says when it is fetched), where its sky is open, where mist lies, and its water: a strip of pictures, where
+ * they belong and how long they take. scenes.ts has the paintings too.
+ *
+ * The addresses stand in the rules and not in variables. The forest moves with his head: at every picture the browser would
+ * take the address in a variable for a new one, and paint the whole forest again.
+ */
+:root:not([data-scene='waterfall'], [data-scene='river']):is(.dawn, :not(.js)) .wood:not(.n) {
+  background-image: url(../assets/scenes/bay-day.webp);
+}
+:root:not([data-scene='waterfall'], [data-scene='river']).low .wood:not(.n)::after {
+  background-image: url(../assets/scenes/bay-evening.webp);
+}
+:root:not([data-scene='waterfall'], [data-scene='river']).dusk .wood.n {
+  background-image: url(../assets/scenes/bay-night.webp);
+}
+:root:not([data-scene='waterfall'], [data-scene='river']) .open {
+  -webkit-mask-image: url(../assets/scenes/bay-sky.webp);
+  mask-image: url(../assets/scenes/bay-sky.webp);
+}
+:root:not([data-scene='waterfall'], [data-scene='river']) .mist {
+  -webkit-mask-image: url(../assets/scenes/bay-mist.webp);
+  mask-image: url(../assets/scenes/bay-mist.webp);
+}
+:root:not([data-scene='waterfall'], [data-scene='river']) .water {
+  --water-takes: 1.8s;
+  inset: 40.9722% 61.1765% 18.75% 0;
+}
+:root:not([data-scene='waterfall'], [data-scene='river']) .water i {
+  background-image: url(../assets/scenes/bay-water.webp);
+}
+:root[data-scene='waterfall']:is(.dawn, :not(.js)) .wood:not(.n) {
+  background-image: url(../assets/scenes/waterfall-day.webp);
+}
+:root[data-scene='waterfall'].low .wood:not(.n)::after {
+  background-image: url(../assets/scenes/waterfall-evening.webp);
+}
+:root[data-scene='waterfall'].dusk .wood.n {
+  background-image: url(../assets/scenes/waterfall-night.webp);
+}
+:root[data-scene='waterfall'] .open {
+  -webkit-mask-image: url(../assets/scenes/waterfall-sky.webp);
+  mask-image: url(../assets/scenes/waterfall-sky.webp);
+}
+:root[data-scene='waterfall'] .mist {
+  -webkit-mask-image: url(../assets/scenes/waterfall-mist.webp);
+  mask-image: url(../assets/scenes/waterfall-mist.webp);
+}
+:root[data-scene='waterfall'] .water {
+  --water-takes: 0.8s;
+  inset: 47.2222% 78.4313% 27.7778% 0.3922%;
+}
+:root[data-scene='waterfall'] .water i {
+  background-image: url(../assets/scenes/waterfall-water.webp);
+}
+:root[data-scene='river']:is(.dawn, :not(.js)) .wood:not(.n) {
+  background-image: url(../assets/scenes/river-day.webp);
+}
+:root[data-scene='river'].low .wood:not(.n)::after {
+  background-image: url(../assets/scenes/river-evening.webp);
+}
+:root[data-scene='river'].dusk .wood.n {
+  background-image: url(../assets/scenes/river-night.webp);
+}
+:root[data-scene='river'] .open {
+  -webkit-mask-image: url(../assets/scenes/river-sky.webp);
+  mask-image: url(../assets/scenes/river-sky.webp);
+}
+:root[data-scene='river'] .mist {
+  -webkit-mask-image: url(../assets/scenes/river-mist.webp);
+  mask-image: url(../assets/scenes/river-mist.webp);
+}
+:root[data-scene='river'] .water {
+  --water-takes: 2s;
+  inset: 45.8333% 66.6667% 16.6667% 3.5294%;
+}
+:root[data-scene='river'] .water i {
+  background-image: url(../assets/scenes/river-water.webp);
+}

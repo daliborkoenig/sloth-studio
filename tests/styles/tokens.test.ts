@@ -9,6 +9,13 @@ const tokens = readFileSync('src/styles/tokens.css', 'utf8')
 const defined = new Set(names(tokens, /^\s*(--[\w-]+):/gm))
 const sheets = read('src/styles/*.css').filter(({ file }) => !file.endsWith('tokens.css'))
 const code = read('src/{components,scripts}/**/*.{js,ts,tsx}')
+// the start page loads these together: a measure that one of them sets is there for the others and for the scripts
+const together = names(readFileSync('src/styles/home.css', 'utf8'), /@import '\.\/([\w-]+\.css)'/g)
+const shared = sheets
+  .filter(({ file }) => together.some((name) => file.endsWith(`/${name}`)))
+  .flatMap(({ text }) => names(text, /^\s*(--[\w-]+):/gm))
+const onStartPage = (file: string) =>
+  file.endsWith('.ts') || together.some((name) => file.endsWith(`/${name}`))
 // they use the names too, but a name that only they use is not needed
 const stories = read('stories/**/*.tsx')
 
@@ -16,12 +23,12 @@ describe('the design tokens', () => {
   // the browser says nothing about a name that does not exist: the line is simply without effect
   it.each([{ file: 'tokens.css', text: tokens }, ...sheets, ...code, ...stories])(
     '$file uses only names that exist',
-    ({ text }) => {
+    ({ file, text }) => {
       const own = names(text, /(--[\w-]+)['"]?:/g)
       const set = code.flatMap((c) =>
         names(c.text, /['"](--[\w-]+)['"]/g).concat(names(c.text, /(--[a-z]):/g)),
       )
-      const known = new Set([...defined, ...own, ...set])
+      const known = new Set([...defined, ...own, ...set, ...(onStartPage(file) ? shared : [])])
       expect(names(text, /var\((--[\w-]+)/g).filter((name) => !known.has(name))).toEqual([])
     },
   )

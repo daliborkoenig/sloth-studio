@@ -43,22 +43,8 @@
           noScripts(),
         true,
       )
-      {
-        // The sky is chosen before the first paint, and only its own painting is fetched: what the address
-        // asks for, else what the visitor chose with the switch, else what the system says.
-        const root = document.documentElement
-        let saved = null
-        try {
-          saved = localStorage.getItem('sky')
-        } catch {
-          // storage is switched off
-        }
-        root.dataset.sky =
-          new URLSearchParams(location.search).get('sky') ??
-          saved ??
-          (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day')
-        root.classList.add('js', root.dataset.sky === 'night' ? 'dusk' : 'dawn')
-      }
+      // the sky is chosen before the first paint: `openSky` in scripts/sky/visitor.ts, which the build writes here
+      /*sky*/
     </script>
     <style>
       /* What only lives with the scripts. Here, so that it holds without the style sheet too. */

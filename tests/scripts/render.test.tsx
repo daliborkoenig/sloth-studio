@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { withHome } from '../../src/scripts/render.tsx'
 
-const html = withHome('<body><!--home--></body>')
+const html = withHome('<script>/*sky*/</script><body><!--home--></body>')
 const later = /<template id="later">(.*?)<\/template>/s.exec(html)?.[1] ?? ''
 const shown = html.replace(later, '')
 
@@ -30,8 +30,15 @@ describe('the finished HTML of the home page', () => {
     expect(shown).not.toContain('How this page works')
   })
 
-  it('refuses a frame without the place for the page', () => {
-    expect(() => withHome('<body></body>')).toThrow('<!--home-->')
+  it('chooses one of the scenes in its head', () => {
+    expect(html).toContain('["bay","waterfall","river"]')
+  })
+
+  it.each([
+    ['<!--home-->', '<script>/*sky*/</script>'],
+    ['/*sky*/', '<body><!--home--></body>'],
+  ])('refuses a frame without the place %s', (place, frame) => {
+    expect(() => withHome(frame)).toThrow(place)
   })
 
   it('waits with the still pictures further down until they come near', () => {

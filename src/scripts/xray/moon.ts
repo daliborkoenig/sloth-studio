@@ -23,8 +23,7 @@ const half = ([x, y]: Point, radius: number) =>
 /** The inside of an SVG of 520 by 280. */
 export const fromAbove = (seen: Seen) => {
   const angle = apartIn(seen)
-  // it grows while it runs ahead of the sun
-  const grows = (((seen.moonLongitude - seen.sunLongitude) % 360) + 360) % 360 < 180
+  const { grows } = seen
   const at = (turn: number, far: number): Point => {
     const way = (180 + (grows ? turn : -turn)) * DEGREE
     return [EARTH[0] + far * Math.cos(way), EARTH[1] - far * Math.sin(way)]

@@ -9,3 +9,9 @@ export const approach = (from: number, to: number, step: number, time: number) =
 /** Rounded to a step nobody can see, so that a style is written only when there is something to see. */
 export const snap = (value: number, step = 0.05) =>
   Number((Math.round(value / step) * step).toFixed(3))
+
+/** Between -0.5 and 0.5, and for one seed always the same. */
+export const noise = (seed: number) => {
+  const value = Math.sin(seed * 127.1 + 3.7) * 43_758.5453
+  return value - Math.floor(value) - 0.5
+}

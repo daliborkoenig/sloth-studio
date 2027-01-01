@@ -6,11 +6,16 @@ export const EVENING = '2026-06-21T22:00Z'
 /**
  * Opens a page whose clock stands still. Only `page.clock.runFor` moves it on, sixty pictures a second,
  * so that no test depends on how fast a machine is.
+ * Every visit gets another scene: a test gets the bay, unless its address asks for one.
  */
 export const open = async (page: Page, address = '/?sky=day', time = NOON) => {
   await page.clock.install({ time: Date.parse(time) - 1000 })
   await page.clock.pauseAt(time)
-  await page.goto(address)
+  const { pathname, searchParams } = new URL(address, 'http://localhost')
+  if (pathname === '/' && !searchParams.has('scene')) {
+    searchParams.set('scene', 'bay')
+  }
+  await page.goto(`${pathname}?${searchParams.toString()}`)
 }
 
 /** Lets the page live on, step by step, until something is so. */

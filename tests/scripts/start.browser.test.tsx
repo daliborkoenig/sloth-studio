@@ -72,12 +72,9 @@ it('leaves nothing running when a later scene fails to start, and shows the stil
 })
 
 it('leaves every line of the chat to be read when the start fails after it', async () => {
-  const ask = window.matchMedia.bind(window)
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
-    if (query.includes('color-scheme')) {
-      throw new Error('The sky fails')
-    }
-    return ask(query)
+  // only the sky asks whether the address has something
+  vi.spyOn(URLSearchParams.prototype, 'has').mockImplementation(() => {
+    throw new Error('The sky fails')
   })
   const told = vi.spyOn(window, 'reportError').mockReturnValue()
   open('?sky=day', { show: 'chat' })
@@ -133,7 +130,7 @@ describe('the buttons', () => {
 })
 
 it('brings the night by itself when the clock runs fast', async () => {
-  open('?sky=day&speed=600', { time: '2026-06-21T16:00' }) // two hours, twelve seconds
+  open('?sky=day&speed=600', { time: '2026-06-21T16:30Z' }) // two hours, twelve seconds
   await scene('hero')
   await expect.element(night).not.toBeChecked()
   live(13_000)

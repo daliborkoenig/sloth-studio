@@ -76,7 +76,7 @@ night, and the page never pauses itself.
 | `src/components/` | The home page in React                                                                                                 |
 | `src/scripts/`    | The sloth, the sky, the page as its own blueprint (`xray/`), and what starts them                                      |
 | `src/styles/`     | The style sheets; `home.css` and `policy.css` put them together                                                        |
-| `src/assets/`     | Paintings, brand files, the font                                                                                       |
+| `src/assets/`     | Paintings, brand files, the font; `scenes/` has the places he lies in front of                                         |
 | `stories/`        | What Storybook shows: the components and the design tokens, and what these files share                                 |
 | `.storybook/`     | Storybook's settings, such as the switch for day and night                                                             |
 | `public/`         | Files that keep their address, such as `robots.txt`                                                                    |
@@ -93,6 +93,6 @@ They are design tokens in `src/styles/tokens.css`, in two levels. Base values sa
 
 ## Look at a certain moment
 
-Add to the address: `?sky=night`, `?at=2026-06-21T05:30`, `?speed=600` (ten minutes a
-second), or `?pose=bent`, `left`, `laugh` or `yawn` for the sloth in one fixed pose (`bent`
+Every visit shows one of three places in Costa Rica by chance. Add to the address: `?scene=bay`, `waterfall` or `river`,
+`?sky=night`, `?at=2026-06-21T05:30`, `?speed=600` (ten minutes a second), or `?pose=bent`, `left`, `laugh` or `yawn` for the sloth in one fixed pose (`bent`
 and `left` need a graphics card).

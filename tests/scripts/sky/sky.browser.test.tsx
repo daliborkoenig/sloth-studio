@@ -31,7 +31,7 @@ describe('a sky that runs fast', () => {
 
   it('goes on while the first scene is out of sight: the apps follow day and night too', async () => {
     await page.viewport(1366, 600)
-    open('?sky=day&speed=600', { time: '2026-06-21T17:00' })
+    open('?sky=day&speed=600', { time: '2026-06-21T17:30Z' })
     await scene('hero')
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })
     live(7000)

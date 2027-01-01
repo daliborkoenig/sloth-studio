@@ -1,4 +1,4 @@
-type Sky = 'day' | 'night'
+import type { Clock } from './clock.ts'
 
 const root = () => document.documentElement
 
@@ -11,45 +11,52 @@ const withStorage = <Answer>(ask: (storage: Storage) => Answer) => {
   }
 }
 
+const stored = () =>
+  withStorage((storage) => ({
+    isNight: storage.getItem('sky') === 'night',
+    until: Number(storage.getItem('sky-until')),
+  }))
+
 /**
- * Day or night comes from the visitor's system until the switch says otherwise. The browser keeps that choice
- * (the head of each page reads it) until the switch is moved back to what the system says. The page's state is on
- * `<html>`, as `data-sky`. `isFixed`: the address or a fast clock decides, not the system.
+ * Day or night is what it is outside, until the switch says otherwise. That choice holds until it next gets light or
+ * dark there, or until the switch is moved back; the browser keeps it that long (the head of the page reads it). The page's
+ * state is on `<html>`, as `data-sky`. `asked`: what the address wants, for this one visit.
  */
-export const createDaylight = (signal: AbortSignal, isFixed: boolean, onChange: () => void) => {
-  const system = matchMedia('(prefers-color-scheme: dark)')
-  const systemSky = (): Sky => (system.matches ? 'night' : 'day')
-  let chosen = Boolean(withStorage((storage) => storage.getItem('sky') !== null))
-  const isNight = () => root().dataset.sky === 'night'
-  const set = (sky: Sky) => {
-    if (root().dataset.sky !== sky) {
-      root().dataset.sky = sky
-    }
+export const createDaylight = (asked: string | null, clock: Clock, onChange: () => void) => {
+  let choice =
+    asked === null ? stored() : { isNight: asked === 'night', until: Number.POSITIVE_INFINITY }
+  const forget = () => {
+    choice = undefined
+    withStorage((storage) => {
+      storage.removeItem('sky')
+      storage.removeItem('sky-until')
+    })
   }
-  system.addEventListener(
-    'change',
-    () => {
-      if (!chosen && !isFixed) {
-        set(systemSky())
-        onChange()
-      }
-    },
-    { signal },
-  )
+  const isNight = () => {
+    if (choice && choice.until <= Date.now()) {
+      forget()
+    }
+    return choice?.isNight ?? clock.isDark()
+  }
   return {
     isNight,
-    set,
+    set: (sky: 'day' | 'night') => {
+      if (root().dataset.sky !== sky) {
+        root().dataset.sky = sky
+      }
+    },
     toggle: () => {
-      const sky = isNight() ? 'day' : 'night'
-      set(sky)
-      chosen = sky !== systemSky()
-      withStorage((storage) => {
-        if (chosen) {
-          storage.setItem('sky', sky)
-        } else {
-          storage.removeItem('sky')
-        }
-      })
+      const next = !isNight()
+      if (next === clock.isDark()) {
+        forget()
+      } else {
+        const until = Date.now() + clock.untilItTurns()
+        choice = { isNight: next, until }
+        withStorage((storage) => {
+          storage.setItem('sky', next ? 'night' : 'day')
+          storage.setItem('sky-until', String(until))
+        })
+      }
       onChange()
     },
   }

@@ -1,4 +1,4 @@
-import { snap } from '../numbers.ts'
+import type { Seen } from './astronomy.ts'
 import { readStars, shadows, starsIn, type Star } from './stars.ts'
 
 /**
@@ -8,12 +8,14 @@ import { readStars, shadows, starsIn, type Star } from './stars.ts'
 export const createStars = (element: HTMLElement) => {
   let stars: readonly Star[] = []
   let asked = false
-  let turn = 0
-  let drawn: number | undefined
+  let seen: Seen | undefined
+  let drawn = ''
   const draw = () => {
-    if (stars.length > 0 && drawn !== turn) {
+    // a tenth of a degree nobody can see
+    const turn = seen && `${seen.starsTurn.toFixed(1)} ${String(seen.view)}`
+    if (seen && turn && stars.length > 0 && drawn !== turn) {
       drawn = turn
-      element.style.boxShadow = shadows(starsIn(stars, turn))
+      element.style.boxShadow = shadows(starsIn(stars, seen))
     }
   }
   const load = async () => {
@@ -21,8 +23,8 @@ export const createStars = (element: HTMLElement) => {
     stars = readStars(STAR_PLACES)
     draw()
   }
-  return (starsTurn: number) => {
-    turn = snap(starsTurn, 0.1)
+  return (now: Seen) => {
+    seen = now
     draw()
     if (!asked) {
       asked = true
