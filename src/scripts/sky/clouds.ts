@@ -1,7 +1,18 @@
-import one from '../../assets/toon/cloud-1.webp'
-import three from '../../assets/toon/cloud-3.webp'
-import two from '../../assets/toon/cloud-2.webp'
 import { markup } from '../markup.ts'
+import { noise } from '../numbers.ts'
+
+/** The addresses of all shapes. Only those a visit shows are fetched. */
+const SHAPES = Object.values(
+  import.meta.glob<string>('../../assets/toon/cloud-*.webp', { eager: true, import: 'default' }),
+)
+
+/** The shapes in an order by chance: another one in every minute, and for one minute always the same. */
+const mixed = () => {
+  const visit = Math.floor(Date.now() / 60_000) % 10_007
+  return SHAPES.map((shape, i) => ({ shape, place: noise(visit + i * 0.37) }))
+    .sort((a, b) => a.place - b.place)
+    .map(({ shape }) => shape)
+}
 
 /** Whether two things on the page lie on each other. */
 const touch = (one: Element, other: Element) => {
@@ -47,30 +58,37 @@ export const createClouds = (hero: HTMLElement) => {
     return { cloud, from: read('--from'), at: read('--at'), takes: read('--takes') }
   })
   const fastest = WAY / 100 / Math.min(...clouds.map(({ takes }) => takes))
+  // no shape twice in one sky
+  const shapes = mixed().slice(0, clouds.length)
   let [passed, drawn] = [0, 0]
-  let colour = ''
+  let [wanted, shown] = ['', '']
+  let isAtWork = false
+  /** One colour after the other: where the light changes faster than that, the ones between are left out. */
+  const paint = async () => {
+    isAtWork = true
+    try {
+      while (shown !== wanted) {
+        const next = wanted
+        const pictures = await Promise.all(shapes.map((picture) => inColour(picture, next)))
+        for (const [i, { cloud }] of clouds.entries()) {
+          cloud.style.backgroundImage = markup`url(${pictures[i] ?? ''})`
+        }
+        shown = next
+      }
+    } finally {
+      isAtWork = false
+    }
+  }
   return {
     /**
-     * Gives them the colour of the light: once, when it changes, and not in the style sheet, which would mix it anew at every
+     * Gives them the colour of the light: when it changes, and not in the style sheet, which would mix it anew at every
      * little step. Clouds whose pictures did not come are coloured at the next look.
      */
     colour: (next: string) => {
-      if (colour === next) {
-        return
+      wanted = next
+      if (!isAtWork && shown !== wanted) {
+        paint().catch(() => {})
       }
-      colour = next
-      Promise.all([one, two, three].map((picture) => inColour(picture, next))).then(
-        (pictures) => {
-          if (colour === next) {
-            for (const [i, { cloud }] of clouds.entries()) {
-              cloud.style.backgroundImage = markup`url(${pictures[i % pictures.length] ?? ''})`
-            }
-          }
-        },
-        () => {
-          colour = ''
-        },
-      )
     },
     /**
      * Whether one of them stands before the sun or the moon, when so much of the sky is covered. Asked of the weather and
@@ -78,18 +96,16 @@ export const createClouds = (hero: HTMLElement) => {
      */
     cover: (lamp: Element, covered: number) =>
       clouds.some(({ cloud, from }) => (covered - from) * 5 > 0.5 && touch(lamp, cloud)),
-    /** Says whether they have gone a step on: what else moves in the sky goes with it, and the sky is drawn once for both. */
     drift: (seconds: number) => {
       passed += seconds
       if ((passed - drawn) * fastest * innerWidth < STEP) {
-        return false
+        return
       }
       drawn = passed
       for (const { cloud, at, takes } of clouds) {
         const x = ((at + BEFORE + (passed / takes) * WAY) % WAY) - BEFORE
         cloud.style.translate = markup`${x}vw 0`
       }
-      return true
     },
   }
 }

@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { createClouds } from '../../../src/scripts/sky/clouds.ts'
 import { live, open, scene, stage } from '../open.tsx'
 
-/** Where the clouds are in their sky, which itself moves a little with his head. */
+/** Where the clouds are in their sky. */
 const places = () =>
   [...document.querySelectorAll('.cloud')].map(
     (cloud) =>
@@ -60,6 +60,20 @@ it('take light from him only when they belong to the weather, not while they sti
   // the sun stands where the cloud is
   expect(clouds.cover(cloud, 0)).toBe(false)
   expect(clouds.cover(cloud, 1)).toBe(true)
+})
+
+it('have five different shapes, and others at another visit', async () => {
+  const shapes = async (time: string) => {
+    open('?sky=day', { time })
+    await scene('hero')
+    const clouds = [...document.querySelectorAll<HTMLElement>('.cloud')]
+    await vi.waitUntil(() => clouds.every((cloud) => cloud.style.backgroundImage))
+    return new Set(clouds.map((cloud) => cloud.style.backgroundImage))
+  }
+  const first = await shapes('2026-06-21T12:00:00')
+  expect(first.size).toBe(5)
+  // the light is the same, so only another shape makes another picture
+  expect(await shapes('2026-06-21T12:01:00')).not.toEqual(first)
 })
 
 /** The mean colour of a cloud, as it is drawn. */
