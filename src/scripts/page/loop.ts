@@ -14,6 +14,8 @@ const isInSight = ({ top, bottom }: DOMRect) => bottom > -80 && top < innerHeigh
 
 type Options = {
   readonly parts: readonly Part[]
+  /** Where an element is on the screen. */
+  readonly boxOf: (element: Element) => DOMRect
   readonly signal: AbortSignal
   /** How long the visitor has not moved. */
   readonly rest: (now: number) => number
@@ -25,7 +27,7 @@ type Options = {
  * paused or in a hidden tab (the browser asks for no pictures there), and a part that is out of sight. Where the
  * visitor's system asks for less motion the loop is never started.
  */
-export const startLoop = ({ parts, signal, rest, coarsen }: Options) => {
+export const startLoop = ({ parts, boxOf, signal, rest, coarsen }: Options) => {
   const root = document.documentElement
   const watch = watchSpeed(performance.now())
   /** When the last picture was; long ago after a break, which says nothing about the computer. */
@@ -67,7 +69,7 @@ export const startLoop = ({ parts, signal, rest, coarsen }: Options) => {
     const moment = { now, step: Math.min(0.05, (now - last) / 1000), rest: rest(now) }
     last = now
     // all are asked before the first one moves: a question after a movement makes the browser lay out the page again
-    const boxes = parts.map(({ stage }) => stage.getBoundingClientRect())
+    const boxes = parts.map(({ stage }) => boxOf(stage))
     boxes.forEach((box, i) => {
       if (isInSight(box)) {
         parts[i]?.live(moment, box)

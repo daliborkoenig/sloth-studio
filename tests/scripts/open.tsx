@@ -31,8 +31,12 @@ export const stage = (id = 'hero') => {
   return found
 }
 
-/** Lets the page live on, sixty pictures a second. */
+/**
+ * Lets the page live on, sixty pictures a second. A browser tells of a scroll before it asks for the next picture; the stopped
+ * clock leaves that out, so it is done here.
+ */
 export const live = (milliseconds: number) => {
+  window.dispatchEvent(new Event('scroll'))
   vi.advanceTimersByTime(milliseconds)
 }
 

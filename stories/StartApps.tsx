@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { PauseButton } from '../src/components/Hero.tsx'
 import { useRootState } from '../src/components/useRootState.ts'
+import { watchBoxes } from '../src/scripts/page/boxes.ts'
 import { startLoop } from '../src/scripts/page/loop.ts'
 import { STILL } from '../src/scripts/sloth/poses.ts'
 import type { Scene } from '../src/scripts/sloth/scene.ts'
@@ -30,6 +31,7 @@ export const StartApps = ({ children }: { children: ReactNode }) => {
     } else {
       loop.current = startLoop({
         parts,
+        boxOf: watchBoxes(signal),
         signal,
         rest: () => 0,
         coarsen: (quality) => {

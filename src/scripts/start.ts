@@ -1,5 +1,6 @@
 import { find } from './find.ts'
 import { clamp } from './numbers.ts'
+import { watchBoxes } from './page/boxes.ts'
 import { createButterfly, LANDS } from './page/butterfly.ts'
 import { createChat } from './page/chat.ts'
 import { createComputerScreen } from './page/computer-screen.ts'
@@ -83,6 +84,7 @@ const connect = (signal: AbortSignal) => {
   find(hero, '.glow', HTMLElement).innerHTML = fireflies()
 
   const pointer = watchPointer(signal)
+  const boxOf = watchBoxes(signal)
   const turn = createTurn(
     () => ({
       hero,
@@ -99,7 +101,7 @@ const connect = (signal: AbortSignal) => {
   /** What he looks at, on the first scene: at the pointer, and when that rests at the butterfly. */
   const aim = (rest: number): Point | undefined => {
     const mouse = rest < LANDS ? pointer.at() : undefined
-    const { left, top } = hero.getBoundingClientRect()
+    const { left, top } = boxOf(hero)
     return mouse ? [mouse[0] - left, mouse[1] - top] : butterfly.at()
   }
   const sloth = startScene(heroStage, HERO, signal, {
@@ -108,7 +110,7 @@ const connect = (signal: AbortSignal) => {
     sleeps: true,
     became: turn.became,
     looksAt: (now) => {
-      const { width, height } = hero.getBoundingClientRect()
+      const { width, height } = boxOf(hero)
       const eyes = sloth.point(EYES)
       const [x = eyes.x, y = eyes.y] = aim(pointer.rest(now)) ?? []
       return [
@@ -148,6 +150,7 @@ const connect = (signal: AbortSignal) => {
   ]
   const loop = startLoop({
     parts,
+    boxOf,
     signal,
     rest: pointer.rest,
     coarsen: (quality) => {
