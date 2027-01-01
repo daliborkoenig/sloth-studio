@@ -12,7 +12,10 @@ const change = async (isStill: boolean, apply: () => void) => {
     apply()
     return
   }
-  await document.startViewTransition(apply).updateCallbackDone
+  const wipe = document.startViewTransition(apply)
+  // a second press skips the wipe of the first, which is no fault: the change itself is made all the same
+  wipe.ready.catch(() => undefined)
+  await wipe.updateCallbackDone
 }
 
 /**
