@@ -51,9 +51,7 @@ They need the browsers once: `npx playwright install --with-deps`. There are two
 A new test belongs in Vitest unless it needs the finished site. The clock of a tested page stands still and is moved on
 by the test, so no result depends on how fast the computer is.
 
-`picture.spec.ts` compares the sloth and the sky with stored pictures. After a wanted change, make new ones with
-`npx playwright test picture --update-snapshots`, look at them, and commit them. Another system draws a little
-differently and needs its own.
+No test compares the page with a stored picture: how it looks is judged by looking, and tests only check what works.
 
 ### Speed
 
