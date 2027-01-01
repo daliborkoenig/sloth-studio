@@ -105,28 +105,6 @@ const Sky = () => (
   </>
 )
 
-const Butterfly = () => (
-  <svg id="fly" viewBox="-50 -50 100 100" aria-hidden="true">
-    <g className="wing wl">
-      <path fill="#F0803C" d="M-2 0C-12 -40 -46 -44 -45 -16C-44 2 -22 8 -2 4Z" />
-      <path fill="#F6A65B" d="M-2 5C-22 8 -36 20 -27 34C-17 42 -4 24 -2 8Z" />
-      <circle cx="-29" cy="-18" r="6" fill="#FFF1D6" />
-    </g>
-    <g className="wing wr">
-      <path fill="#F0803C" d="M2 0C12 -40 46 -44 45 -16C44 2 22 8 2 4Z" />
-      <path fill="#F6A65B" d="M2 5C22 8 36 20 27 34C17 42 4 24 2 8Z" />
-      <circle cx="29" cy="-18" r="6" fill="#FFF1D6" />
-    </g>
-    <path
-      d="M0 -14V26M0 -14Q-3 -26 -11 -31M0 -14Q3 -26 11 -31"
-      stroke="#3A1B12"
-      strokeWidth="5"
-      strokeLinecap="round"
-      fill="none"
-    />
-  </svg>
-)
-
 /**
  * The inside of the first scene, the only part of the page React takes over in the browser. It starts
  * everything that moves, in the sections further down too, and never draws a frame itself.
@@ -165,7 +143,7 @@ export const Hero = () => {
       <div className="tools">
         <PauseButton onToggle={() => page.current?.togglePause()} />
       </div>
-      <Butterfly />
+      <svg id="fly" viewBox="-50 -50 100 100" aria-hidden="true" />
       {end && createPortal(<XrayButton onToggle={() => page.current?.toggleXray()} />, end)}
     </>
   )

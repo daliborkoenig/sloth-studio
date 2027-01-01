@@ -52,28 +52,12 @@
   z-index: 3;
   left: 0;
   top: 0;
-  width: 58px;
-  height: 58px;
+  width: 100px;
+  height: 100px;
   overflow: visible;
+  /* out of sight until it comes flying */
+  transform: translate(-200px);
   pointer-events: none;
-}
-.wing {
-  transform-box: fill-box;
-  animation: flap 0.24s ease-in-out infinite alternate;
-}
-.wl {
-  transform-origin: 100% 50%;
-}
-.wr {
-  transform-origin: 0 50%;
-}
-.sit .wing {
-  animation-duration: 1.8s;
-}
-@keyframes flap {
-  to {
-    transform: scaleX(0.3);
-  }
 }
 .sloth-letter {
   font: 700 34px var(--font-family);

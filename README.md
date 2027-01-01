@@ -91,6 +91,7 @@ They are design tokens in `src/styles/tokens.css`, in two levels. Base values sa
 
 ## Look at a certain moment
 
-Every visit shows one of three places by chance. Add to the address: `?scene=bay`, `waterfall` or `river`,
+Every visit shows one of three places and one of four butterflies by chance. Add to the address: `?scene=bay`, `waterfall` or `river`,
+`?butterfly=morpho`, `postman`, `malachite` or `julia`,
 `?sky=night`, `?at=2026-06-21T05:30`, `?speed=600` (ten minutes a second), or `?pose=bent`, `left`, `laugh` or `yawn` for the sloth in one fixed pose (`bent`
 and `left` need a graphics card).

@@ -159,28 +159,67 @@ it('his eyes follow the pointer', async () => {
   })
 })
 
-it('the butterfly follows the pointer, and when that rests she sits down on his nose', async () => {
-  open()
-  const him = (await scene('hero')).querySelector('polygon')
-  const fly = document.getElementById('fly')
-  const wing = fly?.querySelector('g')
-  /** How far she is from a place. */
-  const away = (x: number, y: number) => {
-    const box = fly?.getBoundingClientRect() ?? new DOMRect()
-    return Math.hypot(box.x + box.width / 2 - x, box.y + box.height / 2 - y)
+/** Whether the butterfly sits at the upper edge of his right half, far from his face. */
+const onHisBack = () => {
+  const box = document.getElementById('fly')?.getBoundingClientRect() ?? new DOMRect()
+  const him = stage('hero').querySelector('polygon')?.getBoundingClientRect() ?? new DOMRect()
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  return x > him.x + him.width * 0.6 && x < him.right && Math.abs(y - him.y) < him.height * 0.3
+}
+
+it('the butterfly follows the pointer, and when that rests it sits down on a twig, later on his back', async () => {
+  open('?sky=day&butterfly=morpho')
+  const hero = await scene('hero')
+  const fly = () => document.getElementById('fly')?.getBoundingClientRect() ?? new DOMRect()
+  /** How far its middle is from a place. */
+  const away = (x: number, y: number) =>
+    Math.hypot(fly().x + fly().width / 2 - x, fly().y + fly().height / 2 - y)
+  /** How much its wings and its place change in half a second. */
+  const moves = () => {
+    const [wings, places] = [new Array<number>(), new Array<number>()]
+    for (let i = 0; i < 25; i++) {
+      live(20)
+      wings.push(document.getElementById('fly-near')?.getBoundingClientRect().height ?? 0)
+      places.push(fly().y)
+    }
+    return [wings, places].map((all) => Math.max(...all) - Math.min(...all))
   }
-  /** How long one beat of her wings takes, in seconds. */
-  const flap = () => (wing ? parseFloat(getComputedStyle(wing).animationDuration) : 0)
   window.dispatchEvent(new PointerEvent('pointermove', { clientX: 200, clientY: 300 }))
   live(2000)
-  expect(away(200, 300)).toBeLessThan(40)
-  const flying = flap()
-  expect(flying).toBeGreaterThan(0)
-  live(6500)
-  // his head is the left end of him
-  const { x, y, width, height } = him?.getBoundingClientRect() ?? new DOMRect()
-  expect(away(x + width * 0.27, y + height * 0.43)).toBeLessThan(40)
-  expect(flap()).toBeGreaterThan(flying * 2)
+  expect(away(200, 300)).toBeLessThan(70)
+  const [beats = 0, bobs = 0] = moves()
+  expect(beats).toBeGreaterThan(8)
+  expect(bobs).toBeGreaterThan(2)
+
+  live(7000)
+  const tree = hero.querySelector('.tree')?.getBoundingClientRect() ?? new DOMRect()
+  // the tip of the left twig in the picture of the tree; its feet reach a little under its middle
+  expect(away(tree.x + tree.width * 0.468, tree.y + tree.height * 0.431)).toBeLessThan(10)
+  const [folded = Infinity, hovers = Infinity] = moves()
+  expect(folded).toBeLessThan(beats / 2)
+  expect(hovers).toBeLessThan(0.5)
+
+  live(14_000)
+  expect(onHisBack()).toBe(true)
+})
+
+it('another visit brings another butterfly', async () => {
+  const chance = vi.spyOn(Math, 'random')
+  const drawn = async (value: number) => {
+    chance.mockReturnValue(value)
+    open()
+    await scene('hero')
+    return document.getElementById('fly-near')?.innerHTML
+  }
+  expect(await drawn(0)).not.toBe(await drawn(0.9))
+})
+
+it('on a phone, where no twig is seen, the butterfly sits down on his back', async () => {
+  await page.viewport(390, 844)
+  open()
+  await scene('hero')
+  live(9000)
+  expect(onHisBack()).toBe(true)
 })
 
 describe('an app moved out of the template', () => {

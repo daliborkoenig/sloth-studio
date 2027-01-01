@@ -130,8 +130,12 @@
   stroke: var(--color-ink);
   stroke-width: 2.8;
 }
-[data-xray='on'] #fly circle {
+[data-xray='on'] #fly :is(.inner, .marks) {
   display: none;
+}
+[data-xray='on'] #fly :is(.veins, [id]) {
+  fill: none;
+  stroke-width: 1.6;
 }
 
 /* ---------- drawings ---------- */
