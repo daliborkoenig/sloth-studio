@@ -16,6 +16,7 @@ const high = () => stage('top').querySelector('.water')?.getBoundingClientRect()
 
 it('goes through eight pictures, one after the other, and begins again; a pause stops it', async () => {
   open()
+  document.documentElement.dataset.scene = 'river'
   await scene('hero')
   expect(waters()).toBe(1)
   const seen = new Set<number>()
@@ -44,15 +45,18 @@ it('stands still for a visitor whose system asks for less motion', async () => {
   expect(place()).toBe(before)
 })
 
-it('falls and drifts on at the waterfall until a pause stops it', async () => {
+it.each([
+  ['bay', 1],
+  ['waterfall', 2],
+])('glides on without an end until a pause stops it: %s', async (place, count) => {
   open()
-  document.documentElement.dataset.scene = 'waterfall'
+  document.documentElement.dataset.scene = place
   await scene('hero')
   const flows = () => {
     const moves = stage('top').querySelector('.water')?.getAnimations({ subtree: true })
     return new Set(moves?.map(({ playState }) => playState))
   }
-  expect(waters()).toBe(2)
+  expect(waters()).toBe(count)
   expect(flows()).toEqual(new Set(['running']))
   await userEvent.click(page.getByRole('button', { name: 'Pause animation' }))
   expect(flows()).toEqual(new Set(['paused']))

@@ -1,7 +1,7 @@
 /*
  * The scenes, one for each visit: `openSky` writes its name on <html>; without scripts it is the bay. Each has a painting for every
- * light (hero.css says when it is fetched), where its sky is open, where mist lies, and its water: a strip of pictures, where
- * they belong and how long they take. The waterfall has no strip: its water slides by. scenes.ts has the paintings too.
+ * light (hero.css says when it is fetched), where its sky is open, where mist lies, and its water, which
+ * slides by without an end. Only the river still has a strip of pictures, how long it takes and where it belongs. scenes.ts has the paintings too.
  *
  * The addresses stand in the rules and not in variables. The forest moves with his head: at every picture the browser would
  * take the address in a variable for a new one, and paint the whole forest again.
@@ -23,12 +23,40 @@
   -webkit-mask-image: url(../assets/scenes/bay-mist.webp);
   mask-image: url(../assets/scenes/bay-mist.webp);
 }
+/* Waves glide to the beach behind the shape of the shallow water. They lie flat on the sea, 62 m under the eye, in the same way
+   as the foam of the waterfall further down */
 :root:not([data-scene='waterfall'], [data-scene='river']) .water {
-  --water-takes: 1.8s;
-  inset: 40.9722% 61.1765% 18.75% 0%;
+  inset: 0;
 }
 :root:not([data-scene='waterfall'], [data-scene='river']) .water i {
-  background-image: url(../assets/scenes/bay-water.webp);
+  inset: 48.6111% 40.3922% 0 0;
+  height: auto;
+  overflow: hidden;
+  -webkit-mask: url(../assets/scenes/bay-shallows.webp) 0 0/100% 100% no-repeat;
+  mask: url(../assets/scenes/bay-shallows.webp) 0 0/100% 100% no-repeat;
+  perspective: 120.7cqh;
+  perspective-origin: 83.88% -19.68%;
+}
+:root:not([data-scene='waterfall'], [data-scene='river']) .water i::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 141cqh;
+  height: 171cqh;
+  transform-origin: 0 0;
+  transform: translate3d(-60.34cqh, 5.389cqh, 5.56cqh) rotateX(90deg) rotateZ(-56deg);
+  animation: waves 17s linear infinite;
+  background: url(../assets/scenes/bay-waves.webp) 0 0/15cqh 15cqh;
+}
+@keyframes waves {
+  from {
+    transform: translate3d(-60.34cqh, 5.389cqh, 5.56cqh) rotateX(90deg) rotateZ(-56deg)
+      translateY(-15cqh);
+  }
+  to {
+    transform: translate3d(-60.34cqh, 5.389cqh, 5.56cqh) rotateX(90deg) rotateZ(-56deg)
+      translateY(0);
+  }
 }
 :root[data-scene='waterfall']:is(.dawn, :not(.js)) .wood:not(.n) {
   background-image: url(../assets/scenes/waterfall-day.webp);

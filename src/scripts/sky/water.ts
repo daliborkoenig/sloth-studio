@@ -1,17 +1,17 @@
 import { find } from '../find.ts'
 import { markup } from '../markup.ts'
 
-/** The pictures in the strip of every scene. */
+/** The pictures in the strip of the river. */
 const PICTURES = 8
 
 /**
- * The water glitters and flows as in old games: a strip of a few small pictures jumps from one to the next. It goes on
+ * The river flows as in old games: a strip of a few small pictures jumps from one to the next. It goes on
  * with the clouds, so that the sky is drawn once for both.
  */
 export const createWater = (hero: HTMLElement) => {
   const water = find(hero, '.water', HTMLElement)
   const strip = find(water, 'i', HTMLElement)
-  // scenes.css says how many seconds the strip takes; the waterfall has none, its water slides by on its own
+  // scenes.css says how many seconds the strip takes; the other places have none, their water slides by on its own
   const takes = parseFloat(getComputedStyle(water).getPropertyValue('--water-takes'))
   let [passed, shown] = [0, 0]
   return {

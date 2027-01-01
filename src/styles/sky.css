@@ -35,7 +35,7 @@
     ),
     linear-gradient(var(--mf, #0000), var(--mf, #0000));
 }
-/* what glitters and flows: a strip of eight small pictures; water.ts moves it on */
+/* what glitters and flows. The river is a strip of eight small pictures, and water.ts moves it on */
 .water {
   position: absolute;
   overflow: hidden;
