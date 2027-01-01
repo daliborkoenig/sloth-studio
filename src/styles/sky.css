@@ -35,23 +35,27 @@
     ),
     linear-gradient(var(--mf, #0000), var(--mf, #0000));
 }
-/* what glitters and flows. The river is a strip of eight small pictures, and water.ts moves it on */
+/* what glitters and flows: scenes.css says where, and river.ts draws the river */
 .water {
   position: absolute;
+  inset: 0;
   overflow: hidden;
-  transition: opacity var(--duration-sky);
 }
 .water i {
   position: absolute;
-  inset: 0 0 auto;
-  height: 800%;
-  background: 0 0/100% 100%;
+  transition: opacity var(--duration-sky);
+}
+.water canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 /* only the waterfall has a second water, its pool */
 .water i + i {
   display: none;
 }
-[data-sky='night'] .water {
+/* on each water and not on their box: for the box the browser would put both together once more in every picture */
+[data-sky='night'] .water i {
   opacity: 0.28;
 }
 html:not(.js) .water {

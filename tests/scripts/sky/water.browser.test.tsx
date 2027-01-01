@@ -2,47 +2,56 @@ import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { live, open, scene, stage } from '../open.tsx'
 
-/** Where the strip of pictures stands, under the box that shows one of them. */
-const place = () => {
-  const strip = stage('top').querySelector('.water i')
-  const box = strip?.parentElement
-  return (strip?.getBoundingClientRect().top ?? 0) - (box?.getBoundingClientRect().top ?? 0)
-}
-/** How many waters are seen: a second one over a strip would stand still on it. */
+/** How many waters are seen. */
 const waters = () =>
   [...stage('top').querySelectorAll('.water i')].filter((i) => i.getBoundingClientRect().height > 0)
     .length
-const high = () => stage('top').querySelector('.water')?.getBoundingClientRect().height ?? 0
 
-it('goes through eight pictures, one after the other, and begins again; a pause stops it', async () => {
+/** How strong the streaks are on a piece of the nearest bend of the river, all of it water; undefined: it is not drawn. */
+const [WIDE, HIGH] = [120, 16]
+const piece = () => {
+  const canvas = stage('top').querySelector<HTMLCanvasElement>('.water canvas')
+  const data = canvas?.getContext('2d')?.getImageData(716, 382, WIDE, HIGH).data
+  return data && Array.from({ length: WIDE * HIGH }, (_, i) => data[i * 4 + 3] ?? 0)
+}
+const river = async () => {
   open()
   document.documentElement.dataset.scene = 'river'
   await scene('hero')
-  expect(waters()).toBe(1)
-  const seen = new Set<number>()
-  for (let i = 0; i < 200; i++) {
+}
+
+it('the river flows towards the eye until a pause stops it', async () => {
+  await river()
+  await vi.waitUntil(() => {
     live(20)
-    seen.add(Math.round(-place() / high()))
-    // it always shows a whole picture
-    expect(Math.abs(place() / high() - Math.round(place() / high()))).toBeLessThan(0.02)
-  }
-  expect([...seen].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    return piece()?.some(Boolean)
+  })
+  const before = piece() ?? []
+  live(200)
+  const after = piece() ?? []
+  /** How little the two pieces differ when the later one is moved back by so many dots. */
+  const apart = (dots: number) =>
+    before.reduce((sum, value, i) => {
+      const x = i % WIDE
+      return x < 20 || x >= WIDE - 20 ? sum : sum + Math.abs(value - (after[i + dots] ?? 0))
+    }, 0)
+  // here the river flows to the left, and a little down
+  expect(apart(-6)).toBeLessThan(apart(6) * 0.75)
+
   await userEvent.click(page.getByRole('button', { name: 'Pause animation' }))
-  const paused = place()
+  const paused = piece()
   live(2000)
-  expect(place()).toBe(paused)
+  expect(piece()).toEqual(paused)
 })
 
-it('stands still for a visitor whose system asks for less motion', async () => {
+it('the river stands still for a visitor whose system asks for less motion', async () => {
   const ask = window.matchMedia.bind(window)
   vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
     ask(query === '(prefers-reduced-motion: reduce)' ? 'all' : query),
   )
-  open()
-  await scene('hero')
-  const before = place()
+  await river()
   live(3000)
-  expect(place()).toBe(before)
+  expect(piece()).toBeUndefined()
 })
 
 it.each([

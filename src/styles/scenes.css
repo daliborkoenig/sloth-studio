@@ -1,9 +1,9 @@
 /*
  * The scenes, one for each visit: `openSky` writes its name on <html>; without scripts it is the bay. Each has a painting for every
  * light (hero.css says when it is fetched), where its sky is open, where mist lies, and its water, which
- * slides by without an end. Only the river still has a strip of pictures, how long it takes and where it belongs. scenes.ts has the paintings too.
+ * slides by without an end. The river winds, so river.ts draws it. scenes.ts has the paintings too.
  *
- * The addresses stand in the rules and not in variables. The forest moves with his head: at every picture the browser would
+ * The addresses stand in the rules and not in variables. The forest goes up while the page is scrolled: at every picture the browser would
  * take the address in a variable for a new one, and paint the whole forest again.
  */
 :root:not([data-scene='waterfall'], [data-scene='river']):is(.dawn, :not(.js)) .wood:not(.n) {
@@ -25,12 +25,8 @@
 }
 /* Waves glide to the beach behind the shape of the shallow water. They lie flat on the sea, 62 m under the eye, in the same way
    as the foam of the waterfall further down */
-:root:not([data-scene='waterfall'], [data-scene='river']) .water {
-  inset: 0;
-}
 :root:not([data-scene='waterfall'], [data-scene='river']) .water i {
   inset: 48.6111% 40.3922% 0 0;
-  height: auto;
   overflow: hidden;
   -webkit-mask: url(../assets/scenes/bay-shallows.webp) 0 0/100% 100% no-repeat;
   mask: url(../assets/scenes/bay-shallows.webp) 0 0/100% 100% no-repeat;
@@ -77,12 +73,8 @@
 }
 /* Falling water slides down behind the shape of the falls without an end: clumps in the light, and slower ones in the shade.
    It takes as long as water does from that height. */
-:root[data-scene='waterfall'] .water {
-  inset: 0;
-}
 :root[data-scene='waterfall'] .water i {
   inset: 43.0556% 42.7451% 34.7222% 9.8039%;
-  height: auto;
   overflow: hidden;
   -webkit-mask: url(../assets/scenes/waterfall-falls.webp) 0 0/100% 100% no-repeat;
   mask: url(../assets/scenes/waterfall-falls.webp) 0 0/100% 100% no-repeat;
@@ -153,10 +145,8 @@
   -webkit-mask-image: url(../assets/scenes/river-mist.webp);
   mask-image: url(../assets/scenes/river-mist.webp);
 }
-:root[data-scene='river'] .water {
-  --water-takes: 1.5s;
-  inset: 40.2778% 32.549% 6.9444% 0.3922%;
-}
 :root[data-scene='river'] .water i {
-  background-image: url(../assets/scenes/river-water.webp);
+  inset: 43.75% 32.549% 6.25% 0;
+  /* a layer of its own, or every step of the water paints the whole sky again */
+  will-change: transform;
 }

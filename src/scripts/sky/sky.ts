@@ -9,8 +9,8 @@ import { createClouds } from './clouds.ts'
 import { createDaylight } from './daylight.ts'
 import { bodies, dayAir, eveningShare, lightOf, litPart, nightAir } from './looks.ts'
 import { createPaintings } from './paintings.ts'
+import { createRiver } from './river.ts'
 import { createStars } from './starlight.ts'
-import { createWater } from './water.ts'
 import { visitorPlace } from './visitor.ts'
 import { coverAt } from './weather.ts'
 
@@ -73,7 +73,7 @@ export const startSky = (
   const face = find(moon, '.moon-face', SVGImageElement)
   const sun = find(hero, '.sun', HTMLElement)
   const clouds = createClouds(hero)
-  const water = createWater(hero)
+  const river = createRiver(hero, signal)
   const words = hero.querySelectorAll('.brand, h1, .say p')
   const showStars = createStars(find(hero, '.stars', HTMLElement))
 
@@ -168,19 +168,26 @@ export const startSky = (
       look()
     },
   }
-  /** Clouds and water go on, and the light fades softly when one comes before the sun. */
+  /** The clouds go on, and the light fades softly when one comes before the sun. */
   const drifts: Part = {
     stage: hero,
     live: ({ step }) => {
-      water.flow(step, clouds.drift(step))
+      clouds.drift(step)
       if (Math.abs(clear - clears) > 0.01) {
         clear = approach(clear, clears, step, 0.8)
         shineOn()
       }
     },
   }
+  /** The river is behind the whole page, as the forest is. */
+  const flows: Part = {
+    stage: document.documentElement,
+    live: ({ step }) => {
+      river.flow(step)
+    },
+  }
   return {
-    parts: clock.isFast ? [fast, drifts] : [drifts],
+    parts: clock.isFast ? [fast, drifts, flows] : [drifts, flows],
     /** Shows another time of the same day, in minutes since midnight; `undefined`: the visitor's clock again. */
     show: (minutes: number | undefined) => {
       clock.hold(minutes)
