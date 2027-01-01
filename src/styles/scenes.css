@@ -72,8 +72,8 @@
   mask-image: url(../assets/scenes/river-mist.webp);
 }
 :root[data-scene='river'] .water {
-  --water-takes: 2s;
-  inset: 45.8333% 66.6667% 16.6667% 3.5294%;
+  --water-takes: 1.5s;
+  inset: 40.2778% 34.5098% 6.9444% 3.1373%;
 }
 :root[data-scene='river'] .water i {
   background-image: url(../assets/scenes/river-water.webp);

@@ -1,4 +1,4 @@
-// The places in Costa Rica he lies in front of: every visit shows one of them, chosen in the head of the page (`openSky`).
+// The places he lies in front of: every visit shows one of them, chosen in the head of the page (`openSky`).
 import bayDay from '../assets/scenes/bay-day.webp'
 import bayEvening from '../assets/scenes/bay-evening.webp'
 import bayNight from '../assets/scenes/bay-night.webp'
