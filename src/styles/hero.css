@@ -1,5 +1,11 @@
+/* the page ends with its footer: what is taller, such as the great tree, is cut off there. `html` needs a value of its own,
+   or the window takes the one of `body` and nothing is cut */
+html {
+  overflow-x: clip;
+}
 body {
   background: var(--color-picture);
+  overflow: clip;
 }
 .hero {
   position: relative;

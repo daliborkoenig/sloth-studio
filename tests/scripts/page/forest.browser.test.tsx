@@ -62,6 +62,20 @@ describe('the forest behind the whole page', () => {
     },
   )
 
+  // in both windows the great tree is taller than the page
+  it.each([
+    [3440, 1440],
+    [1024, 1366],
+  ])('ends with the footer in a window of %i x %i', async (width, height) => {
+    await page.viewport(width, height)
+    open()
+    await scene('hero')
+    // not `down`: its screenshot scrolls back to the end of the body
+    scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+    const footer = page.getByRole('contentinfo').element().getBoundingClientRect()
+    expect(Math.abs(footer.bottom - innerHeight)).toBeLessThan(1)
+  })
+
   it.each([
     [1440, 900],
     [2560, 1000],
