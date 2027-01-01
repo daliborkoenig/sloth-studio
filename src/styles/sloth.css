@@ -132,7 +132,7 @@
   top: var(--tree-top);
   width: calc(2040 * var(--dot));
   height: calc(1786 * var(--dot));
-  background: url(../assets/scenes/tree.webp) 100% 0/57% 100% no-repeat;
+  background: url(../assets/scenes/tree.webp) 100% 0/58.5% 100% no-repeat;
   /* the low sun is warmer: how low it is, `--e` says */
   filter: sepia(calc(0.3 * var(--e, 0))) saturate(calc(1 + 0.5 * var(--e, 0)))
     brightness(calc(1 - 0.1 * var(--e, 0)));

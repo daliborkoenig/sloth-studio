@@ -47,7 +47,7 @@ const FOREST = edges({ reach: '1.', solid: '0.', from: '.26', to: '.9', strength
 export const TREE: Pick<Rig, 'picture' | 'size' | 'at'> = {
   picture: tree,
   size: [2040, 1786],
-  at: [877, 0, 1163, 1786],
+  at: [847, 0, 1193, 1786],
 }
 
 /** The forest of the first scene, which has no sloth and does not bend. */
