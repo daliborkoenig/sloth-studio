@@ -3,7 +3,7 @@ import { clamp } from './numbers.ts'
 import { createButterfly, LANDS } from './page/butterfly.ts'
 import { createChat } from './page/chat.ts'
 import { createComputerScreen } from './page/computer-screen.ts'
-import { createForest, fireflies } from './page/forest.ts'
+import { fireflies } from './page/forest.ts'
 import { startLoop, type Part } from './page/loop.ts'
 import { watchPointer } from './page/pointer.ts'
 import { startSky } from './sky/sky.ts'
@@ -137,12 +137,10 @@ const connect = (signal: AbortSignal) => {
     return { toggleSky: sky.toggle, toggleXray: turn.toggle, togglePause: () => {} }
   }
 
-  const forest = createForest(hero, sloth)
   // he first: he asks where the first scene is, and nothing has moved yet
   const parts = [
     sloth,
     butterfly.part,
-    forest.part,
     ...apps.parts,
     ...sky.parts,
     // last: it draws what the others have moved
@@ -153,7 +151,6 @@ const connect = (signal: AbortSignal) => {
     signal,
     rest: pointer.rest,
     coarsen: (quality) => {
-      forest.rest()
       for (const scene of scenes) {
         scene.coarsen(quality)
       }
