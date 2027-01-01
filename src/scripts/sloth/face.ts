@@ -4,6 +4,7 @@ import { placeOf, type View } from './bend.ts'
 import { tinted, type Matrix } from './colours.ts'
 import { mouthPaths } from './mouth.ts'
 import type { Box, Point, Pose, Rig } from './types.ts'
+import { write } from '../write.ts'
 
 const SVG = 'http://www.w3.org/2000/svg'
 const [DARK, LINE, SHINE] = ['#1D0D07', '#2B130B', '#FFFDF8']
@@ -71,7 +72,8 @@ export const createFace = (rig: Rig, screen?: SVGGElement) => {
     const { box, scale } = view
     const put = (element: Element, at: Point, size: number, turn = 0) => {
       const to = placeOf(view, at)
-      element.setAttribute(
+      write(
+        element,
         'transform',
         markup`translate(${to.x} ${to.y}) rotate(${to.turn + turn}) scale(${size * scale})`,
       )
@@ -80,28 +82,32 @@ export const createFace = (rig: Rig, screen?: SVGGElement) => {
     const [corners, middle] = [pose.happy > 0.5 ? 9 : -3, -20 + 38 * (1 - pose.happy)]
     for (const { eye, all, ball, pupil, lid } of eyes) {
       put(all, eye.at, eye.radius / 36, eye.turn)
-      ball.setAttribute(
+      write(
+        ball,
         'transform',
         markup`translate(${pose.eyeX * 15} ${pose.eyeY * 11}) scale(1 ${pose.open})`,
       )
-      pupil.setAttribute('transform', markup`translate(${pose.eyeX * 9} ${pose.eyeY * 8})`)
+      write(pupil, 'transform', markup`translate(${pose.eyeX * 9} ${pose.eyeY * 8})`)
       ball.style.display = shut ? 'none' : ''
       lid.style.display = shut ? '' : 'none'
-      lid.setAttribute('d', markup`M-27 ${corners}Q0 ${middle} 27 ${corners}`)
+      write(lid, 'd', markup`M-27 ${corners}Q0 ${middle} 27 ${corners}`)
     }
     put(mouth, rig.mouth.at, rig.mouth.scale, rig.mouth.turn)
     const paths = mouthPaths(pose.mouth)
-    bow.setAttribute('d', paths.bow)
+    write(bow, 'd', paths.bow)
     insides.forEach((inside) => {
-      inside.setAttribute('d', paths.open)
+      write(inside, 'd', paths.open)
     })
-    tongue.setAttribute('cy', String(36 + pose.mouth.open * 48))
+    write(tongue, 'cy', String(36 + pose.mouth.open * 48))
     if (letters) {
       const to = placeOf(view, rig.letters)
-      letters.setAttribute('transform', markup`translate(${to.x} ${to.y}) scale(${scale * 1.2})`)
+      write(letters, 'transform', markup`translate(${to.x} ${to.y}) scale(${scale * 1.2})`)
     }
-    screen?.setAttribute('transform', markup`translate(${box.x} ${box.y}) scale(${scale})`)
-    outline.setAttribute(
+    if (screen) {
+      write(screen, 'transform', markup`translate(${box.x} ${box.y}) scale(${scale})`)
+    }
+    write(
+      outline,
       'points',
       points
         .map((point) => {
