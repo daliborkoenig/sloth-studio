@@ -35,6 +35,21 @@ export const placeOf = ({ box, scale, moves }: View, [x, y]: Point) => {
   return { x: box.x + toX * scale, y: box.y + toY * scale, turn: (turn * 180) / Math.PI }
 }
 
+/** Where his picture is on the stage, with room for the letters that rise while he sleeps. */
+export const pictureOf = ({ at, size }: Rig, box: Box): Box => {
+  if (!at) {
+    return box
+  }
+  const scale = box.width / size[0]
+  const room = 130
+  return {
+    x: box.x + (at[0] - room) * scale,
+    y: box.y + (at[1] - room) * scale,
+    width: (at[2] + 2 * room) * scale,
+    height: (at[3] + 2 * room) * scale,
+  }
+}
+
 /** The part of a stage that has something of the painting in it, with a little room for the bend. Only that is drawn. */
 export const partOf = (box: Box, width: number, height: number): Box => {
   const [x, y] = [clamp(Math.floor(box.x - 8), 0, width), clamp(Math.floor(box.y - 8), 0, height)]

@@ -47,6 +47,10 @@
   height: 800%;
   background: 0 0/100% 100%;
 }
+/* only the waterfall has a second water, its pool */
+.water i + i {
+  display: none;
+}
 [data-sky='night'] .water {
   opacity: 0.28;
 }

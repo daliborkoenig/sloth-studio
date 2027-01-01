@@ -7,7 +7,8 @@ body {
   min-height: max(660px, 100svh);
   /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the height he needs at least */
   padding-bottom: 13rem;
-  overflow: hidden;
+  /* the great tree goes on below the first scene, behind what comes there, down to its foot */
+  overflow: clip visible;
   isolation: isolate;
 }
 .wood {
@@ -25,7 +26,8 @@ body {
 .hero {
   --wood-width: max(106vw, calc(1.38 * 100lvh * 2040 / 1152));
   --wood-height: calc(var(--wood-width) * 1152 / 2040);
-  --wood-left: -3vw;
+  /* where the margin is narrow, the picture goes to the left: the hills at its left end stay beside the words */
+  --wood-left: min(-3vw, calc(var(--space-gutter) - 0.1 * var(--wood-width)));
   --wood-top: -3lvh;
   /* the sky: where its middle is, how far a degree goes to the side, where the far hills begin, and how far it is from
      there to right overhead, a little under the top of the window. On a wide window the trees on the right begin where
@@ -46,6 +48,12 @@ body {
   .hero {
     --wood-width: 132.5vw;
     --wood-top: calc(-3lvh - 0.07 * var(--wood-height));
+  }
+}
+/* on a low laptop window the words reach further down */
+@media (min-aspect-ratio: 2/1) and (max-width: 1600px) {
+  .hero {
+    --wood-top: calc(-3lvh - 0.045 * var(--wood-height));
   }
 }
 @supports (animation-timeline: scroll()) {
@@ -244,10 +252,14 @@ header {
   padding: var(--space-100) var(--space-200);
   font-size: var(--text-small);
 }
-.paused * {
+.paused *,
+.paused *::before,
+.paused *::after {
   animation-play-state: paused !important;
 }
-.calm * {
+.calm *,
+.calm *::before,
+.calm *::after {
   animation: none !important;
 }
 /* on a wide window the words stand on the calm side of the picture, the left one */
@@ -257,6 +269,10 @@ header {
   }
   .say h1 {
     max-width: 5.5em;
+  }
+  /* he lies beside them, also when a reader has made the text large */
+  .say p {
+    max-width: 43vw;
   }
 }
 @media (max-width: 900px) {

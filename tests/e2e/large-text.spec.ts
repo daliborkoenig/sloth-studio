@@ -4,7 +4,7 @@ import { him, night, open, scene } from './site.ts'
 // a reader who has set the browser's text to twice its size
 test.use({ launchOptions: { args: ['--blink-settings=defaultFontSize=32'] } })
 
-test('with twice as large text the menu fits and he is under the words', async ({ page }) => {
+test('with twice as large text the menu fits and he is clear of the words', async ({ page }) => {
   await open(page)
   for (const width of [320, 390, 1366]) {
     await page.setViewportSize({ width, height: 844 })
@@ -21,9 +21,21 @@ test('with twice as large text the menu fits and he is under the words', async (
     const logo = await page.getByRole('link', { name: 'Sloth Studio' }).boundingBox()
     const end = (logo?.x ?? 0) + (logo?.width ?? 0)
     expect(end).toBeLessThan((await night(page).boundingBox())?.x ?? 0)
-    const words = await page.getByRole('link', { name: "See what I'm working on" }).boundingBox()
-    const scrolled = await show('end')
-    const top = (await him(page))?.top ?? -scrolled
-    expect(top + scrolled).toBeGreaterThanOrEqual((words?.y ?? 0) + (words?.height ?? 0))
+    const words = await page.locator('.say > *').evaluateAll((all) =>
+      all.map((e) => {
+        const range = document.createRange()
+        range.selectNodeContents(e)
+        const { right, bottom } = range.getBoundingClientRect()
+        return { right, bottom }
+      }),
+    )
+    // on a wide window he is beside them, on a narrow one below
+    if (width > 900) {
+      expect((await him(page))?.left).toBeGreaterThan(Math.max(...words.map((b) => b.right)))
+    } else {
+      const scrolled = await show('end')
+      const top = (await him(page))?.top ?? -scrolled
+      expect(top + scrolled).toBeGreaterThanOrEqual(Math.max(...words.map((b) => b.bottom)))
+    }
   }
 })

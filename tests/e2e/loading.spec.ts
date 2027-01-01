@@ -88,10 +88,10 @@ for (const [from, painting] of [
     await open(page, `/?sky=${from}`)
     await scene(page, 'hero')
     await page.waitForLoadState('networkidle')
-    // the forest alone, at the edge of the window
+    // the forest alone, without the tree in front of it
     const forest = (more = '') =>
       page.screenshot({
-        clip: { x: 1000, y: 110, width: 300, height: 200 },
+        clip: { x: 1000, y: 420, width: 300, height: 200 },
         style: `#top > *:not(:first-child, :nth-child(2)) { visibility: hidden } ${more}`,
       })
     const [before, empty] = [await forest(), await forest('#top > * { visibility: hidden }')]

@@ -63,6 +63,10 @@ type Paw = { readonly at: Bell; readonly swings: number }
 export type Rig = {
   readonly picture: string
   readonly size: Point
+  /** Where his picture lies in `size` when it is only a part of it: x, y, width, height. */
+  readonly at?: Bell
+  /** How bright the rim of light around him is; where he lies on something, a strong one looks like cut paper. */
+  readonly rim?: number
   /** His outline, where a click makes him laugh: "x y,x y". */
   readonly outline: string
   /** How the scene looks by night. The still pictures repeat it as a CSS filter in sloth.css. */
@@ -76,8 +80,8 @@ export type Rig = {
   readonly mouth: { readonly at: Point; readonly scale: number; readonly turn: number }
   /** Where the letters rise while he sleeps. */
   readonly letters?: Point
-  /** Where the painting goes on a stage; `above` is where the words over him end. */
-  readonly fit: (width: number, height: number, above: number) => Box
+  /** Where the painting goes on a stage, or on what he lies on. */
+  readonly fit: (space: Box) => Box
 }
 
 /**

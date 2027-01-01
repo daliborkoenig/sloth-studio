@@ -57,7 +57,8 @@ it('leaves nothing running when a later scene fails to start, and shows the stil
   open('?sky=night')
   for (const id of ['hero', 'trip']) {
     await expect.poll(() => stage(id).querySelectorAll('img')).toHaveLength(1)
-    expect(stage(id).children).toHaveLength(1)
+    // in the first scene the tree he lies on is there too
+    expect(stage(id).querySelectorAll(':scope > :not(.tree)')).toHaveLength(1)
   }
   expect(told).toHaveBeenCalled()
   live(5000)

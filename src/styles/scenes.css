@@ -1,7 +1,7 @@
 /*
  * The scenes, one for each visit: `openSky` writes its name on <html>; without scripts it is the bay. Each has a painting for every
  * light (hero.css says when it is fetched), where its sky is open, where mist lies, and its water: a strip of pictures, where
- * they belong and how long they take. scenes.ts has the paintings too.
+ * they belong and how long they take. The waterfall has no strip: its water slides by. scenes.ts has the paintings too.
  *
  * The addresses stand in the rules and not in variables. The forest moves with his head: at every picture the browser would
  * take the address in a variable for a new one, and paint the whole forest again.
@@ -25,7 +25,7 @@
 }
 :root:not([data-scene='waterfall'], [data-scene='river']) .water {
   --water-takes: 1.8s;
-  inset: 40.9722% 61.1765% 18.75% 0;
+  inset: 40.9722% 61.1765% 18.75% 0%;
 }
 :root:not([data-scene='waterfall'], [data-scene='river']) .water i {
   background-image: url(../assets/scenes/bay-water.webp);
@@ -47,12 +47,66 @@
   -webkit-mask-image: url(../assets/scenes/waterfall-mist.webp);
   mask-image: url(../assets/scenes/waterfall-mist.webp);
 }
+/* Falling water slides down behind the shape of the falls without an end: clumps in the light, and slower ones in the shade.
+   It takes as long as water does from that height. */
 :root[data-scene='waterfall'] .water {
-  --water-takes: 0.8s;
-  inset: 47.2222% 78.4313% 27.7778% 0.3922%;
+  inset: 0;
 }
 :root[data-scene='waterfall'] .water i {
-  background-image: url(../assets/scenes/waterfall-water.webp);
+  inset: 43.0556% 42.7451% 34.7222% 9.8039%;
+  height: auto;
+  overflow: hidden;
+  -webkit-mask: url(../assets/scenes/waterfall-falls.webp) 0 0/100% 100% no-repeat;
+  mask: url(../assets/scenes/waterfall-falls.webp) 0 0/100% 100% no-repeat;
+}
+:root[data-scene='waterfall'] .water i::before,
+:root[data-scene='waterfall'] .water i::after {
+  content: '';
+  position: absolute;
+  inset: -100% 0 0;
+  animation: fall 4.6s linear infinite;
+  background: url(../assets/scenes/waterfall-shade.webp) 0 0/34% 50%;
+}
+:root[data-scene='waterfall'] .water i::after {
+  animation-duration: 3.4s;
+  background: url(../assets/scenes/waterfall-white.webp) 0 0/27% 50%;
+}
+@keyframes fall {
+  to {
+    translate: 0 50%;
+  }
+}
+/* The foam drifts away from the falls. It lies flat on the pool, 88 m under the eye, as the painting was drawn: a metre is
+   0.25cqh, 120.7cqh is how far away its picture stands, and 38.5% of the height is the horizon. */
+:root[data-scene='waterfall'] .water i + i {
+  display: block;
+  inset: 59.0278% 43.5294% 0 3.5294%;
+  -webkit-mask-image: url(../assets/scenes/waterfall-pool.webp);
+  mask-image: url(../assets/scenes/waterfall-pool.webp);
+  perspective: 120.7cqh;
+  perspective-origin: 87.78% -50.1%;
+}
+:root[data-scene='waterfall'] .water i + i::before {
+  inset: 0 auto auto 0;
+  width: 120cqh;
+  height: 115cqh;
+  transform-origin: 0 0;
+  transform: translate3d(-1.21cqh, 1.472cqh, -29.55cqh) rotateX(90deg) rotateZ(19deg);
+  animation: drift 50s linear infinite;
+  background: url(../assets/scenes/waterfall-foam.webp) 0 0/25cqh 25cqh;
+}
+:root[data-scene='waterfall'] .water i + i::after {
+  content: none;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(-1.21cqh, 1.472cqh, -29.55cqh) rotateX(90deg) rotateZ(19deg)
+      translateY(-25cqh);
+  }
+  to {
+    transform: translate3d(-1.21cqh, 1.472cqh, -29.55cqh) rotateX(90deg) rotateZ(19deg)
+      translateY(0);
+  }
 }
 :root[data-scene='river']:is(.dawn, :not(.js)) .wood:not(.n) {
   background-image: url(../assets/scenes/river-day.webp);
@@ -73,7 +127,7 @@
 }
 :root[data-scene='river'] .water {
   --water-takes: 1.5s;
-  inset: 40.2778% 34.5098% 6.9444% 3.1373%;
+  inset: 40.2778% 32.549% 6.9444% 0.3922%;
 }
 :root[data-scene='river'] .water i {
   background-image: url(../assets/scenes/river-water.webp);

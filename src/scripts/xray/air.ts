@@ -11,10 +11,14 @@ export const woodIn = (width: number, height: number): Box => {
   const isVeryWide = width >= 2 * height
   const across = isVeryWide ? 1.325 * width : Math.max(1.06 * width, (1.38 * height * 2040) / 1152)
   const down = (across * 1152) / 2040
+  const gutter = Math.max(0.05 * width, 20, (width - 1280) / 2)
   return {
     // a narrow window shows more of the left part
-    x: -0.03 * width + (width <= 900 ? 0.14 * (1.06 * width - across) : 0),
-    y: -0.03 * height - (isVeryWide ? 0.07 * down : 0),
+    x:
+      width <= 900
+        ? -0.03 * width + 0.14 * (1.06 * width - across)
+        : Math.min(-0.03 * width, gutter - 0.1 * across),
+    y: -0.03 * height - (isVeryWide ? (width <= 1600 ? 0.045 : 0.07) * down : 0),
     width: across,
     height: down,
   }

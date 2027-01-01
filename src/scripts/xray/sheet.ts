@@ -28,6 +28,8 @@ export const createSheet = (
 ) => {
   const forest = document.createElement('canvas')
   forest.className = 'xray forest-lines'
+  const tree = document.createElement('canvas')
+  tree.className = 'xray tree-lines'
   const air = drawing('air')
   const wires = drawing(
     'wires',
@@ -35,7 +37,7 @@ export const createSheet = (
   )
   const ink = drawing('ink-over', '<g class="measures"></g><g class="signs"></g>')
   const day = element('div', 'day', slider)
-  hero.append(forest, air, wires, ink, day)
+  hero.append(forest, air, tree, wires, ink, day)
 
   const around = element('div', 'notes', notes(stars))
   const fold = element('section', 'fold', foldOut)
@@ -57,7 +59,7 @@ export const createSheet = (
   const title = element('div', 'plate', plate)
   document.querySelector('footer')?.prepend(title)
 
-  const all = [forest, air, wires, ink, day, around, fold, title, ...more]
+  const all = [forest, tree, air, wires, ink, day, around, fold, title, ...more]
   signal.addEventListener('abort', () => {
     for (const added of all) {
       added.remove()
@@ -65,6 +67,7 @@ export const createSheet = (
   })
   return {
     forest,
+    tree,
     air,
     wires,
     ink,

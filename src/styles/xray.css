@@ -28,6 +28,10 @@
 [data-xray='on'] :is(.brand, .mark) > :is(.d, .n) {
   display: none;
 }
+/* its place is still asked for: he lies on it */
+[data-xray='on'] .tree {
+  visibility: hidden;
+}
 [data-xray='on'] .brand .lines {
   display: block;
 }
@@ -172,7 +176,7 @@
 .draw .dashed {
   stroke-dasharray: 7 7;
 }
-[data-xray='on'] :is(.forest-lines, .air, .wires, .ink-over) {
+[data-xray='on'] :is(.forest-lines, .tree-lines, .air, .wires, .ink-over) {
   display: block;
   position: absolute;
   inset: 0;
@@ -181,6 +185,7 @@
   pointer-events: none;
 }
 .forest-lines,
+.tree-lines,
 .air {
   z-index: 1;
 }

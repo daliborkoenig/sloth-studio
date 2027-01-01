@@ -68,8 +68,8 @@ describe('his face', () => {
     await scene('hero')
     expect(laughs()).toBe(true)
     // and nothing hides it
-    expect(await colours('hero', MOUTH)).toBeGreaterThan(300)
-    expect(await colours('hero', [229, 138, 123])).toBeGreaterThan(300)
+    expect(await colours('hero', MOUTH)).toBeGreaterThan(140)
+    expect(await colours('hero', [229, 138, 123])).toBeGreaterThan(140)
   })
 })
 
@@ -101,7 +101,7 @@ describe('a click', () => {
     const brown = await look(stage(), (r, g, b) => r > 90 && r > g * 1.5 && r > b * 2.3)
     const fur = brown.filter(({ x, y }) => y > 330 && x % 8 === 0 && y % 8 === 0)
     const offered = new Set(hands().map(({ x, y }) => x * 10_000 + y))
-    expect(fur.length).toBeGreaterThan(500)
+    expect(fur.length).toBeGreaterThan(300)
     expect(
       fur.filter(({ x, y }) => offered.has(x * 10_000 + y)).length / fur.length,
     ).toBeGreaterThan(0.97)
@@ -121,11 +121,11 @@ describe('a click', () => {
   })
 })
 
-it('is drawn anew in a window of another height', async () => {
+it('is drawn anew in a window of another size', async () => {
   open()
   const canvas = (await scene('hero')).querySelector('canvas')
   const before = canvas?.clientHeight ?? 0
-  await page.viewport(1366, 1000)
+  await page.viewport(1000, 900)
   await expect.poll(() => canvas?.clientHeight).not.toBe(before)
   expect(canvas?.height).toBe(canvas?.clientHeight)
 })

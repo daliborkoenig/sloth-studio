@@ -8,11 +8,16 @@ const place = () => {
   const box = strip?.parentElement
   return (strip?.getBoundingClientRect().top ?? 0) - (box?.getBoundingClientRect().top ?? 0)
 }
+/** How many waters are seen: a second one over a strip would stand still on it. */
+const waters = () =>
+  [...stage('top').querySelectorAll('.water i')].filter((i) => i.getBoundingClientRect().height > 0)
+    .length
 const high = () => stage('top').querySelector('.water')?.getBoundingClientRect().height ?? 0
 
 it('goes through eight pictures, one after the other, and begins again; a pause stops it', async () => {
   open()
   await scene('hero')
+  expect(waters()).toBe(1)
   const seen = new Set<number>()
   for (let i = 0; i < 200; i++) {
     live(20)
@@ -37,4 +42,18 @@ it('stands still for a visitor whose system asks for less motion', async () => {
   const before = place()
   live(3000)
   expect(place()).toBe(before)
+})
+
+it('falls and drifts on at the waterfall until a pause stops it', async () => {
+  open()
+  document.documentElement.dataset.scene = 'waterfall'
+  await scene('hero')
+  const flows = () => {
+    const moves = stage('top').querySelector('.water')?.getAnimations({ subtree: true })
+    return new Set(moves?.map(({ playState }) => playState))
+  }
+  expect(waters()).toBe(2)
+  expect(flows()).toEqual(new Set(['running']))
+  await userEvent.click(page.getByRole('button', { name: 'Pause animation' }))
+  expect(flows()).toEqual(new Set(['paused']))
 })

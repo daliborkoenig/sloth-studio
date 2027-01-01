@@ -118,18 +118,46 @@
 #desk .still {
   object-position: 50% 100%;
 }
-/* `fit` in sloth/rigs.ts, without scripts: `--under` is where the words end. On a wide window the title has two lines */
+/* The great tree, and him on its branch. `--dot` is how large one dot of its picture is, 2040 wide; the middle of his belly is
+   at 1322 939. On a wide window the trunk stands at the right edge, and the wider the window, the smaller is the tree for its
+   height, or he would be a giant. `fit` in sloth/rigs.ts puts him where `.tree` is */
+#hero {
+  --dot: min(100cqw / 1640, 0.1829cqh - 0.0259cqw);
+  --tree-left: calc(100cqw - 1938 * var(--dot));
+  --tree-top: calc(67cqh - 939 * var(--dot));
+}
+.tree {
+  position: absolute;
+  left: var(--tree-left);
+  top: var(--tree-top);
+  width: calc(2040 * var(--dot));
+  height: calc(1786 * var(--dot));
+  background: url(../assets/scenes/tree.webp) 100% 0/57% 100% no-repeat;
+  /* the low sun is warmer: how low it is, `--e` says */
+  filter: sepia(calc(0.3 * var(--e, 0))) saturate(calc(1 + 0.5 * var(--e, 0)))
+    brightness(calc(1 - 0.1 * var(--e, 0)));
+  transition: filter var(--duration-sky);
+}
+[data-sky='night'] .tree {
+  filter: sepia(0.3) saturate(0.45) brightness(0.36);
+}
 #hero .still {
-  --under: calc(25cqh + 142px);
-  --s: clamp(100cqw, (100cqh - var(--under) - 28px) * 7.363, 470cqw);
-  inset: calc(max(100cqh - 28px - var(--s) * 0.1358, var(--under)) - var(--s) * 0.0042) auto auto
-    calc(50% - var(--s) / 2);
-  width: var(--s);
+  inset: calc(var(--tree-top) + 682 * var(--dot)) auto auto
+    calc(var(--tree-left) + 1070.7 * var(--dot));
+  width: calc(519.3 * var(--dot));
   height: auto;
 }
-@media (min-width: 901px) {
-  #hero .still {
-    --under: calc(25cqh + 142px + var(--text-display));
+/* on a narrow window he is in the middle under the words (`--above`: where they end, without scripts a guess), and the crown,
+   which would stand behind them, is not there */
+@media (max-width: 900px), (max-aspect-ratio: 6/5) {
+  #hero {
+    --words: var(--above, calc(25cqh + 142px));
+    --dot: max(0.46px, min(0.2186cqw, 0.11cqh, (100cqh - var(--words) - 44px) / 330));
+    --tree-left: calc(50cqw - 1322 * var(--dot));
+    --tree-top: calc(max(69cqh, var(--words) + 16px + 222 * var(--dot)) - 939 * var(--dot));
+  }
+  .tree {
+    mask: linear-gradient(#0000 41%, #000 46%);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -9,7 +9,7 @@ const NIGHT: Filter = [0.74, 0.8, -6]
 /** Fills the stage with a painting 1360 x 768; what is too much is cut off at each side by its share. */
 const cover =
   (left: number, top: number, zoom: number): Rig['fit'] =>
-  (width, height) => {
+  ({ width, height }) => {
     const scale = Math.max(width / 1360, height / 768) * zoom
     return {
       x: (width - 1360 * scale) * left,
@@ -19,36 +19,38 @@ const cover =
     }
   }
 
-/** On his branch in the first scene. */
+/**
+ * On his branch in the first scene. The branch belongs to the great tree (`.tree` in sloth.css), and he is fitted to it:
+ * the middle of his belly, 1890 350, lies at 1322 939 on the picture of the tree, which is 2040 wide there.
+ */
 export const HERO: Rig = {
   picture: hero,
   size: [3770, 688],
+  at: [1440, -110, 930, 800],
+  rim: 0.28,
   outline:
-    '1528 240,1540 150,1570 95,1620 55,1680 35,1700 18,1800 30,1860 54,1905 85,2000 67,2090 80,2160 118,2215 172,2250 235,2265 300,2256 338,2212 338,2210 440,2200 480,2160 494,2128 475,2105 338,2033 338,2000 400,1970 480,1950 515,1900 523,1878 495,1874 440,1888 375,1820 395,1720 401,1640 387,1605 375,1600 440,1590 500,1550 517,1520 490,1505 430,1515 350,1545 300',
+    '1553 153,1585 66,1627 18,1686 -10,1751 -15,1775 -28,1872 8,1927 47,1964 89,2064 93,2151 128,2212 183,2255 250,2276 321,2278 390,2262 426,2218 415,2210 517,2200 554,2160 559,2128 532,2111 390,2039 372,2000 426,1970 499,1950 529,1900 525,1878 492,1874 436,1889 375,1820 378,1720 360,1640 327,1606 307,1600 370,1590 428,1550 435,1520 401,1505 338,1519 260,1558 217',
   night: NIGHT,
-  head: [1725, 228, 170, 170],
-  nose: [1715, 273, 70, 70],
-  back: [2080, 148, 150, 90],
+  head: [1753, 188, 170, 170],
+  nose: [1733, 231, 70, 70],
+  back: [2125, 194, 150, 90],
   paws: [
-    { at: [1555, 448, 60, 70], swings: 7 },
-    { at: [1925, 458, 60, 75], swings: 7 },
-    { at: [2165, 438, 50, 60], swings: 6 },
+    { at: [1555, 368, 60, 70], swings: 7 },
+    { at: [1925, 466, 60, 75], swings: 7 },
+    { at: [2165, 504, 50, 60], swings: 6 },
   ],
   eyes: [
-    { at: [1629, 220], radius: 26 },
-    { at: [1794, 209], radius: 26 },
+    { at: [1658, 157], radius: 26, turn: 13.5 },
+    { at: [1826, 186], radius: 26, turn: 13.5 },
   ],
-  mouth: { at: [1716, 306], scale: 0.73, turn: -3.5 },
-  letters: [1510, 150],
-  // In the middle of every screen, as large as fits under the words, but never so small that the branch ends on the
-  // screen: he is 770 wide, from his hair at 16 to his claws at 528 (#hero .still in sloth.css repeats this).
-  fit: (width, height, above) => {
-    const top = above + 14
-    const room = height - top - 28
-    const scale = Math.max(width / 3770, Math.min((width * 0.96) / 770, Math.max(150, room) / 512))
+  mouth: { at: [1727, 264], scale: 0.73, turn: 10 },
+  letters: [1555, 59],
+  fit: ({ x, y, width }) => {
+    const dot = width / 2040
+    const scale = 0.5584 * dot
     return {
-      x: width / 2 - 1885 * scale,
-      y: top + Math.max(0, room - 512 * scale) * 0.45 - 16 * scale,
+      x: x + 1322 * dot - 1890 * scale,
+      y: y + 939 * dot - 350 * scale,
       width: 3770 * scale,
       height: 688 * scale,
     }

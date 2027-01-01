@@ -55,22 +55,23 @@ void main() {
 /**
  * Colours him. The side that faces the light gets brighter, the far side darker, and every edge that faces it a
  * bright rim; that has a hard edge, so it is worked out for every dot. The night colours come after the light.
- * No colour may be brighter than its own alpha, or his lit edges come out too bright; the night only darkens.
+ * `at` is where the picture lies in the numbers of the rig. No colour may be brighter than its own alpha, or his lit edges come out too bright; the night only darkens.
  */
 export const COLOUR = `precision highp float;
 uniform sampler2D painting;
-uniform vec2 size;
+uniform vec4 at;
 uniform vec3 sun, tone;
 uniform mat3 night;
+uniform float rim;
 varying vec2 place;
 varying float facing;
 void main() {
-  vec2 t = place / size;
+  vec2 t = (place - at.xy) / at.zw;
   if (t.x < 0. || t.x > 1. || t.y < 0. || t.y > 1.) { gl_FragColor = vec4(0); return; }
   vec4 c = texture2D(painting, t);
   if (sun.z > 0. && c.a > 0.) {
-    float rim = max(0., c.a - texture2D(painting, t + sun.xy * 7. / size).a);
-    c.rgb = min(c.rgb * (1. + sun.z * facing * .85) + tone * c.a * sun.z * (max(facing, 0.) * .24 + rim * .8), c.a);
+    float edge = max(0., c.a - texture2D(painting, t + sun.xy * 7. / at.zw).a);
+    c.rgb = min(c.rgb * (1. + sun.z * facing * .85) + tone * c.a * sun.z * (max(facing, 0.) * .24 + edge * rim), c.a);
   }
   gl_FragColor = vec4(c.rgb * night, c.a);
 }`

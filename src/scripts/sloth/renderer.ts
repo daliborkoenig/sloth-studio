@@ -1,13 +1,11 @@
 import type { View } from './bend.ts'
 import type { Matrix } from './colours.ts'
 import { BELLS, BEND, COLOUR, grid } from './shaders.ts'
-import type { Box, Light, Point, Rig, Three } from './types.ts'
+import type { Box, Light, Rig, Three } from './types.ts'
 
-/** Another way to colour the dots than the painting's own. The program can read `size` and `box` too. */
+/** Another way to colour the dots than the painting's own. The program can read `size`, `at` and `box` too. */
 export type Ink = {
   readonly program: string
-  /** Changes the painting once, before the graphics card gets it. */
-  readonly before?: (painting: ImageBitmap) => Promise<ImageBitmap>
   /** The colour of the paper; asked at every drawing, because the switch changes it. */
   readonly ground: () => Three
 }
@@ -83,6 +81,9 @@ const load = (gl: WebGLRenderingContext, program: WebGLProgram, painting: ImageB
   return triangles.length
 }
 
+/** What the drawing program has to know of a painting. */
+type Shape = Pick<Rig, 'size' | 'at' | 'rim'>
+
 export type Renderer = {
   /** Every drawing blocks the page here: draw him only when something other than his pose changes. */
   readonly slow: boolean
@@ -93,7 +94,7 @@ export type Renderer = {
 const prepare = async (
   canvas: HTMLCanvasElement,
   painting: ImageBitmap,
-  size: Point,
+  { size, at: where = [0, 0, ...size], rim = 0.8 }: Shape,
   signal: AbortSignal,
   ink: Ink | undefined,
 ): Promise<Renderer | undefined> => {
@@ -113,7 +114,9 @@ const prepare = async (
     box: at('box'),
     stage: at('stage'),
     size: at('size'),
+    at: at('at'),
     sun: at('sun'),
+    rim: at('rim'),
     tone: at('tone'),
     night: at('night'),
     ground: at('ground'),
@@ -126,12 +129,14 @@ const prepare = async (
       gl.uniform4f(uniform.box, box.x - part.x, box.y - part.y, box.width, box.height)
       gl.uniform2f(uniform.stage, part.width, part.height)
       gl.uniform2f(uniform.size, ...size)
-      gl.uniform3f(uniform.sun, ...from, power)
       gl.uniform3f(uniform.tone, ...colour)
       gl.uniformMatrix3fv(uniform.night, false, colours.flat())
       if (ink) {
         gl.uniform3f(uniform.ground, ...ink.ground())
       }
+      gl.uniform3f(uniform.sun, ...from, power)
+      gl.uniform1f(uniform.rim, rim)
+      gl.uniform4f(uniform.at, ...where)
       // a shape that is not there has a reach too, or the card divides by nothing
       const bells = new Float32Array(BELLS * 4).fill(1)
       const by = new Float32Array(BELLS * 3)
@@ -155,17 +160,15 @@ const prepare = async (
  */
 export const createRenderer = async (
   canvas: HTMLCanvasElement,
-  { picture, size }: Pick<Rig, 'picture' | 'size'>,
+  { picture, ...shape }: Shape & Pick<Rig, 'picture'>,
   signal: AbortSignal,
   ink?: Ink,
 ) => {
-  const fetched = await fetchPainting(picture, signal)
-  const painting = ink?.before ? await ink.before(fetched) : fetched
+  const painting = await fetchPainting(picture, signal)
   try {
-    return await prepare(canvas, painting, size, signal, ink)
+    return await prepare(canvas, painting, shape, signal, ink)
   } finally {
     // the graphics card has a copy; unpacked, the painting takes megabytes
     painting.close()
-    fetched.close()
   }
 }

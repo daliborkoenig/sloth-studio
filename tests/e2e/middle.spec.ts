@@ -52,11 +52,18 @@ const words = (page: Page) =>
 
 const NOBODY = '#hero, #hero * { visibility: hidden !important }'
 
-test('he is in the middle and whole, and his branch leaves on both sides', async ({ page }) => {
+test('he is whole, under the words or beside them, and his branch comes in from the right', async ({
+  page,
+}) => {
   await open(page)
   await inEverySize(page, async (width, height) => {
     const { left, right, middle } = (await him(page)) ?? { left: 0, right: 0, middle: 0 }
-    expect(Math.abs(middle - width / 2)).toBeLessThan(width * 0.02)
+    if (width <= 900) {
+      expect(Math.abs(middle - width / 2)).toBeLessThan(width * 0.03)
+    } else {
+      const ends = (await words(page)).map(({ clip }) => clip.x + clip.width)
+      expect(left).toBeGreaterThan(Math.max(...ends))
+    }
     // looked at every four pixels: cut off, he would reach the first or the last of them
     expect(left).toBeGreaterThan(0)
     expect(right).toBeLessThan(width - 4)
@@ -67,14 +74,13 @@ test('he is in the middle and whole, and his branch leaves on both sides', async
     })
     expect((await him(page))?.bottom).toBeLessThan(end - 4)
     await scene(page, 'hero')
-    for (const x of [0, width - 2]) {
-      const clip = { x, y: 0, width: 2, height }
-      const [edge, bare] = [
-        await page.screenshot({ clip }),
-        await page.screenshot({ clip, style: NOBODY }),
-      ]
-      expect(await differ(page, edge, bare)).toBeGreaterThan(40)
-    }
+    // on the left it ends in twigs, on a wide window before the edge
+    const clip = { x: width - 2, y: 0, width: 2, height }
+    const [edge, bare] = [
+      await page.screenshot({ clip }),
+      await page.screenshot({ clip, style: NOBODY }),
+    ]
+    expect(await differ(page, edge, bare)).toBeGreaterThan(40)
   })
 })
 

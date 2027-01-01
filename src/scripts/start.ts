@@ -104,6 +104,7 @@ const connect = (signal: AbortSignal) => {
   }
   const sloth = startScene(heroStage, HERO, signal, {
     above: [find(hero, 'header', HTMLElement), find(hero, '.say', HTMLElement)],
+    seat: find(heroStage, '.tree', HTMLElement),
     sleeps: true,
     became: turn.became,
     looksAt: (now) => {

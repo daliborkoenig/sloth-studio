@@ -69,15 +69,18 @@ test('a script of somebody else may fail: he lives', async ({ page }) => {
 test.describe('with scripts switched off', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('every word and the still sloth are there, below the words', async ({ page }) => {
+  test('every word and the still sloth are there, beside the words', async ({ page }) => {
     const arrived = page.waitForResponse(/hero-still/)
     await page.goto('/')
     expect((await arrived).ok()).toBe(true)
     await plain(page)
     const picture = await page.locator('#hero img').boundingBox()
-    const button = await page.getByRole('link', { name: "See what I'm working on" }).boundingBox()
-    // his hair begins 16 rows down in a picture of 688
-    const hair = (picture?.y ?? 0) + ((picture?.height ?? 0) * 16) / 688
-    expect(hair).toBeGreaterThanOrEqual((button?.y ?? 0) + (button?.height ?? 0))
+    const text = await page.getByText('nobody is rushing it').evaluate((e) => {
+      const range = document.createRange()
+      range.selectNodeContents(e)
+      return range.getBoundingClientRect().right
+    })
+    expect(picture?.x).toBeGreaterThan(text)
+    expect((picture?.x ?? 0) + (picture?.width ?? 0)).toBeLessThan(page.viewportSize()?.width ?? 0)
   })
 })

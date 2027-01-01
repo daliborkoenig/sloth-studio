@@ -1,5 +1,6 @@
 // X-ray: the page as its own blueprint, in place. Fetched when it is first asked for.
 import '../../styles/xray.css'
+import { find } from '../find.ts'
 import { markup } from '../markup.ts'
 import { clamp } from '../numbers.ts'
 import { LANDS } from '../page/butterfly.ts'
@@ -15,7 +16,7 @@ import { air, woodIn } from './air.ts'
 import { atButterfly, isRoomAround, layNotes, pointers, wordsOn } from './arrows.ts'
 import { dome, turnAt } from './dome.ts'
 import { cloth, createWave, net, pulls, ray, sight } from './figures.ts'
-import { forestLines, linesOf, woodHere } from './lines.ts'
+import { forestLines, slothLines, TREE, woodHere } from './lines.ts'
 import { measures } from './measures.ts'
 import { fromAbove, moonFace } from './moon.ts'
 import { clockTime, minutesOf, WAITING, wordsFor } from './notes.ts'
@@ -43,10 +44,12 @@ export const createXray = async ({ hero, sloth, others, fly, aim, sky, signal }:
   const stars = readStars(STAR_PLACES)
   const [trip] = others
   const sheet = createSheet(hero, trip?.stage, stars.length, signal)
+  const seat = find(hero, '.tree', HTMLElement)
   const wave = createWave()
   // a hand that does not come leaves the notes in the page's own font
-  const [forest] = await Promise.all([
+  const [forest, tree] = await Promise.all([
     createRenderer(sheet.forest, woodHere(), signal, forestLines()),
+    createRenderer(sheet.tree, TREE, signal, forestLines()),
     document.fonts.load('20px Mynerve').catch(() => []),
   ])
   let isOn = false
@@ -135,16 +138,25 @@ export const createXray = async ({ hero, sloth, others, fly, aim, sky, signal }:
     words = wordsOn(hero, sheet.notes)
     const dots = Math.min(2, devicePixelRatio || 1)
     const [across, down] = [Math.round(width * dots), Math.round(height * dots)]
-    if (sheet.forest.width !== across || sheet.forest.height !== down) {
-      sheet.forest.width = across
-      sheet.forest.height = down
+    for (const canvas of [sheet.forest, sheet.tree]) {
+      if (canvas.width !== across || canvas.height !== down) {
+        canvas.width = across
+        canvas.height = down
+      }
     }
     const whole = { x: 0, y: 0, width, height }
-    forest?.draw({ box: wood, scale: 1, moves: [] }, whole, DARK, [
-      [1, 0, 0],
-      [0, 1, 0],
-      [0, 0, 1],
-    ])
+    const { offsetLeft: x, offsetTop: y, offsetWidth, offsetHeight } = seat
+    const where = { x, y, width: offsetWidth, height: offsetHeight }
+    for (const [drawing, box] of [
+      [forest, wood],
+      [tree, where],
+    ] as const) {
+      drawing?.draw({ box, scale: 1, moves: [] }, whole, DARK, [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ])
+    }
     drawScenery()
     draw(last)
   }
@@ -199,7 +211,7 @@ export const createXray = async ({ hero, sloth, others, fly, aim, sky, signal }:
         sky.show(undefined)
       }
       await Promise.all(
-        [sloth, ...others].map((scene) => scene.draws(inLines ? linesOf(scene.rig) : undefined)),
+        [sloth, ...others].map((scene) => scene.draws(inLines ? slothLines() : undefined)),
       )
     },
     /** The page has turned: everything is put in its place. */

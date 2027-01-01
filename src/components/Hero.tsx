@@ -93,6 +93,7 @@ const Sky = () => (
       </div>
       <div className="water">
         <i />
+        <i />
       </div>
     </div>
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
@@ -160,7 +161,7 @@ export const Hero = () => {
           See what I&apos;m working on
         </a>
       </div>
-      <SlothScene id="hero" still={heroStill} />
+      <SlothScene id="hero" still={heroStill} seat="tree" />
       <div className="tools">
         <PauseButton onToggle={() => page.current?.togglePause()} />
       </div>

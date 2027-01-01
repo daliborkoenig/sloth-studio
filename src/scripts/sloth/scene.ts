@@ -1,6 +1,6 @@
 import { markup } from '../markup.ts'
 import type { Quality } from '../page/quality.ts'
-import { movesOf, partOf, placeOf, type View } from './bend.ts'
+import { movesOf, partOf, pictureOf, placeOf, type View } from './bend.ts'
 import { DAY, filtered } from './colours.ts'
 import { createFace } from './face.ts'
 import { createMood, type Character, type Moment } from './moods.ts'
@@ -13,6 +13,8 @@ const NO_LIGHT: Light = { from: [0, 0], power: 0, colour: [1, 1, 1] }
 type Options = Character & {
   /** What stands over him on the stage: he makes room when it grows. */
   readonly above?: readonly HTMLElement[]
+  /** What he lies on. The style sheet says where that is, and he goes with it. */
+  readonly seat?: HTMLElement
   /** A picture that lies flat on the painting. */
   readonly screen?: SVGGElement | undefined
   /** Hears of every change of what the scene shows. */
@@ -27,7 +29,7 @@ export const startScene = (
   stage: HTMLElement,
   rig: Rig,
   signal: AbortSignal,
-  { above = [], screen, became, ...character }: Options,
+  { above = [], seat, screen, became, ...character }: Options,
 ) => {
   const canvas = document.createElement('canvas')
   const face = createFace(rig, screen)
@@ -66,8 +68,17 @@ export const startScene = (
   /** Puts the drawing where it belongs, and never draws it finer than the painting itself. */
   const place = () => {
     const { clientWidth: width, clientHeight: height } = stage
-    box = rig.fit(width, height, Math.max(0, ...above.map((e) => e.offsetTop + e.offsetHeight)))
-    part = partOf(box, width, height)
+    // where the words over him end
+    const end = Math.max(0, ...above.map((e) => e.offsetTop + e.offsetHeight))
+    stage.style.setProperty('--above', markup`${end}px`)
+    const { left, top } = stage.getBoundingClientRect()
+    const where = seat?.getBoundingClientRect()
+    box = rig.fit(
+      where
+        ? { x: where.x - left, y: where.y - top, width: where.width, height: where.height }
+        : { x: 0, y: 0, width, height },
+    )
+    part = partOf(pictureOf(rig, box), width, height)
     const canvases = inked ? [canvas, inked.canvas] : [canvas]
     for (const { style } of [...canvases, face.svg]) {
       style.left = markup`${part.x}px`

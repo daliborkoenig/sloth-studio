@@ -11,14 +11,14 @@ const PICTURES = 8
 export const createWater = (hero: HTMLElement) => {
   const water = find(hero, '.water', HTMLElement)
   const strip = find(water, 'i', HTMLElement)
-  // scenes.css says how many seconds the strip takes
-  const takes = parseFloat(getComputedStyle(water).getPropertyValue('--water-takes')) || 1
+  // scenes.css says how many seconds the strip takes; the waterfall has none, its water slides by on its own
+  const takes = parseFloat(getComputedStyle(water).getPropertyValue('--water-takes'))
   let [passed, shown] = [0, 0]
   return {
     /** `isDrawn`: the sky is drawn anew anyway, and the water with it. */
     flow: (seconds: number, isDrawn: boolean) => {
       passed += seconds
-      if (!isDrawn) {
+      if (!isDrawn || Number.isNaN(takes)) {
         return
       }
       const next = Math.floor((passed / takes) * PICTURES) % PICTURES
