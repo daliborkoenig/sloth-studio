@@ -26,6 +26,10 @@ main {
 .pic {
   position: relative;
   aspect-ratio: 16/9.6;
+  /* down to the edge of the card, also where the words beside it are taller */
+  align-self: stretch;
+  width: 100%;
+  container-type: size;
   clip-path: polygon(0 0, 100% 0, 79% 100%, 0 100%);
   overflow: hidden;
   background: var(--color-picture);
@@ -44,17 +48,20 @@ main {
 .app:nth-child(even) .text {
   padding: var(--space-400) 0 var(--space-400) var(--space-card);
 }
-/* he lies far on the right of his painting: a little to the left, or the cut takes his foot. The wall goes on beside it */
+/* he lies far on the right of his painting: a little to the left, or the cut takes his foot. The wall goes on beside it.
+   A taller picture shows less of the painting's sides: there the edge would go through his back */
 @media (min-width: 901px) {
-  #trip {
-    inset: 0 6.5% 0 -6.5%;
-  }
-  #trip::after {
-    content: '';
-    position: absolute;
-    /* over the edge of the painting, or the forest shines through between the two */
-    inset: 0 -8% 0 calc(100% - 2px);
-    background: var(--color-wall);
+  @container (min-aspect-ratio: 16/10) {
+    #trip {
+      inset: 0 6.5% 0 -6.5%;
+    }
+    #trip::after {
+      content: '';
+      position: absolute;
+      /* over the edge of the painting, or the forest shines through between the two */
+      inset: 0 -8% 0 calc(100% - 2px);
+      background: var(--color-wall);
+    }
   }
 }
 .text h2 {
